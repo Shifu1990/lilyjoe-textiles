@@ -541,7 +541,7 @@
                     <button onclick="toggleDropdown('moduleDropdown')" class="theme-btn" title="Apps">
                         <i class="fas fa-th-large text-sm"></i>
                     </button>
-                    <div class="dropdown" id="moduleDropdown">
+                    <div class="dropdown" id="moduleDropdown" style="min-width: 250px; right: 0;">
                         <!-- Dynamically populated -->
                     </div>
                 </div>
@@ -1392,7 +1392,7 @@
             }
             currentUser = JSON.parse(user);
             updateUserDisplay();
-            loadProducts();
+            updateModuleDropdown();
             loadStats();
         }
 
@@ -1412,6 +1412,8 @@
         function logout() {
             localStorage.removeItem('flowtive_user');
             localStorage.removeItem('flowtive_token');
+            localStorage.removeItem('flowtive_user_modules');
+            localStorage.removeItem('flowtive_current_module');
             window.location.href = 'login.html';
         }
 
@@ -1439,11 +1441,14 @@
         // Dropdowns
         function toggleDropdown(id) {
             document.querySelectorAll('.dropdown').forEach(d => { if (d.id !== id) d.classList.remove('active'); });
-            document.getElementById(id).classList.toggle('active');
+            const target = document.getElementById(id);
+            if (target) {
+                target.classList.toggle('active');
+            }
         }
 
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.relative')) {
+            if (!e.target.closest('.dropdown') && !e.target.closest('[onclick*="toggleDropdown"]')) {
                 document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('active'));
             }
         });
@@ -3188,64 +3193,120 @@
             }
         }
 
-        function updateModuleDropdown() {
-            if (!currentUser || !currentUser.modules) {
-                const moduleButtonContainer = document.querySelector('.module-dropdown');
-                if (moduleButtonContainer) {
-                    moduleButtonContainer.style.display = 'none';
-                }
-                return;
+        function getEffectiveUserModules() {
+            let modules = null;
+            if (currentUser && currentUser.modules) {
+                modules = currentUser.modules;
             }
-            
-            let modules = currentUser.modules;
-            // Try to parse if it's a JSON string, otherwise assume comma-separated or single string
+            if (!modules) {
+                try {
+                    const cached = localStorage.getItem('flowtive_user_modules');
+                    if (cached) modules = JSON.parse(cached);
+                } catch (e) {
+                    console.warn('Failed to parse flowtive_user_modules:', e);
+                }
+            }
+            const role = (currentUser?.role || '').trim().toLowerCase().replace(/[\s_-]/g, '');
+            if ((!modules || (Array.isArray(modules) && modules.length === 0)) && (role === 'superadmin' || role === 'admin')) {
+                modules = ['erp', 'pos', 'inventory'];
+            }
             if (typeof modules === 'string') {
                 try {
-                    modules = JSON.parse(modules);
+                    const parsed = JSON.parse(modules);
+                    if (Array.isArray(parsed)) modules = parsed;
+                    else if (parsed && typeof parsed === 'object') modules = Object.keys(parsed).filter(k => parsed[k]);
+                    else modules = [String(parsed)];
                 } catch (e) {
-                    // If parsing fails, assume comma-separated string
                     modules = modules.split(',').map(m => m.trim().toLowerCase()).filter(Boolean);
                 }
-            } else if (!Array.isArray(modules)) {
-                // If it's not a string or array, treat it as a single module
-                modules = [String(modules).toLowerCase().trim()].filter(Boolean);
-            } else {
-                // If it's already an array, ensure items are lowercase strings
-                modules = modules.map(m => String(m).toLowerCase().trim()).filter(Boolean);
+            } else if (modules && typeof modules === 'object' && !Array.isArray(modules)) {
+                modules = Object.entries(modules)
+                    .filter(([k, v]) => v === true || v === 1 || !isNaN(Number(k)))
+                    .map(([k, v]) => (v === true || v === 1 ? k : v));
             }
-            
+            if (!Array.isArray(modules)) {
+                modules = modules ? [String(modules)] : ['pos'];
+            }
+            return modules.map(m => String(m).toLowerCase().trim()).filter(Boolean);
+        }
+
+        function updateModuleDropdown() {
             const dropdown = document.getElementById('moduleDropdown');
             const dropdownContainer = document.querySelector('.module-dropdown');
+            if (!dropdownContainer) return;
+
+            const modules = getEffectiveUserModules();
             
             const moduleMap = {
-                'pos': { name: 'POS', url: 'pos.html', icon: 'fa-cash-register' },
-                'inventory': { name: 'Inventory', url: 'inventory.html', icon: 'fa-boxes' },
-                'erp': { name: 'ERP Hub', url: 'erp-hub.html', icon: 'fa-chart-line' }
-            };
-            
-            const currentPage = window.location.pathname.split('/').pop();
-            let accessibleModules = [];
-            
-            modules.forEach(mod => {
-                const moduleConfig = moduleMap[mod];
-                if (moduleConfig && moduleConfig.url !== currentPage) {
-                    accessibleModules.push(moduleConfig);
+                'erp': { 
+                    name: 'ERP Hub', 
+                    url: 'erp-hub.html', 
+                    icon: 'fa-chart-line',
+                    desc: 'Operations & Finance',
+                    bgClass: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400'
+                },
+                'pos': { 
+                    name: 'Point of Sale', 
+                    url: 'pos.html', 
+                    icon: 'fa-cash-register',
+                    desc: 'Sales & Invoicing',
+                    bgClass: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400'
+                },
+                'inventory': { 
+                    name: 'Inventory', 
+                    url: 'inventory.html', 
+                    icon: 'fa-boxes-stacked',
+                    desc: 'Stock & Batches',
+                    bgClass: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400'
                 }
+            };
+
+            const currentPath = window.location.pathname.toLowerCase();
+            const cleanCurrent = (currentPath.split('/').filter(Boolean).pop() || '').replace(/\.html$/, '');
+
+            const accessibleModules = [];
+            modules.forEach(mod => {
+                const config = moduleMap[mod];
+                if (!config) return;
+                const targetSlug = config.url.replace(/\.html$/, '').toLowerCase();
+                // Exclude current module (POS)
+                if (targetSlug === 'pos' || targetSlug === cleanCurrent) {
+                    return;
+                }
+                accessibleModules.push({ key: mod, ...config });
             });
-            
-            if (dropdownContainer) {
-                dropdownContainer.style.display = accessibleModules.length > 0 ? 'flex' : 'none';
+
+            if (accessibleModules.length === 0) {
+                dropdownContainer.style.display = 'none';
+                if (dropdown) dropdown.innerHTML = '';
+                return;
             }
-            
-            if (dropdown && accessibleModules.length > 0) {
-                dropdown.innerHTML = accessibleModules.map(module => `
-                    <a href="${module.url}" class="flex items-center px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
-                        <i class="fas ${module.icon} w-5 mr-3 text-neutral-500"></i>${module.name}
-                    </a>
-                `).join('');
-            } else if (dropdown) {
-                // Clear dropdown if no accessible modules
-                dropdown.innerHTML = '';
+
+            dropdownContainer.style.display = '';
+
+            if (dropdown) {
+                dropdown.innerHTML = `
+                    <div class="px-3.5 py-2.5 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
+                        <span class="text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">Switch Module</span>
+                        <span class="text-[10px] text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded font-medium">Flowtive</span>
+                    </div>
+                    <div class="p-1.5 space-y-1">
+                        ${accessibleModules.map(m => `
+                            <a href="${m.url}" onclick="localStorage.setItem('flowtive_current_module', '${m.key}')" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-colors group">
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center ${m.bgClass} flex-shrink-0 transition-transform group-hover:scale-105">
+                                    <i class="fas ${m.icon} text-sm"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-xs font-semibold text-neutral-800 dark:text-neutral-100 leading-tight">${m.name}</p>
+                                        <i class="fas fa-arrow-right text-[10px] text-neutral-300 dark:text-neutral-600 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all ml-2"></i>
+                                    </div>
+                                    <p class="text-[10px] text-neutral-500 dark:text-neutral-400 truncate mt-0.5">${m.desc}</p>
+                                </div>
+                            </a>
+                        `).join('')}
+                    </div>
+                `;
             }
         }
 
