@@ -188,37 +188,47 @@
         /* Minimalistic modal */
         .modal { 
             display: none; position: fixed; inset: 0; 
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(15, 23, 42, 0.6);
             z-index: 1000; 
-            backdrop-filter: blur(4px); 
+            backdrop-filter: blur(8px); 
         }
         .modal.active { display: flex; align-items: center; justify-content: center; }
         .modal-content { 
             background: white; border-radius: 16px; 
             max-width: 90vw; max-height: 90vh; overflow-y: auto;
-            animation: slideUp 0.25s ease;
+            animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
         }
         .dark .modal-content { 
-            background: #1a1a1a;
+            background: #1e293b;
             color: #e2e8f0;
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
         
-        /* Minimalistic toast */
-        .toast { 
-            position: fixed; top: 80px; right: 20px; 
-            padding: 14px 18px; border-radius: 10px; 
-            background: white; border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            z-index: 1100; transform: translateX(120%); 
-            transition: transform 0.3s ease; 
+        /* Unified Stacking Toast */
+        #toastContainer { 
+            position: fixed; top: 70px; right: 20px; 
+            z-index: 99999; display: flex; flex-direction: column; 
+            gap: 8px; pointer-events: none; max-width: 400px; 
+            width: calc(100vw - 40px); 
         }
-        .toast.show { transform: translateX(0); }
+        .toast { 
+            pointer-events: auto; position: relative; 
+            padding: 12px 14px; border-radius: 12px; 
+            background: rgba(255, 255, 255, 0.96); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid #e2e8f0; 
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.05); 
+            transform: translateX(120%); opacity: 0; 
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; 
+        }
+        .toast.show { transform: translateX(0); opacity: 1; }
         .dark .toast { 
-            background: #1a1a1a;
-            border-color: rgba(255, 255, 255, 0.1);
-            color: #e2e8f0;
+            background: rgba(30, 41, 59, 0.96);
+            border-color: #334155;
+            color: #f1f5f9;
         }
         
         /* Minimalistic dropdown */
@@ -3435,6 +3445,19 @@
             if (modal) modal.classList.remove('active'); 
         }
 
+        // Global Modal Keyboard & Backdrop Dismissal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (e.target && e.target.classList && e.target.classList.contains('modal') && e.target.classList.contains('active')) {
+                e.target.classList.remove('active');
+            }
+        });
+
         // Clock
         function initClock() {
             const clockElement = document.getElementById('liveClock');
@@ -4373,6 +4396,29 @@
             if (lbl) lbl.textContent = `Showing recent sales activity`;
         }
 
+        // Dashboard Skeleton Loader
+        function renderDashboardSkeleton() {
+            const statIds = ['kpiRevenue', 'kpiProfit', 'kpiOrders', 'kpiTurnover', 'miniSettledOrders', 'miniAvgOrderValue', 'miniOutstandingDebt', 'miniPendingSales'];
+            statIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.innerHTML = '<span class="inline-block h-6 w-24 bg-neutral-200 dark:bg-neutral-800 rounded animate-pulse"></span>';
+                }
+            });
+            const activityFeed = document.getElementById('activityFeed');
+            if (activityFeed) {
+                activityFeed.innerHTML = Array(4).fill(0).map(() => `
+                    <div class="flex items-center gap-3 py-2.5 px-3 rounded-lg border border-neutral-100 dark:border-neutral-800 animate-pulse">
+                        <div class="w-8 h-8 rounded-full bg-neutral-200 dark:bg-neutral-800 shrink-0"></div>
+                        <div class="flex-1 space-y-1.5">
+                            <div class="h-3.5 bg-neutral-200 dark:bg-neutral-800 rounded w-1/3"></div>
+                            <div class="h-2.5 bg-neutral-200 dark:bg-neutral-800 rounded w-1/2"></div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
         // Dashboard Data Loading & Display 
         async function fetchDashboardData() {
             const startDateInput = document.getElementById('dashboardStartDate');
@@ -4397,6 +4443,7 @@
                 const syncText = syncIndicator.querySelector('span');
                 if (syncText) syncText.textContent = 'Syncing...';
             }
+            renderDashboardSkeleton();
 
             try {
                 try {
@@ -7817,38 +7864,53 @@
             openModal('docModal');
         }
         
-        // Toast notifications
+        // Unified Toast Notification System
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             if (!container) return;
-            
             const toast = document.createElement('div');
-            
-            let borderColorClass = 'border-blue-500';
-            let iconClass = 'fa-info-circle text-blue-500';
-            
-            if (type === 'error') {
-                borderColorClass = 'border-red-500';
-                iconClass = 'fa-times-circle text-red-500';
-            } else if (type === 'success') {
-                borderColorClass = 'border-emerald-500';
-                iconClass = 'fa-check-circle text-emerald-500';
-            }
-            
-            toast.className = `toast ${borderColorClass}`;
+            const typeConfig = {
+                success: {
+                    border: 'border-l-4 border-l-emerald-500',
+                    badge: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400',
+                    icon: 'fa-check-circle'
+                },
+                error: {
+                    border: 'border-l-4 border-l-rose-500',
+                    badge: 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400',
+                    icon: 'fa-times-circle'
+                },
+                warning: {
+                    border: 'border-l-4 border-l-amber-500',
+                    badge: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400',
+                    icon: 'fa-exclamation-triangle'
+                },
+                info: {
+                    border: 'border-l-4 border-l-blue-500',
+                    badge: 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400',
+                    icon: 'fa-info-circle'
+                }
+            };
+            const cfg = typeConfig[type] || typeConfig.info;
+            toast.className = `toast ${cfg.border}`;
             toast.innerHTML = `
-                <div class="flex items-center gap-3">
-                    <i class="fas ${iconClass}"></i>
-                    <span class="text-neutral-800 dark:text-neutral-200">${message}</span>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${cfg.badge}">
+                        <i class="fas ${cfg.icon} text-xs"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-medium text-neutral-800 dark:text-neutral-200 break-words">${message}</span>
                 </div>
+                <button onclick="this.closest('.toast').remove()" class="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 p-1 text-xs shrink-0 transition" title="Dismiss">
+                    <i class="fas fa-times"></i>
+                </button>
             `;
             container.appendChild(toast);
-            
-            setTimeout(() => toast.classList.add('show'), 10);
+            requestAnimationFrame(() => toast.classList.add('show'));
+            const duration = type === 'error' ? 5000 : 3500;
             setTimeout(() => {
                 toast.classList.remove('show');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, duration);
         }
         
         // Toggle functions for new password visibility

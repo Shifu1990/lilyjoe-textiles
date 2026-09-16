@@ -287,16 +287,17 @@
         }
         
         /* Modals */
-        .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 1000; backdrop-filter: blur(4px); }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 1000; backdrop-filter: blur(8px); }
         .modal.active { display: flex; align-items: center; justify-content: center; }
-        .modal-content { background: white; border-radius: 16px; max-width: 95vw; max-height: 95vh; overflow-y: auto; animation: slideUp 0.25s ease; }
+        .modal-content { background: white; border-radius: 16px; max-width: 95vw; max-height: 95vh; overflow-y: auto; animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
         .dark .modal-content { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
         
-        /* Toast */
-        .toast { position: fixed; top: 70px; right: 20px; padding: 14px 18px; border-radius: 10px; background: white; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0,0,0,0.1); z-index: 1100; transform: translateX(120%); transition: transform 0.3s; max-width: 90vw; }
-        .toast.show { transform: translateX(0); }
-        .dark .toast { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+        /* Unified Stacking Toast */
+        #toastContainer { position: fixed; top: 70px; right: 20px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 400px; width: calc(100vw - 40px); }
+        .toast { pointer-events: auto; position: relative; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.05); transform: translateX(120%); opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .dark .toast { background: rgba(30, 41, 59, 0.96); border-color: #334155; color: #f1f5f9; }
         
         /* Dropdown */
         .dropdown { display: none; position: absolute; top: 100%; right: 0; background: white; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); min-width: 200px; z-index: 50; overflow: hidden; margin-top: 8px; }
@@ -853,14 +854,16 @@
         </div>
 
         <div class="cart-items p-4" id="cartItems">
-            <div class="text-center py-8 text-neutral-400">
-                <i class="fas fa-shopping-basket text-3xl mb-3"></i>
-                <p class="text-sm">Cart is empty</p>
-                <p class="text-xs">Tap products to add</p>
+            <div class="flex flex-col items-center justify-center py-12 px-4 text-center text-neutral-400 dark:text-neutral-500">
+                <div class="w-14 h-14 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400 dark:text-neutral-500 mb-3 text-2xl shadow-inner">
+                    <i class="fas fa-shopping-basket"></i>
+                </div>
+                <p class="text-sm font-semibold text-neutral-700 dark:text-neutral-300">Your cart is empty</p>
+                <p class="text-xs text-neutral-400 mt-1 max-w-[210px]">Tap or click any product in the catalog to add items to this order</p>
             </div>
         </div>
 
-        <div class="p-4 border-t border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 flex-shrink-0">
+        <div class="p-4 border-t border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 flex-shrink-0 sticky bottom-0 z-10 pb-6 sm:pb-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
             <div class="space-y-2 mb-4">
                 <div class="flex justify-between text-sm">
                     <span class="text-neutral-500">Subtotal</span>
@@ -881,18 +884,16 @@
             </div>
 
             <div class="grid grid-cols-2 gap-3 mb-2">
-                <button onclick="openPayment('cash')" id="payBtn" class="pay-btn cash" disabled>
+                <button onclick="openPayment('cash')" id="payBtn" class="pay-btn cash active:scale-95 transition-transform" disabled>
                     <i class="fas fa-money-bill-wave mr-2"></i>Cash
                 </button>
-                <button onclick="openPayment('mobile')" id="mpesaBtn" class="pay-btn mpesa" disabled>
+                <button onclick="openPayment('mobile')" id="mpesaBtn" class="pay-btn mpesa active:scale-95 transition-transform" disabled>
                     <i class="fas fa-mobile-alt mr-2"></i>M-Pesa
                 </button>
             </div>
-            <button onclick="openPayment('split')" id="splitBtn" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-colors border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50" disabled>
+            <button onclick="openPayment('split')" id="splitBtn" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50 active:scale-95" disabled>
                 <i class="fas fa-code-branch"></i>Split Payment (Cash + M-Pesa)
             </button>
-
-
         </div>
     </div>
 
@@ -914,8 +915,18 @@
             <!-- Cash Fields -->
             <div id="cashFields" class="space-y-4">
                 <div>
-                    <label class="block text-sm text-neutral-600 dark:text-neutral-400 mb-2">Amount Received</label>
-                    <input type="number" id="cashReceived" class="w-full px-4 py-3 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-xl text-lg" placeholder="0" oninput="calculateChange()">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-sm text-neutral-600 dark:text-neutral-400">Amount Received</label>
+                        <button type="button" onclick="setExactCash()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline active:scale-95">Exact Amount</button>
+                    </div>
+                    <input type="number" id="cashReceived" class="w-full px-4 py-3 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-xl text-lg mb-2" placeholder="0" oninput="calculateChange()">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="addCashDenomination(100)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">+100</button>
+                        <button type="button" onclick="addCashDenomination(200)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">+200</button>
+                        <button type="button" onclick="addCashDenomination(500)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">+500</button>
+                        <button type="button" onclick="addCashDenomination(1000)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">+1,000</button>
+                        <button type="button" onclick="document.getElementById('cashReceived').value=''; calculateChange();" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900 text-rose-600 dark:text-rose-400 transition active:scale-95">Reset</button>
+                    </div>
                 </div>
                 <div class="bg-neutral-100 dark:bg-neutral-800 rounded-xl p-4 text-center">
                     <p class="text-sm text-neutral-500 mb-1">Change</p>
@@ -1265,6 +1276,17 @@
                 <p class="text-2xl font-bold text-emerald-600" id="debtPaymentTotal">KES 0</p>
             </div>
 
+            <!-- Quick Fill Shortcut Chips -->
+            <div class="flex items-center gap-1.5 flex-wrap mb-4">
+                <span class="text-[11px] text-neutral-400 font-medium mr-1">Quick Pay:</span>
+                <button type="button" onclick="setDebtQuickAmount('full')" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/60 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 transition active:scale-95">Full Balance</button>
+                <button type="button" onclick="setDebtQuickAmount('half')" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">50%</button>
+                <button type="button" onclick="setDebtQuickAmount(500)" class="px-2 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">500</button>
+                <button type="button" onclick="setDebtQuickAmount(1000)" class="px-2 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">1,000</button>
+                <button type="button" onclick="setDebtQuickAmount(2000)" class="px-2 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">2,000</button>
+                <button type="button" onclick="setDebtQuickAmount(5000)" class="px-2 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">5,000</button>
+            </div>
+
             <div class="space-y-4">
                 <div class="grid grid-cols-2 gap-3">
                     <div class="p-3 rounded-xl" style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2)">
@@ -1488,6 +1510,22 @@
             }
         }
 
+        // Global Modal Keyboard & Backdrop Dismissal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(m => m.classList.remove('active'));
+                if (cartOpen && window.innerWidth < 768) {
+                    toggleCart();
+                }
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (e.target && e.target.classList && e.target.classList.contains('modal') && e.target.classList.contains('active')) {
+                e.target.classList.remove('active');
+            }
+        });
+
         function toggleCart() {
             cartOpen = !cartOpen;
             document.getElementById('cartPanel').classList.toggle('open', cartOpen);
@@ -1508,6 +1546,7 @@
                 if (!silent) {
                     const netStatus = document.getElementById('networkStatus');
                     if (netStatus) netStatus.className = 'status-dot status-syncing';
+                    if (products.length === 0) renderProductsSkeleton();
                 }
                 const reqHeaders = { 'Authorization': `Bearer ${token}` };
                 if (lastProductsEtag) {
@@ -1662,10 +1701,53 @@
             }
         }
 
+        function renderProductsSkeleton() {
+            const grid = document.getElementById('productsGrid');
+            if (!grid) return;
+            grid.innerHTML = Array(8).fill(0).map(() => `
+                <div class="product-card animate-pulse border border-neutral-200/80 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/60 p-3 rounded-xl flex flex-col gap-2">
+                    <div class="w-full h-32 bg-neutral-200 dark:bg-neutral-800 rounded-lg"></div>
+                    <div class="h-4 bg-neutral-200 dark:bg-neutral-800 rounded w-3/4 mt-1"></div>
+                    <div class="h-3 bg-neutral-200 dark:bg-neutral-800 rounded w-1/2"></div>
+                    <div class="flex items-center justify-between mt-auto pt-2">
+                        <div class="h-4 bg-neutral-200 dark:bg-neutral-800 rounded w-1/3"></div>
+                        <div class="h-5 bg-neutral-200 dark:bg-neutral-800 rounded-full w-10"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         function renderProductsGrid(items) {
             const grid = document.getElementById('productsGrid');
             if (!items.length) {
-                grid.innerHTML = '<div class="col-span-full text-center py-12 text-neutral-500"><i class="fas fa-box-open text-3xl mb-3"></i><p>No products found</p></div>';
+                const search = (document.getElementById('searchInput')?.value || document.getElementById('topbarSearchInput')?.value || '').trim();
+                if (search) {
+                    grid.innerHTML = `
+                        <div class="col-span-full flex flex-col items-center justify-center py-16 px-4 text-center">
+                            <div class="w-16 h-16 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400 mb-4 text-2xl shadow-inner">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h4 class="text-base font-semibold text-neutral-800 dark:text-neutral-200">No products match "${search}"</h4>
+                            <p class="text-xs text-neutral-500 max-w-sm mt-1 mb-4">Check for typos or try searching with different keywords.</p>
+                            <button onclick="document.getElementById('searchInput').value=''; const t = document.getElementById('topbarSearchInput'); if (t) t.value=''; filterProducts();" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-95 flex items-center gap-1.5">
+                                <i class="fas fa-times-circle"></i> Clear Search
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    grid.innerHTML = `
+                        <div class="col-span-full flex flex-col items-center justify-center py-16 px-4 text-center">
+                            <div class="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl mb-4">
+                                <i class="fas fa-boxes-stacked"></i>
+                            </div>
+                            <h4 class="text-base font-semibold text-neutral-800 dark:text-neutral-200">No products in inventory</h4>
+                            <p class="text-xs text-neutral-500 max-w-sm mt-1 mb-4">Add products to your catalog to start ringing up sales.</p>
+                            <a href="inventory.html" class="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 dark:bg-neutral-100 dark:hover:bg-neutral-200 text-white dark:text-neutral-900 text-xs font-semibold rounded-lg shadow-sm transition active:scale-95 inline-flex items-center gap-1.5">
+                                <i class="fas fa-box-open"></i> Go to Inventory
+                            </a>
+                        </div>
+                    `;
+                }
                 return;
             }
             grid.innerHTML = items.map(p => {
@@ -1697,7 +1779,22 @@
         function renderProductsList(items) {
             const tbody = document.getElementById('productsListBody');
             if (!items.length) {
-                tbody.innerHTML = '<tr><td colspan="4" class="py-8 text-center text-neutral-500">No products found</td></tr>';
+                const search = (document.getElementById('searchInput')?.value || document.getElementById('topbarSearchInput')?.value || '').trim();
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-12 px-4 text-center">
+                            <div class="flex flex-col items-center justify-center max-w-xs mx-auto">
+                                <div class="w-12 h-12 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400 mb-3 text-xl">
+                                    <i class="fas ${search ? 'fa-search' : 'fa-box-open'}"></i>
+                                </div>
+                                <p class="text-sm font-semibold text-neutral-800 dark:text-neutral-200">${search ? `No products match "${search}"` : 'No products found'}</p>
+                                ${search ? `
+                                    <button onclick="document.getElementById('searchInput').value=''; const t = document.getElementById('topbarSearchInput'); if (t) t.value=''; filterProducts();" class="mt-3 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-xs font-medium rounded-lg hover:bg-emerald-100 transition active:scale-95">Clear Search</button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
                 return;
             }
             tbody.innerHTML = items.map(p => {
@@ -1722,7 +1819,7 @@
                         <td class="py-3 px-4 text-sm font-bold text-emerald-600">${CURRENCY} ${Number(p.selling_price).toLocaleString()}</td>
                         <td class="py-3 px-4"><span class="stock-badge ${stockBadge}">${stock}</span></td>
                         <td class="py-3 px-4">
-                            <button onclick="addToCart(${p.id})" class="px-3 py-1.5 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 rounded-lg text-sm" ${stock === 0 ? 'disabled' : ''}>Add</button>
+                            <button onclick="addToCart(${p.id})" class="px-3 py-1.5 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 rounded-lg text-sm active:scale-95 transition-transform" ${stock === 0 ? 'disabled' : ''}>Add</button>
                         </td>
                     </tr>
                 `;
@@ -2107,6 +2204,19 @@
             }
             
             document.getElementById('completePaymentBtn').disabled = received <= 0;
+        }
+
+        function setExactCash() {
+            const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            document.getElementById('cashReceived').value = total;
+            calculateChange();
+        }
+
+        function addCashDenomination(amt) {
+            const el = document.getElementById('cashReceived');
+            const cur = parseFloat(el.value) || 0;
+            el.value = cur + amt;
+            calculateChange();
         }
 
         function checkMpesaFields() {
@@ -3019,6 +3129,22 @@
             document.getElementById('debtCompleteBtn').disabled = (combined <= 0);
         }
 
+        function setDebtQuickAmount(val) {
+            if (!activeDebtSale) return;
+            const due = Number(activeDebtSale.amount_due || activeDebtSale.total || 0);
+            let amount = 0;
+            if (val === 'full') {
+                amount = due;
+            } else if (val === 'half') {
+                amount = Math.round(due / 2);
+            } else {
+                amount = Number(val);
+            }
+            document.getElementById('debtCashAmount').value = amount;
+            document.getElementById('debtMpesaAmount').value = '';
+            calculateDebtSplit();
+        }
+
         async function submitDebtPayment() {
             if (!activeDebtSale) return;
             const cash = parseFloat(document.getElementById('debtCashAmount').value) || 0;
@@ -3362,17 +3488,53 @@
             }
         }
 
-        // Toast
+        // Unified Toast Notification System
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
+            if (!container) return;
             const toast = document.createElement('div');
-            const colors = { success: 'text-emerald-600', error: 'text-red-600', warning: 'text-amber-600', info: 'text-blue-600' };
-            const icons = { success: 'check-circle', error: 'times-circle', warning: 'exclamation-circle', info: 'info-circle' };
-            toast.className = 'toast';
-            toast.innerHTML = `<div class="flex items-center"><i class="fas fa-${icons[type]} ${colors[type]} mr-3"></i><span class="text-neutral-700 dark:text-neutral-300">${message}</span></div>`;
+            const typeConfig = {
+                success: {
+                    border: 'border-l-4 border-l-emerald-500',
+                    badge: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400',
+                    icon: 'fa-check-circle'
+                },
+                error: {
+                    border: 'border-l-4 border-l-rose-500',
+                    badge: 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400',
+                    icon: 'fa-times-circle'
+                },
+                warning: {
+                    border: 'border-l-4 border-l-amber-500',
+                    badge: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400',
+                    icon: 'fa-exclamation-triangle'
+                },
+                info: {
+                    border: 'border-l-4 border-l-blue-500',
+                    badge: 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400',
+                    icon: 'fa-info-circle'
+                }
+            };
+            const cfg = typeConfig[type] || typeConfig.info;
+            toast.className = `toast ${cfg.border}`;
+            toast.innerHTML = `
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${cfg.badge}">
+                        <i class="fas ${cfg.icon} text-xs"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-medium text-neutral-800 dark:text-neutral-200 break-words">${message}</span>
+                </div>
+                <button onclick="this.closest('.toast').remove()" class="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 p-1 text-xs shrink-0 transition" title="Dismiss">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
             container.appendChild(toast);
-            setTimeout(() => toast.classList.add('show'), 10);
-            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3000);
+            requestAnimationFrame(() => toast.classList.add('show'));
+            const duration = type === 'error' ? 5000 : 3500;
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
         }
 
         // Removed the profile picture handling from initializeUser
