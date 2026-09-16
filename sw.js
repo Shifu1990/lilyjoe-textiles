@@ -3,9 +3,9 @@
  * Enables offline functionality, caching, and background sync
  */
 
-const CACHE_NAME = "lilyjoe-textiles-v1.1.0"
-const STATIC_CACHE = "lilyjoe-static-v1.1.0"
-const DYNAMIC_CACHE = "lilyjoe-dynamic-v1.1.0"
+const CACHE_NAME = "lilyjoe-textiles-v1.2.0"
+const STATIC_CACHE = "lilyjoe-static-v1.2.0"
+const DYNAMIC_CACHE = "lilyjoe-dynamic-v1.2.0"
 
 // Static assets to cache - relative paths support any XAMPP folder name
 const STATIC_ASSETS = [
@@ -135,9 +135,13 @@ async function syncPendingSales() {
 
   for (const sale of pendingSales) {
     try {
+      const headers = { "Content-Type": "application/json" }
+      if (sale.token) {
+        headers["Authorization"] = `Bearer ${sale.token}`
+      }
       const response = await fetch("api/sales/index.php", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(sale.data),
       })
 
@@ -161,9 +165,13 @@ async function syncPendingInventory() {
 
   for (const update of pendingUpdates) {
     try {
+      const headers = { "Content-Type": "application/json" }
+      if (update.token) {
+        headers["Authorization"] = `Bearer ${update.token}`
+      }
       const response = await fetch("api/products/index.php", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify(update.data),
       })
 

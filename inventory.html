@@ -1345,6 +1345,22 @@
     <div id="toast" class="toast"></div>
 
     <script>
+        // Global Error Boundary & Frontend Resilience
+        window.addEventListener('error', (event) => {
+            console.error('[Inventory Error Boundary]', event.error || event.message);
+            if (typeof showToast === 'function') {
+                showToast('An unexpected interface error occurred. Please refresh if needed.', 'error');
+            }
+        });
+
+        window.addEventListener('unhandledrejection', (event) => {
+            console.error('[Inventory Unhandled Rejection]', event.reason);
+            const msg = event.reason?.message || 'Network request failed';
+            if (typeof showToast === 'function') {
+                showToast(msg, 'warning');
+            }
+        });
+
         // State
         let currentUser = null;
         let products = [];

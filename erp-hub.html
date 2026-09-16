@@ -3153,6 +3153,22 @@
     </div>
 
     <script>
+        // Global Error Boundary & Frontend Resilience
+        window.addEventListener('error', (event) => {
+            console.error('[ERP Hub Error Boundary]', event.error || event.message);
+            if (typeof showToast === 'function') {
+                showToast('An unexpected interface error occurred. Please refresh if needed.', 'error');
+            }
+        });
+
+        window.addEventListener('unhandledrejection', (event) => {
+            console.error('[ERP Hub Unhandled Rejection]', event.reason);
+            const msg = event.reason?.message || 'Network request failed';
+            if (typeof showToast === 'function') {
+                showToast(msg, 'warning');
+            }
+        });
+
         const API_BASE = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getApiBase) ? window.LILYJOE_CONFIG.getApiBase() : 'api';
         let currentUser = null;
         let charts = {}; // Changed from dashboardData to charts
@@ -8215,6 +8231,13 @@
             // Add event listeners for date changes to auto-refresh
             if (dashStartDate) dashStartDate.addEventListener('change', fetchDashboardData);
             if (dashEndDate) dashEndDate.addEventListener('change', fetchDashboardData);
+
+            // Register Service Worker for PWA offline resilience
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('sw.js').catch(err => console.warn('[ERP Hub] SW registration failed:', err));
+                });
+            }
         });
     </script>
 </body>

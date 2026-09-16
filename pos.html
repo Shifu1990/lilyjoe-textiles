@@ -1323,6 +1323,22 @@
     </div>
 
     <script>
+        // Global Error Boundary & Frontend Resilience
+        window.addEventListener('error', (event) => {
+            console.error('[POS Error Boundary]', event.error || event.message);
+            if (typeof showToast === 'function') {
+                showToast('An unexpected interface error occurred. Please refresh if buttons do not respond.', 'error');
+            }
+        });
+
+        window.addEventListener('unhandledrejection', (event) => {
+            console.error('[POS Unhandled Rejection]', event.reason);
+            const msg = event.reason?.message || 'Network request failed';
+            if (typeof showToast === 'function') {
+                showToast(msg, 'warning');
+            }
+        });
+
         // Global variables
         const API_BASE = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getApiBase) ? window.LILYJOE_CONFIG.getApiBase() : 'api';
         let token = localStorage.getItem('flowtive_token');
@@ -1447,11 +1463,29 @@
         }
 
         // Network
-        function updateNetworkStatus() { // Renamed from initNetworkStatus
+        function updateNetworkStatus() {
             const online = navigator.onLine;
-            document.getElementById('networkStatus').className = `status-dot ${online ? 'status-online' : 'status-offline'}`;
-            document.getElementById('networkText').textContent = online ? 'Online' : 'Offline';
+            const dot = document.getElementById('networkStatus');
+            const text = document.getElementById('networkText');
+            if (dot) dot.className = `status-dot ${online ? 'status-online' : 'status-offline'}`;
+            if (text) text.textContent = online ? 'Online' : 'Offline';
         }
+
+        window.addEventListener('online', () => {
+            updateNetworkStatus();
+            if (typeof showToast === 'function') {
+                showToast('Internet connection restored. Synchronizing catalog...', 'success');
+            }
+            loadProducts(true);
+            loadStats();
+        });
+
+        window.addEventListener('offline', () => {
+            updateNetworkStatus();
+            if (typeof showToast === 'function') {
+                showToast('Network connection lost. POS running in offline mode.', 'warning');
+            }
+        });
 
         function startSync() { // Renamed from startRealtimeSync
             if (syncInterval) clearInterval(syncInterval);
@@ -3884,6 +3918,13 @@
             // Set initial view mode
             document.getElementById('viewGrid').classList.toggle('active', viewMode === 'grid');
             document.getElementById('viewList').classList.toggle('active', viewMode === 'list');
+
+            // Register Service Worker for PWA offline resilience
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('sw.js').catch(err => console.warn('[POS] SW registration failed:', err));
+                });
+            }
         });
         </script>
 </body>
