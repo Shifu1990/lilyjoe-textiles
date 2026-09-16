@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 try {
     $db = getDB();
+    $currentAuthUserId = requireAuth($db);
     
     $type = $_GET['type'] ?? 'sales';
     $startDate = $_GET['start'] ?? date('Y-m-01');

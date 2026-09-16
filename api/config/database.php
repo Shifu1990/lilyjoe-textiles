@@ -267,13 +267,30 @@ function requireAuth($db = null) {
         jsonResponse(['success' => false, 'message' => 'Unauthorized: Missing token'], 401);
     }
     $session = $db->fetchOne(
-        "SELECT user_id FROM sessions WHERE session_token = ? AND expires_at > NOW()",
+        "SELECT s.user_id, u.role, u.status 
+         FROM sessions s 
+         JOIN users u ON s.user_id = u.id 
+         WHERE s.session_token = ? AND s.expires_at > NOW() AND u.status = 'active'",
         [$token]
     );
     if (!$session) {
         jsonResponse(['success' => false, 'message' => 'Unauthorized: Invalid or expired session'], 401);
     }
     return (int)$session['user_id'];
+}
+
+/**
+ * Prune expired sessions from database
+ */
+function pruneExpiredSessions($db = null) {
+    try {
+        if (!$db) {
+            $db = getDB();
+        }
+        $db->query("DELETE FROM sessions WHERE expires_at < NOW()");
+    } catch (Throwable $e) {
+        error_log('Session prune error: ' . $e->getMessage());
+    }
 }
 
 /**

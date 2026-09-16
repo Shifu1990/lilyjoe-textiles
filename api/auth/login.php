@@ -57,6 +57,9 @@ try {
     $sessionToken = bin2hex(random_bytes(32));
     $expiresAt = date('Y-m-d H:i:s', strtotime('+24 hours'));
     
+    // Prune expired sessions
+    pruneExpiredSessions($db);
+
     // Store session in database
     $db->query(
         "INSERT INTO sessions (user_id, session_token, ip_address, user_agent, expires_at) VALUES (?, ?, ?, ?, ?)",

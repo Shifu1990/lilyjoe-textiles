@@ -297,6 +297,12 @@
                     </label>
                 </div>
 
+                <!-- Info/Notice Message -->
+                <div id="infoMsg" class="hidden bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 px-4 py-3 rounded-xl text-sm flex items-center">
+                    <i class="fas fa-info-circle mr-2 text-amber-600 dark:text-amber-400"></i>
+                    <span id="infoText"></span>
+                </div>
+
                 <!-- Error Message -->
                 <div id="errorMsg" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-xl text-sm">
                     <i class="fas fa-exclamation-circle mr-2"></i>
@@ -404,11 +410,24 @@
 
         // Check existing session
         document.addEventListener('DOMContentLoaded', () => {
-            const user = localStorage.getItem('flowtive_user');
-            const token = localStorage.getItem('flowtive_token');
-            if (user && token) {
-                currentUser = JSON.parse(user);
-                handlePostLogin();
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('expired') === '1') {
+                localStorage.removeItem('flowtive_user');
+                localStorage.removeItem('flowtive_token');
+                localStorage.removeItem('flowtive_current_module');
+                localStorage.removeItem('flowtive_user_modules');
+                showInfo('Your session has expired. Please sign in again.');
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+            } else {
+                const user = localStorage.getItem('flowtive_user');
+                const token = localStorage.getItem('flowtive_token');
+                if (user && token) {
+                    currentUser = JSON.parse(user);
+                    handlePostLogin();
+                    return;
+                }
             }
             document.getElementById('username').focus();
         });
@@ -419,6 +438,16 @@
             pwd.type = pwd.type === 'password' ? 'text' : 'password';
             icon.classList.toggle('fa-eye');
             icon.classList.toggle('fa-eye-slash');
+        }
+
+        function showInfo(msg) {
+            const el = document.getElementById('infoMsg');
+            document.getElementById('infoText').textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function hideInfo() {
+            document.getElementById('infoMsg').classList.add('hidden');
         }
 
         function showError(msg) {
@@ -437,6 +466,7 @@
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             hideError();
+            hideInfo();
 
             const username = document.getElementById('username').value.trim();
             const password = document.getElementById('password').value;

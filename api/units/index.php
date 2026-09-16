@@ -16,6 +16,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 try {
     $db = getDB();
+    $currentAuthUserId = requireAuth($db);
     
     switch ($method) {
         case 'GET':

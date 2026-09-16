@@ -43,3 +43,25 @@ window.LILYJOE_CONFIG = {
         }
     }
 };
+
+// Global 401 Unauthorized interceptor: automatically handles expired sessions across all modules
+if (typeof window !== 'undefined' && window.fetch) {
+    const _originalFetch = window.fetch;
+    window.fetch = async function(...args) {
+        const response = await _originalFetch.apply(this, args);
+        if (response && response.status === 401) {
+            const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url ? args[0].url : '');
+            if (!url.includes('auth/login.php')) {
+                console.warn('[Auth] 401 Unauthorized received for', url, '- redirecting to login');
+                localStorage.removeItem('flowtive_token');
+                localStorage.removeItem('flowtive_user');
+                localStorage.removeItem('flowtive_user_modules');
+                localStorage.removeItem('flowtive_current_module');
+                if (!window.location.pathname.endsWith('login.html')) {
+                    window.location.href = 'login.html?expired=1';
+                }
+            }
+        }
+        return response;
+    };
+}

@@ -20,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 
 try {
     $db = getDB();
+    $currentAuthUserId = requireAuth($db);
     
     $where = "WHERE 1=1";
     $params = [];

@@ -16,6 +16,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 try {
     $db = getDB();
+    $currentAuthUserId = requireAuth($db);
     
     switch ($method) {
         case 'GET':
@@ -112,7 +113,7 @@ try {
                         $movementQty,
                         $previousStock,
                         $newStock,
-                        $input['user_id'] ?? null,
+                        $input['user_id'] ?? $currentAuthUserId,
                         $input['reason'] ?? 'Manual adjustment'
                     ]
                 );

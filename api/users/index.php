@@ -16,6 +16,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 try {
     $db = getDB();
+    $currentAuthUserId = requireAuth($db);
     
     switch ($method) {
         case 'GET':
@@ -64,13 +65,14 @@ try {
                 }
             }
             $modulesJson = json_encode(array_values(array_filter($modules)));
+            $hashedPassword = password_hash($input['password'], PASSWORD_BCRYPT);
             
             $db->query(
                 "INSERT INTO users (username, password, full_name, email, mobile, role, modules, status) 
                  VALUES (?, ?, ?, ?, ?, ?, ?, 'active')",
                 [
                     $input['username'],
-                    $input['password'],
+                    $hashedPassword,
                     $input['full_name'],
                     $input['email'] ?? '',
                     $input['mobile'] ?? '',
@@ -122,7 +124,7 @@ try {
             
             if (isset($input['password']) && !empty($input['password'])) {
                 $updateFields[] = "password = ?";
-                $params[] = $input['password'];
+                $params[] = password_hash($input['password'], PASSWORD_BCRYPT);
             }
             
             if (empty($updateFields)) {

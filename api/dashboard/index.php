@@ -25,6 +25,7 @@ try {
     }
 
     $db = getDB();
+    $currentAuthUserId = requireAuth($db);
     
     $startDate = $_GET['start'] ?? date('Y-m-d');
     $endDate = $_GET['end'] ?? date('Y-m-d');

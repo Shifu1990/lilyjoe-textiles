@@ -1487,7 +1487,9 @@
                 if (!silent) {
                     document.getElementById('networkStatus').className = 'status-dot status-syncing';
                 }
-                const res = await fetch(`${API_BASE}/products/index.php`);
+                const res = await fetch(`${API_BASE}/products/index.php`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
                 const data = await res.json();
                 products = data.products || data || [];
                 loadCategories();
@@ -1505,7 +1507,9 @@
 
         async function loadCategories() {
             try {
-                const res = await fetch(`${API_BASE}/categories/index.php`);
+                const res = await fetch(`${API_BASE}/categories/index.php`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
                 const data = await res.json();
                 categories = data.categories || data || [];
                 renderCategoryChips();
@@ -3615,8 +3619,43 @@
             } catch (e) {}
         }
 
-        // ===== Receipt: show split payment info =====
-        // (Handled inline in generateReceipt by checking sale.payment_method === 'split')
+        // User Account Settings
+        document.getElementById('userSettingsForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                id: currentUser.id,
+                full_name: document.getElementById('settingsName').value.trim(),
+                email: document.getElementById('settingsEmail').value.trim(),
+                phone: document.getElementById('settingsPhone').value.trim()
+            };
+            const newPwd = document.getElementById('settingsNewPassword').value;
+            if (newPwd) data.password = newPwd;
+
+            try {
+                const res = await fetch(`${API_BASE}/users/index.php`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (result.success) {
+                    currentUser.full_name = data.full_name;
+                    currentUser.email = data.email;
+                    currentUser.phone = data.phone;
+                    localStorage.setItem('flowtive_user', JSON.stringify(currentUser));
+                    updateUserDisplay();
+                    showToast('Settings saved successfully', 'success');
+                    closeModal('userSettingsModal');
+                } else {
+                    showToast(result.message || 'Failed to save settings', 'error');
+                }
+            } catch (err) {
+                showToast('Connection error while saving settings', 'error');
+            }
+        });
 
         // Initialize on load
         document.addEventListener('DOMContentLoaded', async () => {

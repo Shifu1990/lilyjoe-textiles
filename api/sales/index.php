@@ -17,6 +17,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 try {
     $db = getDB();
+    $currentAuthUserId = requireAuth($db);
     
     switch ($method) {
         case 'GET':
@@ -130,8 +131,8 @@ try {
                 jsonResponse(['success' => false, 'message' => 'Sale items are required'], 400);
             }
             
-            if (!isset($input['user_id'])) {
-                jsonResponse(['success' => false, 'message' => 'User ID is required'], 400);
+            if (empty($input['user_id'])) {
+                $input['user_id'] = $currentAuthUserId;
             }
             
             $db->beginTransaction();
