@@ -478,14 +478,13 @@ INSERT INTO company_settings (setting_key, setting_value, setting_type) VALUES
 ('receipt_footer', 'Thank you for choosing LilyJoe Textiles!', 'string')
 ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value;
 
--- Default Users (superadmin, admin, manager, cashier, inventory)
+-- Default Users (superadmin only)
 INSERT INTO users (username, password, full_name, email, mobile, phone, role, modules, status) VALUES
-('superadmin', 'super123', 'Caleb Magaju', 'calebmagaju@lilyjoetextiles.com', '+254707516393', '+254707516393', 'Super Admin', '["erp","pos","inventory"]'::jsonb, 'active'),
-('admin', 'admin123', 'Sarah Njeri', 'sarah@lilyjoetextiles.com', '+254700000002', '+254700000002', 'Admin', '["erp","pos","inventory"]'::jsonb, 'active'),
-('manager', 'manage123', 'John Kamau', 'john@lilyjoetextiles.com', '+254700000003', '+254700000003', 'Manager', '["erp","pos","inventory"]'::jsonb, 'active'),
-('cashier1', 'cash123', 'Mary Wanjiku', 'mary@lilyjoetextiles.com', '+254700000004', '+254700000004', 'Cashier', '["pos"]'::jsonb, 'active'),
-('inventory1', 'invent123', 'David Otieno', 'david@lilyjoetextiles.com', '+254700000007', '+254700000007', 'Inventory Manager', '["inventory"]'::jsonb, 'active')
-ON CONFLICT (username) DO NOTHING;
+('superadmin', 'super123', 'Caleb Magaju', 'calebmagaju@lilyjoetextiles.com', '+254707516393', '+254707516393', 'Super Admin', '["erp","pos","inventory"]'::jsonb, 'active')
+ON CONFLICT (username) DO UPDATE SET
+    role = 'Super Admin',
+    modules = '["erp","pos","inventory"]'::jsonb,
+    status = 'active';
 
 -- Default Categories
 INSERT INTO categories (name, icon, color, description) VALUES

@@ -445,6 +445,18 @@ VALUES ('support_email', 'support@lilyjoetextiles.com', 'string')
 ON DUPLICATE KEY UPDATE setting_key = setting_key;
 
 -- ================================================
+-- DEFAULT SUPERADMIN ACCOUNT
+-- ================================================
+-- Seed initial Super Admin account so the system is immediately accessible.
+INSERT INTO users (id, username, password, full_name, email, mobile, phone, role, modules, profile_image, status, created_at)
+VALUES (1, 'superadmin', 'super123', 'Caleb Magaju', 'calebmagaju@lilyjoetextiles.com', '+254707516393', '+254707516393', 'Super Admin', '["erp","pos","inventory"]', NULL, 'active', NOW())
+ON DUPLICATE KEY UPDATE 
+    username = 'superadmin',
+    role = 'Super Admin',
+    modules = '["erp","pos","inventory"]',
+    status = 'active';
+
+-- ================================================
 -- END OF SCHEMA
 -- ================================================
 SELECT '========================================' AS '';
@@ -452,4 +464,5 @@ SELECT 'LILYJOE TEXTILES ERP DATABASE CREATED!' AS message;
 SELECT '========================================' AS '';
 SELECT 'Tables created: 16' AS info;
 SELECT 'Views created: 3' AS info;
-SELECT 'Next step: Run 002_sample_database.sql' AS info;
+SELECT 'Default Super Admin created: superadmin / super123' AS info;
+SELECT 'Next step: Run 002_empty_database.sql to reset all tables' AS info;

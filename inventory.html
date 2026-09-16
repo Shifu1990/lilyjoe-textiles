@@ -1765,13 +1765,18 @@
 
         // Populate Selects & Category Chips
         function populateFilters() {
+            const hasCats = categories.length > 0;
+            const hasUnits = units.length > 0;
+            const catDefault = hasCats ? '<option value="">Select Category...</option>' : '<option value="">No categories defined (create in Categories tab)</option>';
+            const unitDefault = hasUnits ? '<option value="">Select Unit...</option>' : '<option value="">No units defined (create in Units tab)</option>';
+
             const categoryOptions = categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
             const unitOptions = units.map(u => `<option value="${u.id}">${u.name} (${u.abbreviation})</option>`).join('');
 
-            if (document.getElementById('productCategory')) document.getElementById('productCategory').innerHTML = '<option value="">Select...</option>' + categoryOptions;
-            if (document.getElementById('productUnit')) document.getElementById('productUnit').innerHTML = '<option value="">Select...</option>' + unitOptions;
-            if (document.getElementById('editProductCategory')) document.getElementById('editProductCategory').innerHTML = '<option value="">Select...</option>' + categoryOptions;
-            if (document.getElementById('editProductUnit')) document.getElementById('editProductUnit').innerHTML = '<option value="">Select...</option>' + unitOptions;
+            if (document.getElementById('productCategory')) document.getElementById('productCategory').innerHTML = catDefault + categoryOptions;
+            if (document.getElementById('productUnit')) document.getElementById('productUnit').innerHTML = unitDefault + unitOptions;
+            if (document.getElementById('editProductCategory')) document.getElementById('editProductCategory').innerHTML = catDefault + categoryOptions;
+            if (document.getElementById('editProductUnit')) document.getElementById('editProductUnit').innerHTML = unitDefault + unitOptions;
             if (document.getElementById('categoryFilter')) document.getElementById('categoryFilter').innerHTML = '<option value="">All Categories</option>' + categoryOptions;
 
             renderCategoryChips();
