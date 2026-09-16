@@ -136,53 +136,61 @@ try {
             
             $imageData = $input['image'] ?? $input['image_url'] ?? null;
             
-            $db->query(
-                "INSERT INTO products (name, sku, barcode, category_id, unit_id, cost_price, selling_price, 
-                 minimum_price, current_stock, minimum_stock, maximum_stock, image, image_url, description_color, 
-                 description_size, description_type, brand, supplier, storage_location, status) 
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')",
-                [
-                    $input['name'],
-                    $input['sku'],
-                    $input['barcode'] ?? null,
-                    $input['category_id'] ?? null,
-                    $input['unit_id'] ?? null,
-                    $input['cost_price'] ?? 0,
-                    $input['selling_price'] ?? 0,
-                    $minimumPrice,
-                    $currentStock,
-                    $minimumStock,
-                    $input['maximum_stock'] ?? 0,
-                    $imageData,
-                    $imageData,
-                    $input['description_color'] ?? $input['color'] ?? null,
-                    $input['description_size'] ?? $input['measurement'] ?? null,
-                    $input['description_type'] ?? null,
-                    $input['brand'] ?? null,
-                    $input['supplier'] ?? null,
-                    $input['storage_location'] ?? null
-                ]
-            );
-            
-            $productId = $db->lastInsertId();
-            
-            // Persist multi-unit-of-sale configuration (if provided)
-            saveProductUnits($db, $productId, $input);
-            
-            // Update category product count
-            if (isset($input['category_id'])) {
+            $db->beginTransaction();
+            try {
                 $db->query(
-                    "UPDATE categories SET product_count = (SELECT COUNT(*) FROM products WHERE category_id = ?) WHERE id = ?",
-                    [$input['category_id'], $input['category_id']]
+                    "INSERT INTO products (name, sku, barcode, category_id, unit_id, cost_price, selling_price, 
+                     minimum_price, current_stock, minimum_stock, maximum_stock, image, image_url, description_color, 
+                     description_size, description_type, brand, supplier, storage_location, status) 
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active')",
+                    [
+                        $input['name'],
+                        $input['sku'],
+                        $input['barcode'] ?? null,
+                        $input['category_id'] ?? null,
+                        $input['unit_id'] ?? null,
+                        $input['cost_price'] ?? 0,
+                        $input['selling_price'] ?? 0,
+                        $minimumPrice,
+                        $currentStock,
+                        $minimumStock,
+                        $input['maximum_stock'] ?? 0,
+                        $imageData,
+                        $imageData,
+                        $input['description_color'] ?? $input['color'] ?? null,
+                        $input['description_size'] ?? $input['measurement'] ?? null,
+                        $input['description_type'] ?? null,
+                        $input['brand'] ?? null,
+                        $input['supplier'] ?? null,
+                        $input['storage_location'] ?? null
+                    ]
                 );
-            }
-            
-            // Update unit products using count
-            if (isset($input['unit_id'])) {
-                $db->query(
-                    "UPDATE units SET products_using = (SELECT COUNT(*) FROM products WHERE unit_id = ?) WHERE id = ?",
-                    [$input['unit_id'], $input['unit_id']]
-                );
+                
+                $productId = $db->lastInsertId();
+                
+                // Persist multi-unit-of-sale configuration (if provided)
+                saveProductUnits($db, $productId, $input);
+                
+                // Update category product count
+                if (!empty($input['category_id'])) {
+                    $db->query(
+                        "UPDATE categories SET product_count = (SELECT COUNT(*) FROM products WHERE category_id = ?) WHERE id = ?",
+                        [$input['category_id'], $input['category_id']]
+                    );
+                }
+                
+                // Update unit products using count
+                if (!empty($input['unit_id'])) {
+                    $db->query(
+                        "UPDATE units SET products_using = (SELECT COUNT(*) FROM products WHERE unit_id = ?) WHERE id = ?",
+                        [$input['unit_id'], $input['unit_id']]
+                    );
+                }
+                
+                $db->commit();
+            } catch (Throwable $e) {
+                $db->rollBack();
+                throw $e;
             }
             
             $product = $db->fetchOne("SELECT *, current_stock as stock_quantity, minimum_stock as low_stock_threshold FROM products WHERE id = ?", [$productId]);
@@ -255,29 +263,62 @@ try {
             
             $params[] = $input['id'];
             
-            $db->query(
-                "UPDATE products SET " . implode(', ', $updateFields) . " WHERE id = ?",
-                $params
-            );
-            
-            // Persist multi-unit-of-sale configuration (if provided)
-            saveProductUnits($db, $input['id'], $input);
-            
-            // Track stock movement if stock changed
-            $newStock = $input['current_stock'] ?? $input['stock_quantity'] ?? null;
-            if ($newStock !== null && $newStock != $currentProduct['current_stock']) {
+            $db->beginTransaction();
+            try {
                 $db->query(
-                    "INSERT INTO stock_movements (product_id, product_name, type, quantity, previous_stock, new_stock, reason) 
-                     VALUES (?, ?, 'adjustment', ?, ?, ?, ?)",
-                    [
-                        $input['id'],
-                        $currentProduct['name'],
-                        $newStock - $currentProduct['current_stock'],
-                        $currentProduct['current_stock'],
-                        $newStock,
-                        $input['reason'] ?? 'Manual stock adjustment'
-                    ]
+                    "UPDATE products SET " . implode(', ', $updateFields) . " WHERE id = ?",
+                    $params
                 );
+                
+                // Persist multi-unit-of-sale configuration (if provided)
+                saveProductUnits($db, $input['id'], $input);
+                
+                // Update category counts if category changed
+                $newCatId = $input['category_id'] ?? null;
+                $oldCatId = $currentProduct['category_id'] ?? null;
+                if ($newCatId !== null && $newCatId != $oldCatId) {
+                    if ($oldCatId) {
+                        $db->query("UPDATE categories SET product_count = (SELECT COUNT(*) FROM products WHERE category_id = ?) WHERE id = ?", [$oldCatId, $oldCatId]);
+                    }
+                    if ($newCatId) {
+                        $db->query("UPDATE categories SET product_count = (SELECT COUNT(*) FROM products WHERE category_id = ?) WHERE id = ?", [$newCatId, $newCatId]);
+                    }
+                }
+                
+                // Update unit counts if unit changed
+                $newUnitId = $input['unit_id'] ?? null;
+                $oldUnitId = $currentProduct['unit_id'] ?? null;
+                if ($newUnitId !== null && $newUnitId != $oldUnitId) {
+                    if ($oldUnitId) {
+                        $db->query("UPDATE units SET products_using = (SELECT COUNT(*) FROM products WHERE unit_id = ?) WHERE id = ?", [$oldUnitId, $oldUnitId]);
+                    }
+                    if ($newUnitId) {
+                        $db->query("UPDATE units SET products_using = (SELECT COUNT(*) FROM products WHERE unit_id = ?) WHERE id = ?", [$newUnitId, $newUnitId]);
+                    }
+                }
+                
+                // Track stock movement if stock changed
+                $newStock = $input['current_stock'] ?? $input['stock_quantity'] ?? null;
+                if ($newStock !== null && $newStock != $currentProduct['current_stock']) {
+                    $db->query(
+                        "INSERT INTO stock_movements (product_id, product_name, type, quantity, previous_stock, new_stock, user_id, reason) 
+                         VALUES (?, ?, 'adjustment', ?, ?, ?, ?, ?)",
+                        [
+                            $input['id'],
+                            $currentProduct['name'],
+                            $newStock - $currentProduct['current_stock'],
+                            $currentProduct['current_stock'],
+                            $newStock,
+                            $input['user_id'] ?? $currentAuthUserId,
+                            $input['reason'] ?? 'Manual stock adjustment'
+                        ]
+                    );
+                }
+                
+                $db->commit();
+            } catch (Throwable $e) {
+                $db->rollBack();
+                throw $e;
             }
             
             $product = $db->fetchOne("SELECT *, current_stock as stock_quantity, minimum_stock as low_stock_threshold FROM products WHERE id = ?", [$input['id']]);
@@ -302,18 +343,38 @@ try {
                 jsonResponse(['success' => false, 'message' => 'Product not found'], 404);
             }
             
-            // Soft delete: archive full snapshot (incl. units) before removing
-            $product['units_of_sale'] = $db->fetchAll("SELECT * FROM product_units WHERE product_id = ?", [$productId]);
-            archiveDeletedItem('product', $product['id'], $product['name'], $product, getPerformer($input), $input['reason'] ?? null);
-            
-            $db->query("DELETE FROM products WHERE id = ?", [$productId]);
-            
-            // Update category count
-            if ($product['category_id']) {
-                $db->query(
-                    "UPDATE categories SET product_count = (SELECT COUNT(*) FROM products WHERE category_id = ?) WHERE id = ?",
-                    [$product['category_id'], $product['category_id']]
-                );
+            $db->beginTransaction();
+            try {
+                // Soft delete: archive full snapshot (incl. units) before removing
+                $product['units_of_sale'] = $db->fetchAll("SELECT * FROM product_units WHERE product_id = ?", [$productId]);
+                archiveDeletedItem('product', $product['id'], $product['name'], $product, getPerformer($input, $db, $currentAuthUserId), $input['reason'] ?? null);
+                
+                // Remove product units
+                $db->query("DELETE FROM product_units WHERE product_id = ?", [$productId]);
+                
+                // Delete product
+                $db->query("DELETE FROM products WHERE id = ?", [$productId]);
+                
+                // Update category count
+                if ($product['category_id']) {
+                    $db->query(
+                        "UPDATE categories SET product_count = (SELECT COUNT(*) FROM products WHERE category_id = ?) WHERE id = ?",
+                        [$product['category_id'], $product['category_id']]
+                    );
+                }
+                
+                // Update unit count
+                if ($product['unit_id']) {
+                    $db->query(
+                        "UPDATE units SET products_using = (SELECT COUNT(*) FROM products WHERE unit_id = ?) WHERE id = ?",
+                        [$product['unit_id'], $product['unit_id']]
+                    );
+                }
+                
+                $db->commit();
+            } catch (Throwable $e) {
+                $db->rollBack();
+                throw $e;
             }
             
             jsonResponse(['success' => true, 'message' => 'Product deleted successfully']);

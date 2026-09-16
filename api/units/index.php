@@ -112,10 +112,17 @@ try {
                 jsonResponse(['success' => false, 'message' => 'Unit not found'], 404);
             }
             
-            // Soft delete: archive before removing
-            archiveDeletedItem('unit', $unit['id'], $unit['name'], $unit, getPerformer($input), $input['reason'] ?? null);
-            
-            $db->query("DELETE FROM units WHERE id = ?", [$unitId]);
+            $db->beginTransaction();
+            try {
+                // Soft delete: archive before removing
+                archiveDeletedItem('unit', $unit['id'], $unit['name'], $unit, getPerformer($input, $db, $currentAuthUserId), $input['reason'] ?? null);
+                
+                $db->query("DELETE FROM units WHERE id = ?", [$unitId]);
+                $db->commit();
+            } catch (Throwable $e) {
+                $db->rollBack();
+                throw $e;
+            }
             jsonResponse(['success' => true, 'message' => 'Unit deleted successfully']);
             break;
             

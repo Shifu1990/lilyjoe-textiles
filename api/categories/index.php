@@ -102,10 +102,17 @@ try {
                 jsonResponse(['success' => false, 'message' => 'Category not found'], 404);
             }
             
-            // Soft delete: archive before removing
-            archiveDeletedItem('category', $category['id'], $category['name'], $category, getPerformer($input), $input['reason'] ?? null);
-            
-            $db->query("DELETE FROM categories WHERE id = ?", [$categoryId]);
+            $db->beginTransaction();
+            try {
+                // Soft delete: archive before removing
+                archiveDeletedItem('category', $category['id'], $category['name'], $category, getPerformer($input, $db, $currentAuthUserId), $input['reason'] ?? null);
+                
+                $db->query("DELETE FROM categories WHERE id = ?", [$categoryId]);
+                $db->commit();
+            } catch (Throwable $e) {
+                $db->rollBack();
+                throw $e;
+            }
             jsonResponse(['success' => true, 'message' => 'Category deleted successfully']);
             break;
             

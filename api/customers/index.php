@@ -127,10 +127,17 @@ try {
                 jsonResponse(['success' => false, 'message' => 'Customer not found'], 404);
             }
             
-            // Soft delete: archive before removing
-            archiveDeletedItem('customer', $customer['id'], $customer['name'], $customer, getPerformer($input), $input['reason'] ?? null);
-            
-            $db->query("DELETE FROM customers WHERE id = ?", [$customerId]);
+            $db->beginTransaction();
+            try {
+                // Soft delete: archive before removing
+                archiveDeletedItem('customer', $customer['id'], $customer['name'], $customer, getPerformer($input, $db, $currentAuthUserId), $input['reason'] ?? null);
+                
+                $db->query("DELETE FROM customers WHERE id = ?", [$customerId]);
+                $db->commit();
+            } catch (Throwable $e) {
+                $db->rollBack();
+                throw $e;
+            }
             jsonResponse(['success' => true, 'message' => 'Customer deleted successfully']);
             break;
             

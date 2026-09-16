@@ -360,11 +360,30 @@ function archiveDeletedItem($entityType, $entityId, $label, $data, $performer = 
 /**
  * Extract the acting user (performer) from request input for delete auditing.
  */
-function getPerformer($input = []) {
+function getPerformer($input = [], $db = null, $fallbackUserId = null) {
+    $id = $input['performed_by_id'] ?? $input['user_id'] ?? $fallbackUserId ?? null;
+    $name = $input['performed_by_name'] ?? $input['user_name'] ?? null;
+    $role = $input['performed_by_role'] ?? $input['user_role'] ?? null;
+
+    if ((!$name || $name === 'Unknown' || !$role || $role === 'Unknown') && $id) {
+        try {
+            if (!$db) $db = getDB();
+            $user = $db->fetchOne("SELECT full_name, username, role FROM users WHERE id = ?", [$id]);
+            if ($user) {
+                if (!$name || $name === 'Unknown') {
+                    $name = $user['full_name'] ?: $user['username'];
+                }
+                if (!$role || $role === 'Unknown') {
+                    $role = $user['role'];
+                }
+            }
+        } catch (Throwable $e) {}
+    }
+
     return [
-        'id'   => $input['performed_by_id'] ?? $input['user_id'] ?? null,
-        'name' => $input['performed_by_name'] ?? $input['user_name'] ?? 'Unknown',
-        'role' => $input['performed_by_role'] ?? $input['user_role'] ?? 'Unknown',
+        'id'   => $id,
+        'name' => $name ?? 'Unknown',
+        'role' => $role ?? 'Unknown',
     ];
 }
 

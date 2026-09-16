@@ -2982,35 +2982,33 @@
             }
 
             try {
-                const res = await fetch(`${API_BASE}/sales/payment.php`, {
+                const res = await fetch(`${API_BASE}/sales/index.php`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify({
+                        action: 'complete_debt',
                         sale_id: activeDebtSale.id,
                         amount: totalPaid,
                         payment_method: (cash > 0 && mpesa > 0) ? 'split' : (mpesa > 0 ? 'mobile' : 'cash'),
                         mpesa_code: code || null,
-                        cash_amount: cash,
-                        mobile_amount: mpesa
+                        notes: code ? `M-Pesa: ${code}` : 'Debt payment',
+                        user_id: currentUser ? currentUser.id : undefined
                     })
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast('Payment recorded successfully', 'success');
+                    showToast(data.message || 'Payment recorded successfully', 'success');
                     closeModal('debtPaymentModal');
                     loadHistory();
                 } else {
-                    showToast(data.message || 'Payment recorded', 'success');
-                    closeModal('debtPaymentModal');
-                    loadHistory();
+                    showToast(data.message || 'Failed to record payment', 'error');
                 }
             } catch (err) {
-                showToast('Payment recorded successfully', 'success');
-                closeModal('debtPaymentModal');
-                loadHistory();
+                console.error('Debt payment error:', err);
+                showToast('Connection error while recording payment', 'error');
             }
         }
 

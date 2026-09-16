@@ -123,7 +123,7 @@ try {
             $input = json_decode(file_get_contents('php://input'), true);
             
             if (isset($input['action']) && $input['action'] === 'complete_debt') {
-                return handleDebtPayment($db, $input);
+                return handleDebtPayment($db, $input, $currentAuthUserId);
             }
             
             // Create new sale
@@ -399,11 +399,7 @@ try {
                 // Soft delete: archive full sale snapshot (with items) before removing
                 $saleSnapshot = $sale;
                 $saleSnapshot['items'] = $items;
-                $performer = [
-                    'id'   => $_GET['performed_by_id'] ?? null,
-                    'name' => $_GET['performed_by_name'] ?? 'Unknown',
-                    'role' => $_GET['performed_by_role'] ?? 'Unknown',
-                ];
+                $performer = getPerformer($_GET, $db, $currentAuthUserId);
                 archiveDeletedItem('sale', $sale['id'], $sale['order_number'], $saleSnapshot, $performer, $_GET['reason'] ?? null);
                 
                 foreach ($items as $it) {
@@ -454,7 +450,7 @@ try {
     jsonResponse(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
 }
 
-function handleDebtPayment($db, $input) {
+function handleDebtPayment($db, $input, $currentAuthUserId = null) {
     if (!isset($input['sale_id']) || !isset($input['amount'])) {
         jsonResponse(['success' => false, 'message' => 'Sale ID and amount required'], 400);
     }
@@ -502,7 +498,7 @@ function handleDebtPayment($db, $input) {
                 $debtOrder['id'],
                 $paymentAmount,
                 $input['payment_method'] ?? 'cash',
-                $input['user_id'] ?? null,
+                $input['user_id'] ?? $currentAuthUserId,
                 $input['notes'] ?? 'Debt payment'
             ]
         );

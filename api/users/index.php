@@ -153,16 +153,32 @@ try {
             if ($user && $user['role'] === 'Super Admin') {
                 jsonResponse(['success' => false, 'message' => 'Cannot delete Super Admin user'], 400);
             }
+            if ($userId == $currentAuthUserId) {
+                jsonResponse(['success' => false, 'message' => 'Cannot delete your own user account'], 400);
+            }
             if (!$user) {
                 jsonResponse(['success' => false, 'message' => 'User not found'], 404);
             }
             
-            // Soft delete: archive (without password) before removing
-            $snapshot = $user;
-            unset($snapshot['password']);
-            archiveDeletedItem('user', $user['id'], $user['full_name'], $snapshot, getPerformer($input), $input['reason'] ?? null);
+            $db->beginTransaction();
+            try {
+                // Soft delete: archive (without password) before removing
+                $snapshot = $user;
+                unset($snapshot['password']);
+                archiveDeletedItem('user', $user['id'], $user['full_name'], $snapshot, getPerformer($input, $db, $currentAuthUserId), $input['reason'] ?? null);
+                
+                // Invalidate all active sessions for this user
+                $db->query("DELETE FROM sessions WHERE user_id = ?", [$userId]);
+                
+                // Delete user record
+                $db->query("DELETE FROM users WHERE id = ?", [$userId]);
+                
+                $db->commit();
+            } catch (Throwable $e) {
+                $db->rollBack();
+                throw $e;
+            }
             
-            $db->query("DELETE FROM users WHERE id = ?", [$userId]);
             jsonResponse(['success' => true, 'message' => 'User deleted successfully']);
             break;
             
