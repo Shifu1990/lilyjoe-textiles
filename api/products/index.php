@@ -16,7 +16,8 @@ require_once '../config/database.php';
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, If-None-Match');
+    header('Access-Control-Expose-Headers: ETag');
     exit(0);
 }
 
@@ -54,6 +55,25 @@ try {
                 
                 jsonResponse(['success' => true, 'product' => $product, 'data' => $product]);
             } else {
+                // Support lightweight ETag conditional caching (HTTP 304)
+                $summary = $db->fetchOne(
+                    "SELECT COUNT(*) as cnt, COALESCE(MAX(updated_at), '1970-01-01 00:00:00') as max_upd, COALESCE(SUM(current_stock), 0) as total_stock FROM products"
+                ) ?: ['cnt' => 0, 'max_upd' => '0', 'total_stock' => 0];
+
+                $filterKey = md5(serialize($_GET));
+                $etag = '"' . md5($summary['cnt'] . '-' . $summary['max_upd'] . '-' . $summary['total_stock'] . '-' . $filterKey) . '"';
+
+                header('ETag: ' . $etag);
+                header('Cache-Control: private, no-cache');
+
+                $reqHeaders = function_exists('getallheaders') ? getallheaders() : [];
+                $ifNoneMatch = $_SERVER['HTTP_IF_NONE_MATCH'] ?? $reqHeaders['If-None-Match'] ?? $reqHeaders['if-none-match'] ?? '';
+
+                if (!empty($ifNoneMatch) && (trim($ifNoneMatch) === $etag || trim($ifNoneMatch, '"') === trim($etag, '"'))) {
+                    http_response_code(304);
+                    exit;
+                }
+
                 // Build query with filters
                 $where = "WHERE 1=1";
                 $params = [];

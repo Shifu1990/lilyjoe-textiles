@@ -1314,6 +1314,8 @@
         let allSales = [];
         let paymentMethod = 'cash';
         let syncInterval;
+        let lastProductsEtag = null;
+        let lastProductsLoadTime = Date.now();
         let cartOpen = false; // Moved from original position
         let viewMode = localStorage.getItem('flowtive_pos_view_mode') || 'grid'; // Default to grid
         let currentCategory = 'all'; // Track current category filter
@@ -1430,13 +1432,32 @@
         }
 
         function startSync() { // Renamed from startRealtimeSync
+            if (syncInterval) clearInterval(syncInterval);
             syncInterval = setInterval(() => {
+                // Pause background polling when tab is hidden to conserve network and CPU
+                if (document.hidden) return;
                 if (navigator.onLine) {
                     loadProducts(true);
                     loadStats();
                 }
-            }, 15000); // Sync every 15 seconds
+            }, 45000); // 45-second sync interval with lightweight 304 checks
         }
+
+        // Visibility-aware resync: silently revalidate if tab was backgrounded >30s
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && navigator.onLine) {
+                if (Date.now() - lastProductsLoadTime > 30000) {
+                    loadProducts(true);
+                }
+            }
+        });
+
+        // Cross-tab sync via Storage API broadcast
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'flowtive_products_updated' && navigator.onLine) {
+                loadProducts(true);
+            }
+        });
 
         // Dropdowns
         function toggleDropdown(id) {
@@ -1485,22 +1506,50 @@
         async function loadProducts(silent = false) {
             try {
                 if (!silent) {
-                    document.getElementById('networkStatus').className = 'status-dot status-syncing';
+                    const netStatus = document.getElementById('networkStatus');
+                    if (netStatus) netStatus.className = 'status-dot status-syncing';
+                }
+                const reqHeaders = { 'Authorization': `Bearer ${token}` };
+                if (lastProductsEtag) {
+                    reqHeaders['If-None-Match'] = lastProductsEtag;
                 }
                 const res = await fetch(`${API_BASE}/products/index.php`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
+                    headers: reqHeaders
                 });
+
+                // If unchanged, 304 Not Modified returned: skip re-parsing and re-rendering
+                if (res.status === 304) {
+                    lastProductsLoadTime = Date.now();
+                    if (!silent) {
+                        const netStatus = document.getElementById('networkStatus');
+                        if (netStatus) netStatus.className = 'status-dot status-online';
+                    }
+                    return;
+                }
+
+                if (!res.ok) {
+                    throw new Error(`Failed to fetch products: ${res.statusText}`);
+                }
+
+                const etag = res.headers.get('ETag');
+                if (etag) {
+                    lastProductsEtag = etag;
+                }
+
                 const data = await res.json();
                 products = data.products || data || [];
+                lastProductsLoadTime = Date.now();
                 loadCategories();
                 renderProducts();
                 if (!silent) { // Only update status if not silent sync
-                    document.getElementById('networkStatus').className = 'status-dot status-online';
+                    const netStatus = document.getElementById('networkStatus');
+                    if (netStatus) netStatus.className = 'status-dot status-online';
                 }
             } catch (err) {
                 console.error('Load products error:', err);
                 if (!silent) {
-                    document.getElementById('productsGrid').innerHTML = '<div class="col-span-full text-center py-8 text-red-500">Failed to load products</div>';
+                    const grid = document.getElementById('productsGrid');
+                    if (grid) grid.innerHTML = '<div class="col-span-full text-center py-8 text-red-500">Failed to load products</div>';
                 }
             }
         }
@@ -2354,6 +2403,7 @@
                     // Clear cart
                     cart = [];
                     renderCart();
+                    try { localStorage.setItem('flowtive_products_updated', Date.now().toString()); } catch (e) {}
                     await loadProducts();
                     await loadStats();
                     await loadHistory();

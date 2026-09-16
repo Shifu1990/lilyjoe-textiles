@@ -117,7 +117,9 @@ CREATE TABLE IF NOT EXISTS products (
     INDEX idx_barcode (barcode),
     INDEX idx_category (category_id),
     INDEX idx_status (status),
-    INDEX idx_stock (current_stock)
+    INDEX idx_stock (current_stock),
+    INDEX idx_products_status_updated (status, updated_at),
+    INDEX idx_products_cat_status (category_id, status)
 ) ENGINE=InnoDB;
 
 -- Customers table
@@ -178,7 +180,9 @@ CREATE TABLE IF NOT EXISTS sales (
     INDEX idx_payment_status (payment_status),
     INDEX idx_user (user_id),
     INDEX idx_parent_sale (parent_sale_id),
-    INDEX idx_sales_user_date (user_id, sale_date)
+    INDEX idx_sales_user_date (user_id, sale_date),
+    INDEX idx_sales_date_status (sale_date, payment_status),
+    INDEX idx_sales_customer_date (customer_id, sale_date)
 ) ENGINE=InnoDB;
 
 -- Sale items table
@@ -201,7 +205,8 @@ CREATE TABLE IF NOT EXISTS sale_items (
     FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE,
     FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
     INDEX idx_sale (sale_id),
-    INDEX idx_product (product_id)
+    INDEX idx_product (product_id),
+    INDEX idx_sale_items_product_sale (product_id, sale_id)
 ) ENGINE=InnoDB;
 
 -- ================================================
@@ -227,7 +232,8 @@ CREATE TABLE IF NOT EXISTS stock_movements (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
     INDEX idx_product (product_id),
     INDEX idx_type (type),
-    INDEX idx_date (movement_date)
+    INDEX idx_date (movement_date),
+    INDEX idx_stock_product_date (product_id, movement_date)
 ) ENGINE=InnoDB;
 
 -- ================================================
@@ -250,7 +256,9 @@ CREATE TABLE IF NOT EXISTS debt_orders (
     FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
     INDEX idx_customer (customer_id),
     INDEX idx_status (status),
-    INDEX idx_due_date (due_date)
+    INDEX idx_due_date (due_date),
+    INDEX idx_debt_customer_status (customer_id, status),
+    INDEX idx_debt_sale_id (sale_id)
 ) ENGINE=InnoDB;
 
 -- Debt payments table
@@ -372,7 +380,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_token (session_token),
     INDEX idx_user (user_id),
-    INDEX idx_expires (expires_at)
+    INDEX idx_expires (expires_at),
+    INDEX idx_sessions_token_expires (session_token, expires_at)
 ) ENGINE=InnoDB;
 
 -- ================================================

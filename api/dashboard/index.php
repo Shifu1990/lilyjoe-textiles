@@ -34,6 +34,19 @@ try {
     $start = date('Y-m-d', strtotime($startDate));
     $end = date('Y-m-d', strtotime($endDate));
     
+    // S-argable datetime bounds (leverages B-Tree indexes on sale_date)
+    $startDateTime   = $start . ' 00:00:00';
+    $endDateTime     = $end . ' 23:59:59';
+    $todayDate       = date('Y-m-d');
+    $todayStart      = $todayDate . ' 00:00:00';
+    $todayEnd        = $todayDate . ' 23:59:59';
+    $yesterdayDate   = date('Y-m-d', strtotime('-1 day'));
+    $yesterdayStart  = $yesterdayDate . ' 00:00:00';
+    $yesterdayEnd    = $yesterdayDate . ' 23:59:59';
+    $sevenDaysAgo    = date('Y-m-d 00:00:00', strtotime('-7 days'));
+    $firstDayOfMonth = date('Y-m-01 00:00:00');
+    $lastDayOfMonth  = date('Y-m-t 23:59:59');
+    
     // Range-specific statistics for KPI cards
     $rangeStats = $db->fetchOne(
         "SELECT 
@@ -44,16 +57,9 @@ try {
             COALESCE(SUM(CASE WHEN payment_status IN ('debt', 'partial', 'pending') OR payment_method = 'debt' THEN (total - COALESCE(amount_paid, 0)) ELSE 0 END), 0) as active_debts,
             COALESCE(AVG(total), 0) as avg_order
          FROM sales 
-         WHERE DATE(sale_date) BETWEEN ? AND ?",
-        [$start, $end]
+         WHERE sale_date >= ? AND sale_date <= ?",
+        [$startDateTime, $endDateTime]
     ) ?: ['total_orders' => 0, 'total_revenue' => 0, 'total_profit' => 0, 'unexpected_profit' => 0, 'active_debts' => 0, 'avg_order' => 0];
-    
-    // Standard date bounds for cross-database compatibility (PostgreSQL & MySQL)
-    $todayDate = date('Y-m-d');
-    $yesterdayDate = date('Y-m-d', strtotime('-1 day'));
-    $sevenDaysAgo = date('Y-m-d 00:00:00', strtotime('-7 days'));
-    $firstDayOfMonth = date('Y-m-01 00:00:00');
-    $lastDayOfMonth = date('Y-m-t 23:59:59');
 
     // Today's statistics with unexpected profit
     $todayStats = $db->fetchOne(
@@ -63,14 +69,14 @@ try {
             COALESCE(SUM(profit), 0) as profit,
             COALESCE(SUM(unexpected_profit), 0) as unexpected_profit
          FROM sales 
-         WHERE DATE(sale_date) = ?",
-        [$todayDate]
+         WHERE sale_date >= ? AND sale_date <= ?",
+        [$todayStart, $todayEnd]
     ) ?: ['orders_count' => 0, 'revenue' => 0, 'profit' => 0, 'unexpected_profit' => 0];
     
     // Yesterday's statistics for comparison
     $yesterdayStats = $db->fetchOne(
-        "SELECT COALESCE(SUM(total), 0) as revenue FROM sales WHERE DATE(sale_date) = ?",
-        [$yesterdayDate]
+        "SELECT COALESCE(SUM(total), 0) as revenue FROM sales WHERE sale_date >= ? AND sale_date <= ?",
+        [$yesterdayStart, $yesterdayEnd]
     ) ?: ['revenue' => 0];
     
     // This week statistics
@@ -125,11 +131,11 @@ try {
             COALESCE(SUM(s.unexpected_profit), 0) as unexpected_profit,
             COALESCE(AVG(s.total), 0) as avg_order_value
          FROM users u
-         LEFT JOIN sales s ON u.id = s.user_id AND DATE(s.sale_date) = ?
+         LEFT JOIN sales s ON u.id = s.user_id AND s.sale_date >= ? AND s.sale_date <= ?
          WHERE u.role IN ('Cashier', 'Manager', 'Admin', 'Super Admin') AND u.status = 'active'
          GROUP BY u.id, u.full_name, u.username
          ORDER BY total_revenue DESC",
-        [$todayDate]
+        [$todayStart, $todayEnd]
     ) ?: [];
     
     // Cashier performance for selected date range
@@ -139,12 +145,12 @@ try {
             COALESCE(SUM(s.total), 0) as sales
          FROM users u
          LEFT JOIN sales s ON u.id = s.user_id 
-         AND DATE(s.sale_date) BETWEEN ? AND ?
+         AND s.sale_date >= ? AND s.sale_date <= ?
          WHERE u.role IN ('Cashier', 'Manager', 'Admin', 'Super Admin') AND u.status = 'active'
          GROUP BY u.id, u.full_name
          ORDER BY sales DESC
          LIMIT 10",
-        [$start, $end]
+        [$startDateTime, $endDateTime]
     ) ?: [];
     
     // Recent sales for selected date range
@@ -152,10 +158,10 @@ try {
         "SELECT s.*, u.full_name as cashier_name 
          FROM sales s 
          LEFT JOIN users u ON s.user_id = u.id 
-         WHERE DATE(s.sale_date) BETWEEN ? AND ?
+         WHERE s.sale_date >= ? AND s.sale_date <= ?
          ORDER BY s.sale_date DESC 
          LIMIT 20",
-        [$start, $end]
+        [$startDateTime, $endDateTime]
     ) ?: [];
     
     // Recent orders
@@ -169,10 +175,10 @@ try {
          END as status_display
          FROM sales s 
          LEFT JOIN users u ON s.user_id = u.id 
-         WHERE DATE(s.sale_date) BETWEEN ? AND ?
+         WHERE s.sale_date >= ? AND s.sale_date <= ?
          ORDER BY s.sale_date DESC 
          LIMIT 10",
-        [$start, $end]
+        [$startDateTime, $endDateTime]
     ) ?: [];
     
     // Low stock products
@@ -187,16 +193,16 @@ try {
     
     // Top selling products for selected date range
     $topProducts = $db->fetchAll(
-        "SELECT p.id, p.name, p.sku, COALESCE(SUM(si.quantity), 0) as sold_quantity, COALESCE(SUM(si.total), 0) as sold_value
-         FROM products p
-         LEFT JOIN sale_items si ON p.id = si.product_id
-         LEFT JOIN sales s ON si.sale_id = s.id AND DATE(s.sale_date) BETWEEN ? AND ?
-         WHERE p.status = 'active'
-         GROUP BY p.id, p.name, p.sku
-         HAVING COALESCE(SUM(si.quantity), 0) > 0
+        "SELECT si.product_id as id, COALESCE(p.name, si.product_name) as name, COALESCE(p.sku, '') as sku,
+                SUM(si.quantity) as sold_quantity, SUM(si.total) as sold_value
+         FROM sale_items si
+         INNER JOIN sales s ON si.sale_id = s.id
+         LEFT JOIN products p ON si.product_id = p.id
+         WHERE s.sale_date >= ? AND s.sale_date <= ?
+         GROUP BY si.product_id, COALESCE(p.name, si.product_name), COALESCE(p.sku, '')
          ORDER BY sold_quantity DESC
          LIMIT 5",
-        [$start, $end]
+        [$startDateTime, $endDateTime]
     ) ?: [];
     
     // Add rank to top products
@@ -219,10 +225,10 @@ try {
          FROM sale_items si
          JOIN sales s ON si.sale_id = s.id
          JOIN products p ON si.product_id = p.id
-         WHERE DATE(s.sale_date) BETWEEN ? AND ?
+         WHERE s.sale_date >= ? AND s.sale_date <= ?
          AND si.unit_price != p.selling_price
          ORDER BY s.sale_date DESC",
-        [$start, $end]
+        [$startDateTime, $endDateTime]
     ) ?: [];
     
     // Calculate total unexpected profit/loss from price adjustments
@@ -253,8 +259,8 @@ try {
             COALESCE(SUM(CASE WHEN payment_status IN ('partial', 'pending', 'debt') THEN (total - COALESCE(amount_paid, 0)) ELSE 0 END), 0) as pending_amount,
             COALESCE(SUM(CASE WHEN payment_status = 'cancelled' THEN (total - COALESCE(amount_paid, 0)) ELSE 0 END), 0) as overdue_amount
          FROM sales 
-         WHERE DATE(sale_date) BETWEEN ? AND ?",
-        [$start, $end]
+         WHERE sale_date >= ? AND sale_date <= ?",
+        [$startDateTime, $endDateTime]
     ) ?: ['paid_count' => 0, 'pending_count' => 0, 'overdue_count' => 0, 'paid_amount' => 0, 'pending_amount' => 0, 'overdue_amount' => 0];
 
     // Inventory turnover ratio = revenue generated relative to inventory value on hand
@@ -275,10 +281,10 @@ try {
          COALESCE(SUM(total), 0) as revenue,
          COALESCE(SUM(profit), 0) as profit
          FROM sales 
-         WHERE DATE(sale_date) BETWEEN ? AND ?
+         WHERE sale_date >= ? AND sale_date <= ?
          GROUP BY DATE(sale_date) 
          ORDER BY date ASC",
-        [$start, $end]
+        [$startDateTime, $endDateTime]
     ) ?: [];
     
     $salesLabels = [];
@@ -292,43 +298,46 @@ try {
     
     // Sales by category for selected date range
     $categoryData = $db->fetchAll(
-        "SELECT c.name, COALESCE(SUM(si.total), 0) as value
-         FROM categories c
-         LEFT JOIN products p ON c.id = p.category_id
-         LEFT JOIN sale_items si ON p.id = si.product_id
-         LEFT JOIN sales s ON si.sale_id = s.id AND DATE(s.sale_date) BETWEEN ? AND ?
+        "SELECT COALESCE(c.name, 'Uncategorized') as name, COALESCE(SUM(si.total), 0) as value
+         FROM sale_items si
+         INNER JOIN sales s ON si.sale_id = s.id
+         INNER JOIN products p ON si.product_id = p.id
+         LEFT JOIN categories c ON p.category_id = c.id
+         WHERE s.sale_date >= ? AND s.sale_date <= ?
          GROUP BY c.id, c.name
          HAVING COALESCE(SUM(si.total), 0) > 0
          ORDER BY value DESC",
-        [$start, $end]
+        [$startDateTime, $endDateTime]
     ) ?: [];
     
     // Payment methods breakdown for selected date range
     $paymentMethodsRange = $db->fetchAll(
         "SELECT payment_method as name, COALESCE(SUM(total), 0) as value
          FROM sales 
-         WHERE DATE(sale_date) BETWEEN ? AND ?
+         WHERE sale_date >= ? AND sale_date <= ?
          GROUP BY payment_method",
-        [$start, $end]
+        [$startDateTime, $endDateTime]
     ) ?: [];
     
     // Hourly sales for today (used when single day is selected)
+    $startDayStart = $start . ' 00:00:00';
+    $startDayEnd   = $start . ' 23:59:59';
     $hourlySales = $db->fetchAll(
         "SELECT EXTRACT(HOUR FROM sale_date) as hour, COUNT(*) as orders, COALESCE(SUM(total), 0) as revenue
          FROM sales 
-         WHERE DATE(sale_date) = ?
+         WHERE sale_date >= ? AND sale_date <= ?
          GROUP BY EXTRACT(HOUR FROM sale_date)
          ORDER BY hour ASC",
-        [$start]
+        [$startDayStart, $startDayEnd]
     ) ?: [];
     
     // Total customers
     $customerStats = $db->fetchOne(
         "SELECT 
             COUNT(*) as total_customers,
-            (SELECT COUNT(*) FROM customers WHERE DATE(created_at) = ?) as new_today
+            (SELECT COUNT(*) FROM customers WHERE created_at >= ? AND created_at <= ?) as new_today
          FROM customers",
-        [$todayDate]
+        [$todayStart, $todayEnd]
     ) ?: ['total_customers' => 0, 'new_today' => 0];
     
     echo json_encode([
