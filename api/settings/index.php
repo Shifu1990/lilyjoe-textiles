@@ -51,6 +51,15 @@ try {
             
             $companyPhone = $input['phone'] ?? $input['company_phone'] ?? $input['company_mobile'] ?? null;
             
+            $rawLogo = $input['logo_url'] ?? $input['logoUrl'] ?? null;
+            if ($rawLogo !== null && (strpos($rawLogo, 'data:') === 0 || strlen($rawLogo) > 500)) {
+                $rawLogo = null;
+            }
+            $rawCompanyLogo = $input['company_logo'] ?? $input['companyLogo'] ?? $rawLogo ?? null;
+            if ($rawCompanyLogo !== null && (strpos($rawCompanyLogo, 'data:') === 0 || strlen($rawCompanyLogo) > 500)) {
+                $rawCompanyLogo = null;
+            }
+
             $settingsMap = [
                 'company_name' => $input['companyName'] ?? $input['company_name'] ?? null,
                 'company_phone' => $companyPhone,
@@ -66,8 +75,8 @@ try {
                 'tax_rate' => $input['taxRate'] ?? $input['tax_rate'] ?? null,
                 'receipt_header' => $input['receiptHeader'] ?? $input['receipt_header'] ?? null,
                 'receipt_footer' => $input['receiptFooter'] ?? $input['receipt_footer'] ?? null,
-                'logo_url' => $input['logo_url'] ?? $input['logoUrl'] ?? null,
-                'company_logo' => $input['company_logo'] ?? $input['companyLogo'] ?? $input['logo_url'] ?? null
+                'logo_url' => $rawLogo,
+                'company_logo' => $rawCompanyLogo
             ];
             
             foreach ($settingsMap as $key => $value) {
@@ -89,7 +98,16 @@ try {
                 }
             }
             
-            jsonResponse(['success' => true, 'message' => 'Settings saved successfully']);
+            $allSettings = $db->fetchAll("SELECT setting_key, setting_value FROM company_settings");
+            $savedSettings = [];
+            foreach ($allSettings as $row) {
+                $savedSettings[$row['setting_key']] = $row['setting_value'];
+            }
+            jsonResponse([
+                'success' => true,
+                'message' => 'Settings saved successfully',
+                'settings' => $savedSettings
+            ]);
             break;
             
         default:

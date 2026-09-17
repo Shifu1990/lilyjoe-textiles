@@ -1431,12 +1431,76 @@
         });
 
         // Storage helpers with full Lily Joe Textiles & legacy Flowtive compatibility
+        function purgeOversizedStorageItems() {
+            try {
+                ['lilyjoe_company_logo', 'flowtive_company_logo'].forEach(k => {
+                    const val = localStorage.getItem(k);
+                    if (val && (val.startsWith('data:') || val.length > 1000)) {
+                        try {
+                            localStorage.setItem(k, 'public/company-logo.png');
+                        } catch (_) {
+                            localStorage.removeItem(k);
+                        }
+                    }
+                });
+                ['lilyjoe_settings', 'flowtive_settings'].forEach(k => {
+                    const raw = localStorage.getItem(k);
+                    if (raw && (raw.includes('data:image') || raw.length > 20000)) {
+                        try {
+                            const parsed = JSON.parse(raw);
+                            let changed = false;
+                            if (parsed.logo_url && (parsed.logo_url.startsWith('data:') || parsed.logo_url.length > 500)) {
+                                parsed.logo_url = 'public/company-logo.png';
+                                changed = true;
+                            }
+                            if (parsed.company_logo && (parsed.company_logo.startsWith('data:') || parsed.company_logo.length > 500)) {
+                                parsed.company_logo = 'public/company-logo.png';
+                                changed = true;
+                            }
+                            if (changed) localStorage.setItem(k, JSON.stringify(parsed));
+                        } catch (_) {
+                            localStorage.removeItem(k);
+                        }
+                    }
+                });
+                ['lilyjoe_activity_log', 'flowtive_activity_log', 'lilyjoe_notifications_queue', 'flowtive_notifications_queue'].forEach(k => {
+                    const val = localStorage.getItem(k);
+                    if (val && val.length > 50000) localStorage.removeItem(k);
+                });
+            } catch (e) {
+                console.warn('[Storage] purgeOversizedStorageItems warning:', e);
+            }
+        }
+        purgeOversizedStorageItems();
+
+        function safeStorageSet(key, val) {
+            try {
+                localStorage.setItem(key, val);
+            } catch (e) {
+                console.warn(`[Storage] Failed to set ${key}, attempting quota cleanup:`, e);
+                purgeOversizedStorageItems();
+                try {
+                    localStorage.setItem(key, val);
+                } catch (retryErr) {
+                    console.warn(`[Storage] Unrecoverable quota error on ${key}:`, retryErr);
+                }
+            }
+        }
+
         function getStored(key) {
             return localStorage.getItem('lilyjoe_' + key) || localStorage.getItem('flowtive_' + key);
         }
         function setStored(key, val) {
-            localStorage.setItem('lilyjoe_' + key, val);
-            localStorage.setItem('flowtive_' + key, val);
+            if (typeof val === 'string' && val.includes('data:image')) {
+                try {
+                    const parsed = JSON.parse(val);
+                    if (parsed.logo_url && parsed.logo_url.startsWith('data:')) parsed.logo_url = 'public/company-logo.png';
+                    if (parsed.company_logo && parsed.company_logo.startsWith('data:')) parsed.company_logo = 'public/company-logo.png';
+                    val = JSON.stringify(parsed);
+                } catch (_) {}
+            }
+            safeStorageSet('lilyjoe_' + key, val);
+            safeStorageSet('flowtive_' + key, val);
         }
         function removeStored(key) {
             localStorage.removeItem('lilyjoe_' + key);

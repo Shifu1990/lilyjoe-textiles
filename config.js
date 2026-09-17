@@ -48,7 +48,10 @@ window.LILYJOE_CONFIG = {
      */
     syncAppIcons: function(customLogoUrl) {
         try {
-            const logoUrl = customLogoUrl || localStorage.getItem('lilyjoe_company_logo') || 'public/company-logo.png';
+            let logoUrl = customLogoUrl || localStorage.getItem('lilyjoe_company_logo') || 'public/company-logo.png';
+            if (logoUrl && (logoUrl.startsWith('data:') || logoUrl.length > 1000)) {
+                logoUrl = 'public/company-logo.png';
+            }
             if (!logoUrl) return;
 
             // Favicon and apple-touch-icon
@@ -126,7 +129,10 @@ window.LILYJOE_CONFIG = {
             document.body.appendChild(modal);
         }
 
-        const logoUrl = localStorage.getItem('lilyjoe_company_logo') || 'public/company-logo.png';
+        let logoUrl = localStorage.getItem('lilyjoe_company_logo') || 'public/company-logo.png';
+        if (logoUrl && (logoUrl.startsWith('data:') || logoUrl.length > 1000)) {
+            logoUrl = 'public/company-logo.png';
+        }
         const ua = navigator.userAgent.toLowerCase();
         const isIOS = /iphone|ipad|ipod/.test(ua) && !window.MSStream;
         const isAndroid = /android/.test(ua);

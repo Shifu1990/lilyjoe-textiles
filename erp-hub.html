@@ -3468,12 +3468,92 @@
         });
 
         // Storage helpers with full Lily Joe Textiles & legacy Flowtive compatibility
+        function purgeOversizedStorageItems() {
+            try {
+                // 1. Clean company logo keys if they contain data: URIs or are excessively large
+                ['lilyjoe_company_logo', 'flowtive_company_logo'].forEach(k => {
+                    const val = localStorage.getItem(k);
+                    if (val && (val.startsWith('data:') || val.length > 1000)) {
+                        try {
+                            localStorage.setItem(k, 'public/company-logo.png');
+                        } catch (_) {
+                            localStorage.removeItem(k);
+                        }
+                    }
+                });
+
+                // 2. Clean settings JSON if it contains embedded base64 data: URIs
+                ['lilyjoe_settings', 'flowtive_settings'].forEach(k => {
+                    const raw = localStorage.getItem(k);
+                    if (raw && (raw.includes('data:image') || raw.length > 20000)) {
+                        try {
+                            const parsed = JSON.parse(raw);
+                            let changed = false;
+                            if (parsed.logo_url && (parsed.logo_url.startsWith('data:') || parsed.logo_url.length > 500)) {
+                                parsed.logo_url = 'public/company-logo.png';
+                                changed = true;
+                            }
+                            if (parsed.company_logo && (parsed.company_logo.startsWith('data:') || parsed.company_logo.length > 500)) {
+                                parsed.company_logo = 'public/company-logo.png';
+                                changed = true;
+                            }
+                            if (changed) {
+                                localStorage.setItem(k, JSON.stringify(parsed));
+                            }
+                        } catch (_) {
+                            localStorage.removeItem(k);
+                        }
+                    }
+                });
+
+                // 3. Purge oversized activity/notifications logs if storage pressure exists
+                ['lilyjoe_activity_log', 'flowtive_activity_log', 'lilyjoe_notifications_queue', 'flowtive_notifications_queue'].forEach(k => {
+                    const val = localStorage.getItem(k);
+                    if (val && val.length > 50000) {
+                        localStorage.removeItem(k);
+                    }
+                });
+            } catch (e) {
+                console.warn('[Storage] purgeOversizedStorageItems warning:', e);
+            }
+        }
+
+        // Run proactive purge immediately on script startup
+        purgeOversizedStorageItems();
+
+        function safeStorageSet(key, val) {
+            try {
+                localStorage.setItem(key, val);
+            } catch (e) {
+                console.warn(`[Storage] Failed to set ${key}, attempting quota cleanup:`, e);
+                purgeOversizedStorageItems();
+                try {
+                    localStorage.setItem(key, val);
+                } catch (retryErr) {
+                    console.warn(`[Storage] Unrecoverable storage quota error on ${key}:`, retryErr);
+                }
+            }
+        }
+
         function getStored(key) {
             return localStorage.getItem('lilyjoe_' + key) || localStorage.getItem('flowtive_' + key);
         }
         function setStored(key, val) {
-            localStorage.setItem('lilyjoe_' + key, val);
-            localStorage.setItem('flowtive_' + key, val);
+            // Defense: If val contains massive data URI, sanitize before saving
+            if (typeof val === 'string' && val.includes('data:image')) {
+                try {
+                    const parsed = JSON.parse(val);
+                    if (parsed.logo_url && parsed.logo_url.startsWith('data:')) {
+                        parsed.logo_url = 'public/company-logo.png';
+                    }
+                    if (parsed.company_logo && parsed.company_logo.startsWith('data:')) {
+                        parsed.company_logo = 'public/company-logo.png';
+                    }
+                    val = JSON.stringify(parsed);
+                } catch (_) {}
+            }
+            safeStorageSet('lilyjoe_' + key, val);
+            safeStorageSet('flowtive_' + key, val);
         }
         function removeStored(key) {
             localStorage.removeItem('lilyjoe_' + key);
@@ -8234,8 +8314,10 @@
 
                     // Logo preview
                     const logoPrev = document.getElementById('settingsLogoPreview');
-                    if (logoPrev && s.logo_url) {
-                        logoPrev.innerHTML = `<img src="${fxEsc(s.logo_url)}" alt="Company logo" style="width:100%;height:100%;object-fit:cover">`;
+                    if (logoPrev) {
+                        const rawUrl = s.logo_url || s.company_logo || localStorage.getItem('lilyjoe_company_logo') || 'public/company-logo.png';
+                        const cleanUrl = (rawUrl && !rawUrl.startsWith('data:') && rawUrl.length < 1000) ? rawUrl : 'public/company-logo.png';
+                        logoPrev.innerHTML = `<img src="${fxEsc(cleanUrl)}" alt="Company logo" style="width:100%;height:100%;object-fit:cover">`;
                     }
 
                     if (s.daily_target) settingsDailyTarget = parseFloat(s.daily_target) || settingsDailyTarget;
@@ -8286,8 +8368,18 @@
 
         async function saveSettings() {
             const val = (id) => document.getElementById(id)?.value || '';
+
+            // Clean and determine the logo URL: NEVER use base64 data URIs
+            let cleanLogoUrl = 'public/company-logo.png';
+            const storedLogo = localStorage.getItem('lilyjoe_company_logo') || localStorage.getItem('flowtive_company_logo');
+            if (storedLogo && !storedLogo.startsWith('data:') && storedLogo.length < 1000) {
+                cleanLogoUrl = storedLogo;
+            }
             const logoImg = document.getElementById('settingsLogoPreview')?.querySelector('img');
-            const logoSrc = logoImg ? logoImg.src : (localStorage.getItem('lilyjoe_company_logo') || '');
+            if (logoImg && logoImg.src && !logoImg.src.startsWith('data:') && logoImg.src.length < 1000) {
+                cleanLogoUrl = logoImg.src;
+            }
+
             const settings = {
                 company_name: val('settingCompanyName'),
                 phone_code: val('settingPhoneCode'),
@@ -8300,8 +8392,8 @@
                 instagram: val('settingInstagram'),
                 currency: val('settingCurrency') || 'KES',
                 support_email: val('settingSupportEmail'),
-                logo_url: logoSrc,
-                company_logo: logoSrc
+                logo_url: cleanLogoUrl,
+                company_logo: cleanLogoUrl
             };
 
             try {
@@ -8327,31 +8419,52 @@
                         email: settings.email || '',
                         address: settings.address || ''
                     };
+
+                    // Determine validated, clean logo URL
+                    let resolvedLogoUrl = cleanLogoUrl;
+                    if (result.settings?.logo_url && !result.settings.logo_url.startsWith('data:') && result.settings.logo_url.length < 1000) {
+                        resolvedLogoUrl = result.settings.logo_url;
+                    } else if (result.settings?.company_logo && !result.settings.company_logo.startsWith('data:') && result.settings.company_logo.length < 1000) {
+                        resolvedLogoUrl = result.settings.company_logo;
+                    }
+
+                    // Update preview if it was still holding a data URI
+                    if (logoImg && logoImg.src && logoImg.src.startsWith('data:')) {
+                        logoImg.src = resolvedLogoUrl;
+                    }
+
                     // Broadcast to POS, Inventory, and other modules via localStorage.
-                    // Those pages read settings on load and apply currency,
-                    // company name, logo, and address to header, receipt, and invoice.
                     const broadcast = {
                         company_name: settings.company_name,
                         phone:        settings.phone,
                         email:        settings.email,
                         address:      settings.address,
                         currency:     settings.currency || 'KES',
-                        logo_url:     result.settings?.logo_url || logoSrc || 'public/company-logo.png',
-                        company_logo: result.settings?.logo_url || logoSrc || 'public/company-logo.png',
+                        logo_url:     resolvedLogoUrl,
+                        company_logo: resolvedLogoUrl,
                         branding:     settings.branding || '',
                         updated_at:   new Date().toISOString()
                     };
+
                     setStored('settings', JSON.stringify(broadcast));
-                    if (broadcast.logo_url) {
-                        localStorage.setItem('lilyjoe_company_logo', broadcast.logo_url);
+
+                    // Safely store logo URL in localStorage
+                    try {
+                        localStorage.setItem('lilyjoe_company_logo', resolvedLogoUrl);
+                        localStorage.setItem('flowtive_company_logo', resolvedLogoUrl);
+                    } catch(e) {
+                        console.warn('[Storage] Warning saving lilyjoe_company_logo:', e);
                     }
+
                     if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.syncAppIcons) {
-                        window.LILYJOE_CONFIG.syncAppIcons(broadcast.logo_url);
+                        window.LILYJOE_CONFIG.syncAppIcons(resolvedLogoUrl);
                     }
                     // Dispatch storage events so other open tabs update immediately
-                    window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_settings', newValue: JSON.stringify(broadcast) }));
-                    window.dispatchEvent(new StorageEvent('storage', { key: 'flowtive_settings', newValue: JSON.stringify(broadcast) }));
-                    window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_company_logo', newValue: broadcast.logo_url }));
+                    try {
+                        window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_settings', newValue: JSON.stringify(broadcast) }));
+                        window.dispatchEvent(new StorageEvent('storage', { key: 'flowtive_settings', newValue: JSON.stringify(broadcast) }));
+                        window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_company_logo', newValue: resolvedLogoUrl }));
+                    } catch(e) {}
                     try { fetchDashboardData(); } catch (e) {}
                 } else {
                     throw new Error(result.message || 'Failed to save settings');
@@ -8465,18 +8578,35 @@
 
                         const result = await res.json();
                         if (result.success) {
-                            const newLogoUrl = result.logo_url || 'public/company-logo.png?v=' + Date.now();
-                            localStorage.setItem('lilyjoe_company_logo', newLogoUrl);
+                            const newLogoUrl = result.logo_url || ('public/company-logo.png?v=' + Date.now());
                             
-                            // Update stored settings
-                            const stored = JSON.parse(getStored('settings') || '{}');
-                            stored.logo_url = newLogoUrl;
-                            stored.company_logo = newLogoUrl;
-                            setStored('settings', JSON.stringify(stored));
+                            // Update preview image src to clean URL so it no longer holds large base64 data URI
+                            if (lp) {
+                                lp.innerHTML = `<img src="${newLogoUrl}" alt="Company logo" style="width:100%;height:100%;object-fit:cover">`;
+                            }
+
+                            try {
+                                localStorage.setItem('lilyjoe_company_logo', newLogoUrl);
+                                localStorage.setItem('flowtive_company_logo', newLogoUrl);
+                            } catch(e) {
+                                console.warn('[Storage] Error setting company logo:', e);
+                            }
+                            
+                            // Update stored settings safely
+                            try {
+                                const stored = JSON.parse(getStored('settings') || '{}');
+                                stored.logo_url = newLogoUrl;
+                                stored.company_logo = newLogoUrl;
+                                setStored('settings', JSON.stringify(stored));
+                            } catch(e) {
+                                console.warn('[Storage] Error updating stored settings:', e);
+                            }
 
                             // Broadcast across open tabs
-                            window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_company_logo', newValue: newLogoUrl }));
-                            window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_settings', newValue: JSON.stringify(stored) }));
+                            try {
+                                window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_company_logo', newValue: newLogoUrl }));
+                                window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_settings', newValue: getStored('settings') }));
+                            } catch(e) {}
 
                             // Update app icons and header immediately
                             if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.syncAppIcons) {
