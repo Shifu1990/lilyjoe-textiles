@@ -3,14 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#10b981">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="LilyJoe ERP">
     <meta name="description" content="LilyJoe Textiles ERP - Enterprise Resource Planning System">
     <title>LilyJoe Textiles - Login</title>
     
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192x192.png">
     <link rel="apple-touch-icon" href="public/apple-icon.png">
+    
+    <script>
+        // Capture early beforeinstallprompt before heavy external CDN scripts load
+        window.deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            window.deferredPrompt = e;
+            try { localStorage.removeItem('lilyjoe_pwa_installed'); } catch(ex){}
+            const card = document.getElementById('inlineInstallCard');
+            if (card) card.style.display = 'flex';
+        });
+    </script>
     
     <script src="config.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -402,53 +417,112 @@
             }
         })();
 
-        // Register Service Worker
+        // Register Service Worker early
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').catch(err => console.log('SW failed:', err));
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('[PWA] SW registered:', reg.scope))
+                .catch(err => console.warn('[PWA] SW registration failed:', err));
         }
 
-        // PWA Install State & Handlers
-        function checkInstallState() {
+        // Clear previous false-positive install flag if user is not running in standalone mode
+        (function clearFalseInstallFlag() {
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches 
                 || window.navigator.standalone === true 
-                || document.referrer.includes('android-app://')
-                || localStorage.getItem('lilyjoe_pwa_installed') === 'true';
+                || document.referrer.includes('android-app://');
+            if (!isStandalone && localStorage.getItem('lilyjoe_pwa_installed_v3') !== 'true') {
+                localStorage.removeItem('lilyjoe_pwa_installed');
+                localStorage.setItem('lilyjoe_pwa_installed_v3', 'true');
+            }
+        })();
+
+        // PWA Install State & Handlers
+        function isAppStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches 
+                || window.navigator.standalone === true 
+                || document.referrer.includes('android-app://');
+        }
+
+        function checkInstallState() {
             const card = document.getElementById('inlineInstallCard');
-            if (isStandalone && card) {
+            if (!card) return;
+            // If running inside the installed PWA standalone window, remove the install card
+            if (isAppStandalone()) {
                 card.remove();
+                return;
+            }
+            // If user verified installed and no deferred prompt is waiting
+            if (localStorage.getItem('lilyjoe_pwa_installed') === 'true' && !deferredPrompt && !window.deferredPrompt) {
+                card.remove();
+                return;
             }
         }
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            checkInstallState();
+            window.deferredPrompt = e;
+            // Clear any false previous install flag since the browser confirms the app is installable!
+            try { localStorage.removeItem('lilyjoe_pwa_installed'); } catch(ex){}
+            const card = document.getElementById('inlineInstallCard');
+            if (card) card.style.display = 'flex';
+            console.log('[PWA] beforeinstallprompt captured in main script');
         });
 
         window.addEventListener('appinstalled', () => {
+            console.log('[PWA] appinstalled event fired');
             localStorage.setItem('lilyjoe_pwa_installed', 'true');
+            deferredPrompt = null;
+            window.deferredPrompt = null;
             checkInstallState();
+            if (typeof showToast === 'function') {
+                showToast('Lily Joe Textiles installed as PWA successfully!', 'success');
+            }
         });
 
-        function installPWA() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((choiceResult) => {
+        async function installPWA() {
+            const promptEvent = deferredPrompt || window.deferredPrompt;
+            if (promptEvent) {
+                try {
+                    promptEvent.prompt();
+                    const choiceResult = await promptEvent.userChoice;
                     if (choiceResult && choiceResult.outcome === 'accepted') {
                         localStorage.setItem('lilyjoe_pwa_installed', 'true');
                         checkInstallState();
+                        if (typeof showToast === 'function') {
+                            showToast('Lily Joe Textiles installed as PWA successfully!', 'success');
+                        }
+                    } else {
+                        if (typeof showToast === 'function') {
+                            showToast('Installation was cancelled.', 'info');
+                        }
                     }
                     deferredPrompt = null;
-                });
-            } else {
-                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-                if (isIOS) {
-                    showToast('To install: tap the Share icon and select "Add to Home Screen"', 'info');
-                } else {
-                    localStorage.setItem('lilyjoe_pwa_installed', 'true');
-                    checkInstallState();
-                    showToast('App is ready or installed on your home screen', 'info');
+                    window.deferredPrompt = null;
+                } catch(err) {
+                    console.error('[PWA] Prompt error:', err);
                 }
+                return;
+            }
+
+            // If promptEvent is not ready yet:
+            // Do NOT mark as installed and do NOT remove the card!
+            // Provide accurate device/browser-specific guidance
+            const ua = navigator.userAgent.toLowerCase();
+            const isIOS = /iphone|ipad|ipod/.test(ua) && !window.MSStream;
+            const isAndroid = /android/.test(ua);
+            const isEdge = /edg\//.test(ua);
+            const isChrome = /chrome|chromium|crios/.test(ua) && !isEdge;
+
+            if (isIOS) {
+                showToast('To install: tap the Share button (⎋) at bottom, then tap "Add to Home Screen" (+)', 'info');
+            } else if (isAndroid) {
+                showToast('To install: tap your browser menu (⋮) in Chrome and select "Install app" or "Add to Home screen"', 'info');
+            } else if (isEdge) {
+                showToast('To install: click the App Available icon (⊕) in your Edge address bar', 'info');
+            } else if (isChrome) {
+                showToast('To install: click the Install icon (computer/down-arrow) in your Chrome address bar or menu (⋮)', 'info');
+            } else {
+                showToast('To install: check your browser address bar or menu for the "Install" option', 'info');
             }
         }
 

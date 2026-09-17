@@ -4,12 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#1e40af">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="LilyJoe Textiles">
     <meta name="description" content="LilyJoe Textiles - Inventory Management">
     <title>LilyJoe Textiles - Inventory</title>
     
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192x192.png">
     <link rel="apple-touch-icon" href="public/apple-icon.png">
+    <script>
+        // Capture early beforeinstallprompt before heavy external CDN scripts load
+        window.deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            window.deferredPrompt = e;
+            try { localStorage.removeItem('lilyjoe_pwa_installed'); } catch(ex){}
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches 
+                || window.navigator.standalone === true 
+                || document.referrer.includes('android-app://');
+            const promptEl = document.getElementById('pwaPrompt');
+            if (promptEl && !isStandalone && !sessionStorage.getItem('pwa_dismissed')) {
+                promptEl.classList.add('show');
+            }
+        });
+        window.addEventListener('appinstalled', () => {
+            try { localStorage.setItem('lilyjoe_pwa_installed', 'true'); } catch(ex){}
+            window.deferredPrompt = null;
+            const promptEl = document.getElementById('pwaPrompt');
+            if (promptEl) promptEl.classList.remove('show');
+        });
+    </script>
     <script src="config.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -3542,37 +3568,100 @@
             }, duration);
         }
 
-        // PWA
-        function checkPWA() {
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                const screenWidth = window.screen.width;
-                if (screenWidth < 1024 && !localStorage.getItem('pwa_dismissed')) {
-                    setTimeout(() => document.getElementById('pwaPrompt').classList.add('show'), 2000);
-                }
-            });
+        // PWA Installation & Management
+        function isAppStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches 
+                || window.navigator.standalone === true 
+                || Boolean(window.navigator.userAgent.match(/wv/))
+                || document.referrer.includes('android-app://');
         }
 
-        function installPWA() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((choice) => {
+        function checkPWA() {
+            const promptEl = document.getElementById('pwaPrompt');
+            if (!promptEl) return;
+            if (isAppStandalone() || sessionStorage.getItem('pwa_dismissed') === 'true' || localStorage.getItem('lilyjoe_pwa_installed') === 'true') {
+                promptEl.classList.remove('show');
+                return;
+            }
+            if (window.deferredPrompt || deferredPrompt) {
+                promptEl.classList.add('show');
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            window.deferredPrompt = e;
+            checkPWA();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('[PWA] appinstalled event fired in Inventory');
+            try { localStorage.setItem('lilyjoe_pwa_installed', 'true'); } catch(ex){}
+            deferredPrompt = null;
+            window.deferredPrompt = null;
+            const promptEl = document.getElementById('pwaPrompt');
+            if (promptEl) promptEl.classList.remove('show');
+            if (typeof showToast === 'function') {
+                showToast('Lily Joe Textiles installed successfully!', 'success');
+            }
+        });
+
+        async function installPWA() {
+            const promptEvent = deferredPrompt || window.deferredPrompt;
+            if (promptEvent) {
+                try {
+                    promptEvent.prompt();
+                    const choiceResult = await promptEvent.userChoice;
+                    if (choiceResult && choiceResult.outcome === 'accepted') {
+                        localStorage.setItem('lilyjoe_pwa_installed', 'true');
+                        if (typeof showToast === 'function') {
+                            showToast('Lily Joe Textiles installed as PWA successfully!', 'success');
+                        }
+                    }
                     deferredPrompt = null;
-                    document.getElementById('pwaPrompt').classList.remove('show');
-                });
+                    window.deferredPrompt = null;
+                } catch(err) {
+                    console.error('[PWA] Prompt error:', err);
+                } finally {
+                    const promptEl = document.getElementById('pwaPrompt');
+                    if (promptEl) promptEl.classList.remove('show');
+                }
+                return;
+            }
+
+            const ua = navigator.userAgent.toLowerCase();
+            const isIOS = /iphone|ipad|ipod/.test(ua) && !window.MSStream;
+            const isAndroid = /android/.test(ua);
+            const isEdge = /edg\//.test(ua);
+            const isChrome = /chrome|chromium|crios/.test(ua) && !isEdge;
+
+            if (isIOS) {
+                showToast('To install: tap Share (⎋) below, then tap "Add to Home Screen" (+)', 'info');
+            } else if (isAndroid) {
+                showToast('To install: tap menu (⋮) in Chrome and select "Install app" or "Add to Home screen"', 'info');
+            } else if (isEdge) {
+                showToast('To install: click App Available (⊕) in Edge address bar', 'info');
+            } else if (isChrome) {
+                showToast('To install: click Install icon in Chrome address bar or menu (⋮)', 'info');
+            } else {
+                showToast('To install: check your browser address bar or menu for the "Install" option', 'info');
             }
         }
 
         function dismissPWA() {
-            document.getElementById('pwaPrompt').classList.remove('show');
-            localStorage.setItem('pwa_dismissed', 'true');
+            const promptEl = document.getElementById('pwaPrompt');
+            if (promptEl) promptEl.classList.remove('show');
+            sessionStorage.setItem('pwa_dismissed', 'true');
         }
 
         // Service Worker
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error:', err));
+            navigator.serviceWorker.register('sw.js').catch(err => console.warn('[Inventory] SW registration failed:', err));
         }
+
+        // Check PWA display state on initial load
+        setTimeout(checkPWA, 1500);
 
         // ===== Inventory Barcode Scanner =====
         let invBarcodeTimer = null;

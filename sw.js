@@ -3,9 +3,9 @@
  * Enables offline functionality, caching, and background sync
  */
 
-const CACHE_NAME = "lilyjoe-textiles-v1.2.0"
-const STATIC_CACHE = "lilyjoe-static-v1.2.0"
-const DYNAMIC_CACHE = "lilyjoe-dynamic-v1.2.0"
+const CACHE_NAME = "lilyjoe-textiles-v1.3.0"
+const STATIC_CACHE = "lilyjoe-static-v1.3.0"
+const DYNAMIC_CACHE = "lilyjoe-dynamic-v1.3.0"
 
 // Static assets to cache - relative paths support any XAMPP folder name
 const STATIC_ASSETS = [
@@ -17,19 +17,31 @@ const STATIC_ASSETS = [
   "./config.js",
   "./manifest.json",
   "./offline.html",
+  "./public/icon-192x192.png",
+  "./public/icon-192x192-maskable.png",
+  "./public/icon-512x512.png",
+  "./public/icon-512x512-maskable.png",
+  "./public/apple-icon.png",
+  "./public/pos-shortcut.png",
+  "./public/inventory-shortcut.png",
   "https://cdn.tailwindcss.com",
   "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
   "https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js",
 ]
 
-// Install event - cache static assets
+// Install event - cache static assets safely
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => {
+      .then(async (cache) => {
         console.log("[SW] Caching static assets")
-        return cache.addAll(STATIC_ASSETS.filter((url) => !url.startsWith("http")))
+        const localAssets = STATIC_ASSETS.filter((url) => !url.startsWith("http"))
+        await Promise.allSettled(
+          localAssets.map((url) =>
+            cache.add(url).catch((err) => console.warn("[SW] Cache add skipped:", url, err))
+          )
+        )
       })
       .then(() => self.skipWaiting()),
   )

@@ -1,55 +1,68 @@
 {
+  "$schema": "https://json.schemastore.org/web-manifest-combined.json",
+  "id": "lilyjoe-textiles-erp",
   "name": "LilyJoe Textiles ERP",
-  "short_name": "LilyJoe Textiles",
+  "short_name": "LilyJoe ERP",
   "description": "LilyJoe Textiles ERP System - POS, Inventory & Business Management",
   "start_url": "./login.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#1e3a5f",
-  "theme_color": "#3b82f6",
+  "background_color": "#0f172a",
+  "theme_color": "#10b981",
   "orientation": "any",
   "icons": [
     {
-      "src": "public/apple-icon.png",
+      "src": "public/icon-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "public/icon-192x192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "public/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "public/icon-512x512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "public/icon-144x144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "public/apple-icon.png",
-      "sizes": "512x512",
+      "sizes": "180x180",
       "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "screenshots/dashboard.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Dashboard Overview"
-    },
-    {
-      "src": "screenshots/pos.png",
-      "sizes": "720x1280",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Point of Sale"
+      "purpose": "any"
     }
   ],
   "categories": ["business", "productivity"],
   "shortcuts": [
     {
-      "name": "POS",
+      "name": "Point of Sale",
+      "short_name": "POS",
       "url": "./pos.html",
-      "description": "Open Point of Sale",
-      "icons": [{ "src": "icons/pos-shortcut.png", "sizes": "96x96" }]
+      "description": "Open Point of Sale checkout",
+      "icons": [{ "src": "public/pos-shortcut.png", "sizes": "96x96", "type": "image/png" }]
     },
     {
       "name": "Inventory",
+      "short_name": "Inventory",
       "url": "./inventory.html",
       "description": "Open Inventory Management",
-      "icons": [{ "src": "icons/inventory-shortcut.png", "sizes": "96x96" }]
+      "icons": [{ "src": "public/inventory-shortcut.png", "sizes": "96x96", "type": "image/png" }]
     }
   ]
 }
