@@ -9126,7 +9126,57 @@
                 });
             }
         });
+
+        // Mobile Speed Dial FAB (Switch Modules to POS or Inventory on Mobile Devices)
+        function toggleErpMobileFab(forceState) {
+            const menu = document.getElementById('erpMobileFabMenu');
+            const icon = document.getElementById('erpMobileFabIcon');
+            const backdrop = document.getElementById('erpMobileFabBackdrop');
+            if (!menu || !icon) return;
+
+            const isOpen = (typeof forceState === 'boolean') ? !forceState : menu.classList.contains('scale-100');
+            if (!isOpen) {
+                menu.classList.remove('scale-0', 'opacity-0', 'pointer-events-none');
+                menu.classList.add('scale-100', 'opacity-100', 'pointer-events-auto');
+                icon.classList.add('rotate-45');
+                if (backdrop) backdrop.classList.remove('hidden');
+            } else {
+                menu.classList.remove('scale-100', 'opacity-100', 'pointer-events-auto');
+                menu.classList.add('scale-0', 'opacity-0', 'pointer-events-none');
+                icon.classList.remove('rotate-45');
+                if (backdrop) backdrop.classList.add('hidden');
+            }
+        }
     </script>
 
+    <!-- Mobile Floating Speed Dial (Switch Modules between POS and Inventory on mobile devices only) -->
+    <div id="erpMobileFabContainer" class="fixed bottom-6 right-5 z-40 md:hidden flex flex-col items-end">
+        <!-- Backdrop overlay when speed dial is active -->
+        <div id="erpMobileFabBackdrop" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 hidden transition-opacity" onclick="toggleErpMobileFab(false)"></div>
+        
+        <!-- Expanded Speed Dial Options -->
+        <div id="erpMobileFabMenu" class="relative z-40 flex flex-col items-end gap-3 mb-3 transition-all duration-300 transform origin-bottom-right scale-0 opacity-0 pointer-events-none">
+            <!-- Switch to POS Module -->
+            <a href="pos.html" class="flex items-center gap-2.5 px-4 py-2 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 rounded-full shadow-lg border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-700 active:scale-95 transition">
+                <span>Switch to POS</span>
+                <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow">
+                    <i class="fas fa-cash-register text-xs"></i>
+                </span>
+            </a>
+            
+            <!-- Switch to Inventory Module -->
+            <a href="inventory.html" class="flex items-center gap-2.5 px-4 py-2 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 rounded-full shadow-lg border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-700 active:scale-95 transition">
+                <span>Switch to Inventory</span>
+                <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
+                    <i class="fas fa-boxes text-xs"></i>
+                </span>
+            </a>
+        </div>
+
+        <!-- Main FAB Trigger Button (+) -->
+        <button type="button" id="erpMobileFabBtn" onclick="toggleErpMobileFab()" class="relative z-40 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xl flex items-center justify-center focus:outline-none transition-transform duration-300 active:scale-95" title="Switch Module" aria-label="Toggle Actions">
+            <i id="erpMobileFabIcon" class="fas fa-plus text-xl transition-transform duration-300"></i>
+        </button>
+    </div>
 </body>
 </html>
