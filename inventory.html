@@ -611,48 +611,22 @@
                     <div class="relative">
                         <button onclick="toggleDropdown('notifDropdown')" class="theme-btn relative" title="Notifications">
                             <i class="fas fa-bell text-sm"></i>
-                            <span class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 text-white rounded-full text-[10px] flex items-center justify-center font-bold" id="notifBadge">3</span>
+                            <span class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 text-white rounded-full text-[10px] flex items-center justify-center font-bold hidden" id="notifBadge">0</span>
                         </button>
                         <div class="dropdown" id="notifDropdown" style="width: 320px; right: 0;">
                             <div class="flex items-center justify-between px-4 py-3 border-b border-neutral-100 dark:border-neutral-700">
                                 <div class="flex items-center gap-2">
                                     <span class="font-semibold text-sm text-neutral-900 dark:text-neutral-100">Notifications</span>
-                                    <span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-full" id="notifCount">3</span>
+                                    <span class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 px-2 py-0.5 rounded-full" id="notifCount">0</span>
                                 </div>
                                 <button onclick="markAllInvNotificationsRead()" class="text-xs text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 font-medium">
                                     <i class="fas fa-check text-[10px]"></i> Mark all read
                                 </button>
                             </div>
                             <div id="invNotifList" class="max-h-80 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800">
-                                <div class="p-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition cursor-pointer flex gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 text-xs">
-                                        <i class="fas fa-boxes"></i>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate">Stock adjusted</p>
-                                        <p class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">Added 20 units to Cotton Plain White</p>
-                                        <p class="text-[10px] text-neutral-400 mt-0.5">2 hours ago</p>
-                                    </div>
-                                </div>
-                                <div class="p-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition cursor-pointer flex gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0 text-xs">
-                                        <i class="fas fa-exclamation-triangle"></i>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate">Low Stock Alert</p>
-                                        <p class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">Silk Charmeuse White is below threshold</p>
-                                        <p class="text-[10px] text-neutral-400 mt-0.5">1 day ago</p>
-                                    </div>
-                                </div>
-                                <div class="p-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition cursor-pointer flex gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 text-xs">
-                                        <i class="fas fa-plus"></i>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate">New Product Created</p>
-                                        <p class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">Bias Tape Cotton added by Super Admin</p>
-                                        <p class="text-[10px] text-neutral-400 mt-0.5">3 days ago</p>
-                                    </div>
+                                <div class="p-8 text-center text-xs text-neutral-400">
+                                    <i class="fas fa-bell-slash text-2xl mb-2 block text-neutral-300 dark:text-neutral-600"></i>
+                                    No notifications yet
                                 </div>
                             </div>
                             <div class="px-4 py-2.5 text-center border-t border-neutral-100 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800/50" id="invNotifFooter">
@@ -1475,6 +1449,185 @@
             localStorage.removeItem('flowtive_' + key);
         }
 
+        // One-time purge of old hardcoded/dummy activity and notification mock data
+        (function cleanStaleDummyDataOnce() {
+            try {
+                if (localStorage.getItem('lilyjoe_cleaned_stale_data_v3') !== 'true') {
+                    localStorage.removeItem('lilyjoe_activity_log');
+                    localStorage.removeItem('flowtive_activity_log');
+                    localStorage.removeItem('lilyjoe_notifications_queue');
+                    localStorage.removeItem('flowtive_notifications_queue');
+                    localStorage.removeItem('lilyjoe_notifications_read');
+                    localStorage.removeItem('flowtive_notifications_read');
+                    localStorage.setItem('lilyjoe_cleaned_stale_data_v3', 'true');
+                    localStorage.setItem('flowtive_cleaned_stale_data_v3', 'true');
+                }
+            } catch(e){}
+        })();
+
+        // ===================================================================
+        // ============ INVENTORY NOTIFICATIONS & REALTIME ACTIVITY ============
+        // ===================================================================
+        let invNotifList = [];
+        let invNotifReadKeys = new Set();
+
+        function timeAgo(date) {
+            if (!date) return '';
+            const d = typeof date === 'string' ? new Date(date) : date;
+            const s = Math.floor((Date.now() - d.getTime()) / 1000);
+            if (isNaN(s) || s < 60) return 'just now';
+            const m = Math.floor(s / 60); if (m < 60) return `${m} min ago`;
+            const h = Math.floor(m / 60); if (h < 24) return `${h} hour${h>1?'s':''} ago`;
+            const dd = Math.floor(h / 24); return `${dd} day${dd>1?'s':''} ago`;
+        }
+
+        const INV_NOTIF_ICONS = {
+            order: { icon: 'fa-cart-shopping', bg: 'rgba(16,185,129,.13)', color: '#059669' },
+            stock: { icon: 'fa-boxes', bg: 'rgba(16,185,129,.13)', color: '#059669' },
+            system: { icon: 'fa-triangle-exclamation', bg: 'rgba(245,158,11,.16)', color: '#d97706' },
+            product: { icon: 'fa-tag', bg: 'rgba(99,102,241,.13)', color: '#6366f1' },
+            debt_order: { icon: 'fa-file-invoice-dollar', bg: 'rgba(239,68,68,.13)', color: '#dc2626' }
+        };
+
+        function loadInvNotifications() {
+            try {
+                const savedRead = JSON.parse(getStored('notifications_read') || '[]');
+                if (Array.isArray(savedRead)) invNotifReadKeys = new Set(savedRead);
+            } catch(e){}
+
+            let queue = [];
+            try {
+                const storedQueue = JSON.parse(getStored('notifications_queue') || '[]');
+                if (Array.isArray(storedQueue)) queue = storedQueue;
+            } catch(e){}
+
+            invNotifList = queue.map(item => ({
+                key: item.key || `notif-${item.time}`,
+                type: item.type || 'system',
+                time: item.time ? new Date(item.time) : new Date(),
+                title: item.title || 'Notification',
+                desc: item.desc || '',
+                read: invNotifReadKeys.has(item.key)
+            }));
+
+            renderInvNotifications();
+        }
+
+        function renderInvNotifications() {
+            const listEl = document.getElementById('invNotifList');
+            const badgeEl = document.getElementById('notifBadge');
+            const countEl = document.getElementById('notifCount');
+
+            const unreadCount = invNotifList.filter(n => !n.read).length;
+            if (badgeEl) {
+                badgeEl.textContent = unreadCount;
+                badgeEl.classList.toggle('hidden', unreadCount === 0);
+            }
+            if (countEl) {
+                countEl.textContent = unreadCount;
+            }
+
+            if (!listEl) return;
+
+            if (!invNotifList.length) {
+                listEl.innerHTML = `<div class="p-8 text-center text-xs text-neutral-400"><i class="fas fa-bell-slash text-2xl mb-2 block text-neutral-300 dark:text-neutral-600"></i>No notifications yet</div>`;
+                return;
+            }
+
+            listEl.innerHTML = invNotifList.slice(0, 10).map(n => {
+                const ic = INV_NOTIF_ICONS[n.type] || INV_NOTIF_ICONS.system;
+                return `
+                    <div class="p-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition cursor-pointer flex gap-3 ${n.read ? '' : 'bg-emerald-50/40 dark:bg-emerald-950/20'}" onclick="markSingleInvNotifRead('${n.key}')">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-xs" style="background:${ic.bg};color:${ic.color}">
+                            <i class="fas ${ic.icon}"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <p class="text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate">${n.title}</p>
+                                ${n.read ? '' : '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></span>'}
+                            </div>
+                            <p class="text-[11px] text-neutral-500 dark:text-neutral-400 truncate mt-0.5">${n.desc}</p>
+                            <p class="text-[10px] text-neutral-400 mt-0.5">${timeAgo(n.time)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function markSingleInvNotifRead(key) {
+            invNotifReadKeys.add(key);
+            try {
+                setStored('notifications_read', JSON.stringify([...invNotifReadKeys]));
+                setStored('notifications_sync', Date.now().toString());
+            } catch(e){}
+            const item = invNotifList.find(n => n.key === key);
+            if (item) item.read = true;
+            renderInvNotifications();
+        }
+
+        function markAllInvNotificationsRead() {
+            invNotifList.forEach(n => {
+                n.read = true;
+                invNotifReadKeys.add(n.key);
+            });
+            try {
+                setStored('notifications_read', JSON.stringify([...invNotifReadKeys]));
+                setStored('notifications_sync', Date.now().toString());
+            } catch(e){}
+            renderInvNotifications();
+            if (typeof showToast === 'function') showToast('All notifications marked as read', 'success');
+        }
+
+        function broadcastInvNotification(type, title, desc, actionKey) {
+            try {
+                const queue = JSON.parse(getStored('notifications_queue') || '[]');
+                const notifItem = {
+                    key: `inv-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+                    type: type || 'stock',
+                    time: new Date().toISOString(),
+                    title: title || 'Inventory Update',
+                    desc: desc || ''
+                };
+                queue.unshift(notifItem);
+                setStored('notifications_queue', JSON.stringify(queue.slice(0, 50)));
+                setStored('notifications_sync', Date.now().toString());
+
+                // Also log system activity in realtime
+                recordInvActivity(actionKey || 'inventory_update', desc || title);
+
+                // Update current tab
+                loadInvNotifications();
+            } catch(err) {
+                console.warn('Failed to broadcast inventory notification:', err);
+            }
+        }
+
+        function recordInvActivity(action, description) {
+            try {
+                const activity = {
+                    action: action || 'inventory_update',
+                    description: description || '',
+                    full_name: currentUser?.full_name || currentUser?.username || 'Inventory Manager',
+                    username: currentUser?.username || 'admin',
+                    user_role: currentUser?.role || 'Inventory Manager',
+                    created_at: new Date().toISOString()
+                };
+
+                let logs = JSON.parse(getStored('activity_log') || '[]');
+                logs.unshift(activity);
+                if (logs.length > 200) logs = logs.slice(0, 200);
+                setStored('activity_log', JSON.stringify(logs));
+                setStored('activity_event', JSON.stringify(activity));
+
+                // Post to backend API
+                fetch(`${API_BASE}/user_activity/index.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ action: activity.action, description: activity.description })
+                }).catch(() => {});
+            } catch(e){}
+        }
+
         // State
         let currentUser = null;
         let products = [];
@@ -1545,20 +1698,10 @@
                     } catch (ex) {}
                 }
             }
-            if (e.key === 'lilyjoe_notifications_sync' || e.key === 'flowtive_notifications_sync' || e.key === 'lilyjoe_notifications_read' || e.key === 'flowtive_notifications_read') {
-                const badge = document.getElementById('notifBadge');
-                const count = document.getElementById('notifCount');
-                if (badge) badge.style.display = 'none';
-                if (count) count.textContent = '0';
-                const list = document.getElementById('invNotifList');
-                if (list) {
-                    list.innerHTML = `
-                        <div class="p-4 text-center text-xs text-neutral-400">
-                            <i class="fas fa-check-circle text-emerald-500 text-lg mb-1 block"></i>
-                            All caught up! No unread notifications.
-                        </div>
-                    `;
-                }
+            if (e.key === 'lilyjoe_notifications_sync' || e.key === 'flowtive_notifications_sync' ||
+                e.key === 'lilyjoe_notifications_read' || e.key === 'flowtive_notifications_read' ||
+                e.key === 'lilyjoe_notifications_queue' || e.key === 'flowtive_notifications_queue') {
+                if (typeof loadInvNotifications === 'function') loadInvNotifications();
             }
         });
         
@@ -1622,6 +1765,7 @@
             checkPWA();
             setupNetworkStatus();
             setupLiveClock();
+            loadInvNotifications();
         });
 
         // Theme
@@ -2624,6 +2768,7 @@
                 const result = await res.json();
                 if (result.success) {
                     showToast('Product added successfully', 'success');
+                    broadcastInvNotification('product', 'New Product Created', `${data.name} added by ${currentUser?.full_name || 'Admin'}`, 'create_product');
                     closeModal('addProductModal');
                     document.getElementById('addProductForm').reset();
                     document.getElementById('addUnitRows').innerHTML = '';
@@ -2791,6 +2936,7 @@
                 const result = await res.json();
                 if (result.success) {
                     showToast('Product updated successfully', 'success');
+                    broadcastInvNotification('product', 'Product Updated', `${data.name} updated by ${currentUser?.full_name || 'Admin'}`, 'update_product');
                     closeModal('editProductModal');
                     await loadData();
                 } else {
@@ -2824,7 +2970,9 @@
                 });
                 const result = await res.json();
                 if (result.success) {
+                    const prodName = products.find(p => p.id == id)?.name || (`Product #${id}`);
                     showToast('Product deleted', 'success');
+                    broadcastInvNotification('system', 'Product Deleted', `${prodName} deleted by ${currentUser?.full_name || 'Admin'}`, 'delete_product');
                     await loadData();
                 } else {
                     showToast(result.message || 'Failed to delete', 'error');
@@ -2883,6 +3031,7 @@
                 const result = await res.json();
                 if (result.success) {
                     showToast('Stock updated successfully', 'success');
+                    broadcastInvNotification('stock', 'Stock Adjusted', `${product.name}: stock adjusted to ${newQty} (${type === 'add' ? '+' + qty : type === 'remove' ? '-' + qty : 'set to ' + qty}) by ${currentUser?.full_name || 'Admin'}`, 'stock_adjustment');
                     closeModal('stockModal');
                     await loadData(); // Use await for consistency
                 } else {
@@ -3670,6 +3819,7 @@
                 }
 
                 showToast(`Successfully updated stock for ${updatedCount} products!`, 'success');
+                broadcastInvNotification('stock', 'Bulk Restock Completed', `Bulk ${type} of ${qty} applied to ${updatedCount} products by ${currentUser?.full_name || 'Admin'}`, 'bulk_stock_adjustment');
                 try { setStored('products_updated', Date.now().toString()); } catch (e) {}
                 closeModal('batchStockModal');
                 clearProductSelection();
@@ -3755,6 +3905,7 @@
                 }
 
                 showToast(`Successfully updated price for ${updatedCount} products!`, 'success');
+                broadcastInvNotification('product', 'Bulk Price Update', `Price update applied to ${updatedCount} products by ${currentUser?.full_name || 'Admin'}`, 'bulk_price_update');
                 try { setStored('products_updated', Date.now().toString()); } catch (e) {}
                 closeModal('batchPriceModal');
                 clearProductSelection();

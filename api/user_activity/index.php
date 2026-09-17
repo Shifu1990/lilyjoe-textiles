@@ -13,6 +13,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        $db = getDB();
+        $userId = requireAuth($db);
+        $input = json_decode(file_get_contents('php://input'), true) ?? [];
+        $action = trim($input['action'] ?? 'system_event');
+        $description = trim($input['description'] ?? '');
+        logActivity($userId, $action, $description);
+        jsonResponse(['success' => true, 'message' => 'Activity logged successfully']);
+    } catch (Exception $e) {
+        jsonResponse(['success' => false, 'message' => $e->getMessage()], 500);
+    }
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     jsonResponse(['success' => false, 'message' => 'Method not allowed'], 405);
 }

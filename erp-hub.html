@@ -1000,13 +1000,13 @@
             <div class="relative">
                 <button onclick="toggleDropdown('notifDropdown')" class="fx-icon-btn" title="Notifications">
                     <i class="fas fa-bell text-sm"></i>
-                    <span class="fx-dot" id="notifDot"></span>
+                    <span class="fx-dot" id="notifDot" style="display:none"></span>
                 </button>
                 <div class="fx-dd" id="notifDropdown">
                     <div class="flex items-center justify-between px-4 py-3 border-b" style="border-color:var(--card-border)">
                         <div class="flex items-center gap-2">
                             <span class="font-semibold text-sm fx-title">Notifications</span>
-                            <span class="text-[11px] font-semibold accent-text accent-soft-bg px-2 py-0.5 rounded-full" id="notifCount">4</span>
+                            <span class="text-[11px] font-semibold accent-text accent-soft-bg px-2 py-0.5 rounded-full" id="notifCount">0</span>
                         </div>
                         <button class="fx-link" onclick="markAllRead(event)"><i class="fas fa-check-double"></i> Mark all read</button>
                     </div>
@@ -1147,36 +1147,36 @@
                         <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(16,185,129,0.12)">
                             <i class="fas fa-cart-shopping text-emerald-500"></i>
                         </div>
-                        <div>
-                            <p class="text-base font-bold fx-title" id="miniSettledOrders">0 orders</p>
-                            <p class="text-xs fx-soft">Processed &amp; Settled</p>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-0.5">Processed &amp; Settled</p>
+                            <p class="text-lg font-bold fx-title truncate" id="miniSettledOrders">0 orders</p>
                         </div>
                     </div>
                     <div class="card fx-pad flex items-center gap-3.5 card-stat cursor-pointer hover:border-amber-400/50 transition-all" onclick="openDebtsModal()" title="View Aging & Send WhatsApp Reminders">
                         <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(245,158,11,0.12)">
                             <i class="fas fa-receipt text-amber-500"></i>
                         </div>
-                        <div>
-                            <p class="text-base font-bold text-amber-600 dark:text-amber-400" id="miniDebtOrders">0 debt orders</p>
-                            <p class="text-xs fx-soft flex items-center gap-1">Pending Balance <i class="fas fa-chevron-right text-[9px]"></i></p>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-0.5 flex items-center gap-1">Pending Balance <i class="fas fa-chevron-right text-[9px]"></i></p>
+                            <p class="text-lg font-bold text-amber-600 dark:text-amber-400 truncate" id="miniDebtOrders">0 debt orders</p>
                         </div>
                     </div>
                     <div class="card fx-pad flex items-center gap-3.5">
                         <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(59,130,246,0.12)">
                             <i class="fas fa-tag text-blue-500"></i>
                         </div>
-                        <div>
-                            <p class="text-base font-bold fx-title" id="miniAvgOrderVal">KES 0</p>
-                            <p class="text-xs fx-soft">Average Order Value</p>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-0.5">Average Order Value</p>
+                            <p class="text-lg font-bold fx-title truncate" id="miniAvgOrderVal">KES 0</p>
                         </div>
                     </div>
                     <div class="card fx-pad flex items-center gap-3.5">
                         <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(139,92,246,0.12)">
                             <i class="fas fa-boxes-stacked text-purple-500"></i>
                         </div>
-                        <div>
-                            <p class="text-base font-bold fx-title" id="miniInStockRate">0.0% In-Stock</p>
-                            <p class="text-xs fx-soft">Catalog Availability</p>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-0.5">Catalog Availability</p>
+                            <p class="text-lg font-bold fx-title truncate" id="miniInStockRate">0.0% In-Stock</p>
                         </div>
                     </div>
                 </div>
@@ -3360,19 +3360,15 @@
                 </div>
                 <select id="activityTypeFilter" class="date-input text-sm" onchange="filterActivityLog()">
                     <option value="">All Actions</option>
-                    <option value="login">Sign In</option>
-                    <option value="logout">Sign Out</option>
-                    <option value="sale_created">Sale Processed</option>
-                    <option value="sale_deleted">Sale Deleted</option>
-                    <option value="product_created">Product Added</option>
-                    <option value="product_updated">Product Updated</option>
-                    <option value="product_deleted">Product Deleted</option>
-                    <option value="stock_updated">Stock Updated</option>
-                    <option value="customer_created">Customer Added</option>
-                    <option value="customer_updated">Customer Updated</option>
-                    <option value="user_updated">Profile Updated</option>
-                    <option value="settings_updated">Settings Updated</option>
-                    <option value="debt_payment">Debt Payment</option>
+                </select>
+                <select id="activityUserFilter" class="date-input text-sm" onchange="filterActivityLog()">
+                    <option value="">All Users</option>
+                </select>
+                <select id="activityTimeFilter" class="date-input text-sm" onchange="filterActivityLog()">
+                    <option value="">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="7days">Last 7 Days</option>
+                    <option value="30days">Last 30 Days</option>
                 </select>
             </div>
             <!-- Log List -->
@@ -3470,6 +3466,22 @@
             localStorage.removeItem('lilyjoe_' + key);
             localStorage.removeItem('flowtive_' + key);
         }
+
+        // One-time purge of old hardcoded/dummy activity and notification mock data
+        (function cleanStaleDummyDataOnce() {
+            try {
+                if (localStorage.getItem('lilyjoe_cleaned_stale_data_v3') !== 'true') {
+                    localStorage.removeItem('lilyjoe_activity_log');
+                    localStorage.removeItem('flowtive_activity_log');
+                    localStorage.removeItem('lilyjoe_notifications_queue');
+                    localStorage.removeItem('flowtive_notifications_queue');
+                    localStorage.removeItem('lilyjoe_notifications_read');
+                    localStorage.removeItem('flowtive_notifications_read');
+                    localStorage.setItem('lilyjoe_cleaned_stale_data_v3', 'true');
+                    localStorage.setItem('flowtive_cleaned_stale_data_v3', 'true');
+                }
+            } catch(e){}
+        })();
 
         const API_BASE = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getApiBase) ? window.LILYJOE_CONFIG.getApiBase() : 'api';
         let currentUser = null;
@@ -4650,14 +4662,61 @@
             return list;
         }
 
+        function populateActivityDropdowns() {
+            const typeSelect = document.getElementById('activityTypeFilter');
+            const userSelect = document.getElementById('activityUserFilter');
+            if (!typeSelect || !userSelect) return;
+
+            const currentType = typeSelect.value;
+            const currentUser = userSelect.value;
+
+            // Distinct actions present in current live activity
+            const actions = Array.from(new Set(activityAll.map(a => a.action).filter(Boolean))).sort();
+            let typeHtml = '<option value="">All Actions</option>';
+            actions.forEach(act => {
+                const meta = activityMeta(act);
+                typeHtml += `<option value="${fxEsc(act)}" ${currentType === act ? 'selected' : ''}>${fxEsc(meta.label || act)}</option>`;
+            });
+            typeSelect.innerHTML = typeHtml;
+
+            // Distinct users present in current live activity
+            const users = Array.from(new Set(activityAll.map(a => a.full_name || a.username).filter(Boolean))).sort();
+            let userHtml = '<option value="">All Users</option>';
+            users.forEach(u => {
+                userHtml += `<option value="${fxEsc(u)}" ${currentUser === u ? 'selected' : ''}>${fxEsc(u)}</option>`;
+            });
+            userSelect.innerHTML = userHtml;
+        }
+
         function filterActivityLog() {
             const search = (document.getElementById('activitySearch')?.value || '').toLowerCase().trim();
             const type   = document.getElementById('activityTypeFilter')?.value || '';
+            const user   = document.getElementById('activityUserFilter')?.value || '';
+            const time   = document.getElementById('activityTimeFilter')?.value || '';
+
+            const now = Date.now();
             activityFiltered = activityAll.filter(a => {
+                const userName = (a.full_name || a.username || '').toLowerCase();
                 const text = [a.full_name, a.username, a.action, a.description, a.user_role].join(' ').toLowerCase();
                 const matchSearch = !search || text.includes(search);
                 const matchType   = !type   || a.action === type;
-                return matchSearch && matchType;
+                const matchUser   = !user   || (a.full_name === user || a.username === user);
+                
+                let matchTime = true;
+                if (time && (a.created_at || a.timestamp || a.sale_date)) {
+                    const itemTime = new Date(a.created_at || a.timestamp || a.sale_date).getTime();
+                    if (!isNaN(itemTime)) {
+                        if (time === 'today') {
+                            matchTime = (now - itemTime) <= 24 * 60 * 60 * 1000;
+                        } else if (time === '7days') {
+                            matchTime = (now - itemTime) <= 7 * 24 * 60 * 60 * 1000;
+                        } else if (time === '30days') {
+                            matchTime = (now - itemTime) <= 30 * 24 * 60 * 60 * 1000;
+                        }
+                    }
+                }
+
+                return matchSearch && matchType && matchUser && matchTime;
             });
             activityPage = 1;
             renderActivityPage();
@@ -4684,7 +4743,7 @@
             if (nextBtn) nextBtn.disabled = activityPage >= pages;
 
             if (!slice.length) {
-                container.innerHTML = `<div class="text-center py-10 fx-soft"><i class="fas fa-clock-rotate-left text-3xl mb-2 block"></i><p>No activity found</p></div>`;
+                container.innerHTML = `<div class="text-center py-10 fx-soft"><i class="fas fa-clock-rotate-left text-3xl mb-2 block text-neutral-300 dark:text-neutral-600"></i><p class="font-medium text-sm">No activity found</p><p class="text-xs mt-1">Actions across the system will appear here in real time.</p></div>`;
                 return;
             }
             container.innerHTML = slice.map(a => renderActivityItem(a)).join('');
@@ -4700,12 +4759,12 @@
             const container = document.getElementById('recentActivityModalContent');
             if (container) container.innerHTML = `<div class="text-center py-10 fx-soft"><i class="fas fa-spinner fa-spin text-2xl mb-2 block"></i>Loading activity...</div>`;
 
-            // Reset filters
+            // Reset search input
             const searchEl = document.getElementById('activitySearch');
-            const typeEl   = document.getElementById('activityTypeFilter');
             if (searchEl) searchEl.value = '';
-            if (typeEl)   typeEl.value   = '';
             activityPage = 1;
+
+            let loadedList = [];
 
             try {
                 const res = await fetch(`${API_BASE}/user_activity/index.php?limit=200`, {
@@ -4713,24 +4772,30 @@
                 });
                 if (res.ok) {
                     const result = await res.json();
-                    if (result.success && result.activity?.length) {
-                        activityAll = result.activity;
-                        activityFiltered = activityAll.slice();
-                        renderActivityPage();
-                        const lbl = document.getElementById('activityPeriodLabel');
-                        if (lbl) lbl.textContent = `${result.total || activityAll.length} total actions recorded`;
-                        return;
+                    if (result.success && Array.isArray(result.activity)) {
+                        loadedList = result.activity;
                     }
                 }
-            } catch (e) { /* fall through to dashboard data */ }
+            } catch (e) { }
 
-            // Fallback: build from dashboard recent sales
-            const recentSales = dashboardData?.data?.recent_sales || dashboardData?.recent_sales || [];
-            activityAll = buildActivityLog(dashboardData, recentSales);
-            activityFiltered = activityAll.slice();
-            renderActivityPage();
+            // Ingest local activity events captured in current and other tabs
+            try {
+                const localLogs = JSON.parse(getStored('activity_log') || '[]');
+                if (Array.isArray(localLogs) && localLogs.length > 0) {
+                    localLogs.forEach(ll => {
+                        if (!loadedList.some(item => (item.created_at === ll.created_at && item.description === ll.description))) {
+                            loadedList.unshift(ll);
+                        }
+                    });
+                }
+            } catch(e) {}
+
+            activityAll = loadedList;
+            populateActivityDropdowns();
+            filterActivityLog();
+
             const lbl = document.getElementById('activityPeriodLabel');
-            if (lbl) lbl.textContent = `Showing recent sales activity`;
+            if (lbl) lbl.textContent = `${activityAll.length} total actions recorded`;
         }
 
         // Dashboard Skeleton Loader
@@ -4926,6 +4991,8 @@
                 // ---- Mini cards ----
                 const totOrders = Number(data.total_orders || 0);
                 const debtCount = Number(db.pending_count || d.debt_orders_count || 0);
+                const settledOrders = Math.max(0, totOrders - debtCount);
+                set('miniSettledOrders', `${settledOrders.toLocaleString()} orders`);
                 set('miniDebtOrders', `${debtCount} debt orders`);
                 const sDebtBadge = document.getElementById('sidebarDebtBadge');
                 if (sDebtBadge) {
@@ -5054,26 +5121,72 @@
         async function loadDashboardRecentActivity() {
             const activityFeed = document.getElementById('activityFeed');
             if (!activityFeed) return;
+
+            let loaded = [];
             try {
                 const res = await fetch(`${API_BASE}/user_activity/index.php?limit=8`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.ok) {
                     const result = await res.json();
-                    if (result.success && Array.isArray(result.activity) && result.activity.length > 0) {
-                        activityFeed.innerHTML = result.activity.slice(0, 8).map(a => renderActivityItem(a)).join('');
-                        return;
+                    if (result.success && Array.isArray(result.activity)) {
+                        loaded = result.activity;
                     }
                 }
             } catch (e) {}
 
-            const recentSales = dashboardData?.data?.recent_sales || dashboardData?.recent_sales || [];
-            const activities = buildActivityLog(dashboardData, recentSales);
-            if (!activities.length) {
-                activityFeed.innerHTML = '<p class="fx-soft text-sm text-center py-4">No recent activity</p>';
+            try {
+                const localLogs = JSON.parse(getStored('activity_log') || '[]');
+                if (Array.isArray(localLogs)) {
+                    localLogs.forEach(ll => {
+                        if (!loaded.some(item => (item.created_at === ll.created_at && item.description === ll.description))) {
+                            loaded.unshift(ll);
+                        }
+                    });
+                }
+            } catch(e) {}
+
+            if (!loaded.length) {
+                activityFeed.innerHTML = '<div class="py-8 text-center text-xs fx-soft"><i class="fas fa-clock-rotate-left text-2xl mb-2 block text-neutral-300 dark:text-neutral-600"></i>No recent activity recorded yet</div>';
             } else {
-                activityFeed.innerHTML = activities.slice(0, 8).map(a => renderActivityItem(a)).join('');
+                activityFeed.innerHTML = loaded.slice(0, 8).map(a => renderActivityItem(a)).join('');
             }
+        }
+
+        function recordActivityEvent(item) {
+            if (!item) return;
+            const activity = {
+                action: item.action || 'system_event',
+                description: item.description || '',
+                full_name: item.full_name || (currentUser?.full_name || currentUser?.username || 'Super Admin'),
+                username: item.username || (currentUser?.username || 'superadmin'),
+                user_role: item.user_role || (currentUser?.role || 'Super Admin'),
+                created_at: item.created_at || new Date().toISOString()
+            };
+
+            // Save to local storage
+            try {
+                let logs = JSON.parse(getStored('activity_log') || '[]');
+                logs.unshift(activity);
+                if (logs.length > 200) logs = logs.slice(0, 200);
+                setStored('activity_log', JSON.stringify(logs));
+                setStored('activity_event', JSON.stringify(activity));
+            } catch(e) {}
+
+            // Prepend to current in-memory activityAll
+            activityAll.unshift(activity);
+            filterActivityLog();
+            loadDashboardRecentActivity();
+            populateActivityDropdowns();
+
+            // Post to backend API
+            try {
+                fetch(`${API_BASE}/user_activity/index.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ action: activity.action, description: activity.description })
+                }).catch(() => {});
+            } catch(e) {}
         }
 
         function getAccent() { return getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#10b981'; }
@@ -7832,7 +7945,6 @@
         let notifAll = [];
         let notifFilter = 'all';
         let notifReadKeys = new Set();
-        const NOTIF_BASE_UNREAD = 3;
 
         // Restore read notifications from localStorage
         try {
@@ -7962,8 +8074,8 @@
                 });
 
                 uniqueItems.sort((a, b) => b.time - a.time);
-                uniqueItems.forEach((it, idx) => {
-                    it.read = notifReadKeys.has(it.key) ? true : idx >= NOTIF_BASE_UNREAD;
+                uniqueItems.forEach((it) => {
+                    it.read = notifReadKeys.has(it.key) ? true : false;
                 });
 
                 notifAll = uniqueItems;
@@ -8047,7 +8159,7 @@
             showToast('All notifications marked as read', 'success');
         }
 
-        // Cross-tab live sync for notifications and settings
+        // Cross-tab live sync for notifications, activity, and settings
         window.addEventListener('storage', (e) => {
             if (e.key === 'lilyjoe_notifications_sync' || e.key === 'flowtive_notifications_sync' ||
                 e.key === 'lilyjoe_notifications_read' || e.key === 'flowtive_notifications_read' ||
@@ -8057,6 +8169,21 @@
                     if (Array.isArray(savedRead)) notifReadKeys = new Set(savedRead);
                 } catch(err){}
                 if (typeof loadNotifications === 'function') loadNotifications();
+            }
+
+            if (e.key === 'lilyjoe_activity_event' || e.key === 'flowtive_activity_event') {
+                try {
+                    const act = JSON.parse(e.newValue || '{}');
+                    if (act && act.action) {
+                        const exists = activityAll.some(item => (item.created_at === act.created_at && item.description === act.description));
+                        if (!exists) {
+                            activityAll.unshift(act);
+                            populateActivityDropdowns();
+                            filterActivityLog();
+                            loadDashboardRecentActivity();
+                        }
+                    }
+                } catch(err){}
             }
         });
 
