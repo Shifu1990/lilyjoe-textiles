@@ -13,6 +13,8 @@
     <title>Lily Joe Textiles ERP Hub</title>
     
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="public/company-logo.png">
+    <link rel="shortcut icon" href="public/company-logo.png">
     <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192x192.png">
     <link rel="apple-touch-icon" href="public/apple-icon.png">
     <script src="config.js"></script>
@@ -977,9 +979,6 @@
             <a href="#" class="fx-item" id="sidebarHelp" onclick="switchTab('help', event)" data-tooltip="Help &amp; Support">
                 <i class="fas fa-circle-question text-teal-500"></i><span class="fx-label">Help &amp; Support</span>
             </a>
-            <a href="#" class="fx-item" id="sidebarInstallApp" onclick="installPWA(); return false;" data-tooltip="Install App on Device">
-                <i class="fas fa-download text-emerald-500"></i><span class="fx-label">Install App</span>
-            </a>
         </nav>
     </aside>
 
@@ -1050,9 +1049,6 @@
                         </div>
                         <button onclick="openModal('userSettingsModal')" class="fx-icon-btn" style="width:32px;height:32px"><i class="fas fa-pen text-xs"></i></button>
                     </div>
-                    <button onclick="installPWA()" class="w-full flex items-center gap-2 px-4 py-3 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 text-sm font-medium border-b" style="border-color:var(--card-border)">
-                        <i class="fas fa-download w-5"></i>Install App on Device
-                    </button>
                     <button onclick="logout()" class="w-full flex items-center gap-2 px-4 py-3 text-red-500 hover:bg-red-500/10 text-sm">
                         <i class="fas fa-arrow-right-from-bracket w-5"></i>Log out
                     </button>
@@ -9491,13 +9487,6 @@
             // Add event listeners for date changes to auto-refresh
             if (dashStartDate) dashStartDate.addEventListener('change', fetchDashboardData);
             if (dashEndDate) dashEndDate.addEventListener('change', fetchDashboardData);
-
-            // Register Service Worker for PWA offline resilience
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('sw.js').catch(err => console.warn('[ERP Hub] SW registration failed:', err));
-                });
-            }
         });
 
         // Mobile Speed Dial FAB (Switch Modules to POS or Inventory on Mobile Devices)

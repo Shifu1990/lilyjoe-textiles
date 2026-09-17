@@ -2,6 +2,18 @@
  * LilyJoe Textiles ERP - Frontend Configuration
  * Resolves the backend API URL dynamically for Local, Railway, and Vercel environments.
  */
+
+// Register Service Worker early for PWA installability, offline caching, and browser tab icon activation
+if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js', { scope: './' })
+        .then(reg => {
+            console.log('[PWA] Service Worker registered with scope:', reg.scope);
+        })
+        .catch(err => {
+            console.warn('[PWA] Service Worker registration failed:', err);
+        });
+}
+
 window.LILYJOE_CONFIG = {
     // Live production Railway backend API
     PRODUCTION_API: 'https://lilyjoe-textiles-production.up.railway.app/api',
@@ -49,12 +61,31 @@ window.LILYJOE_CONFIG = {
     syncAppIcons: function(customLogoUrl) {
         try {
             let logoUrl = customLogoUrl || localStorage.getItem('lilyjoe_company_logo') || 'public/company-logo.png';
-            if (logoUrl && (logoUrl.startsWith('data:') || logoUrl.length > 1000)) {
+            if (!logoUrl || logoUrl.startsWith('[') || logoUrl === 'null' || logoUrl === 'undefined') {
                 logoUrl = 'public/company-logo.png';
             }
-            if (!logoUrl) return;
 
-            // Favicon and apple-touch-icon
+            // Favicon for browser tabs
+            let favIcon = document.querySelector('link[rel="icon"]:not([sizes])');
+            if (!favIcon) {
+                favIcon = document.createElement('link');
+                favIcon.rel = 'icon';
+                favIcon.type = 'image/png';
+                document.head.appendChild(favIcon);
+            }
+            favIcon.href = logoUrl;
+
+            // Shortcut icon for legacy/desktop browsers
+            let shortcut = document.querySelector('link[rel="shortcut icon"]');
+            if (!shortcut) {
+                shortcut = document.createElement('link');
+                shortcut.rel = 'shortcut icon';
+                shortcut.type = 'image/png';
+                document.head.appendChild(shortcut);
+            }
+            shortcut.href = logoUrl;
+
+            // 192x192 icon
             let iconLink = document.querySelector('link[rel="icon"][sizes="192x192"]');
             if (!iconLink) {
                 iconLink = document.createElement('link');
@@ -65,6 +96,7 @@ window.LILYJOE_CONFIG = {
             }
             iconLink.href = logoUrl;
 
+            // Apple touch icon
             let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
             if (!appleLink) {
                 appleLink = document.createElement('link');
@@ -100,194 +132,138 @@ window.LILYJOE_CONFIG = {
     },
 
     /**
-     * Open interactive modal to install app on device home screen
+     * Normal popup for PWA apps
      */
-    openInstallGuideModal: function() {
-        if (this.isStandalone()) {
-            if (typeof showToast === 'function') {
-                showToast('LilyJoe Textiles is already installed and running as a standalone app!', 'info');
-            } else {
-                alert('LilyJoe Textiles is already installed on your device!');
-            }
-            return;
-        }
+    showPwaInstallPopup: function() {
+        if (this.isStandalone()) return;
+        if (sessionStorage.getItem('pwa_popup_dismissed') === 'true') return;
+        if (localStorage.getItem('lilyjoe_pwa_installed') === 'true' && !window.deferredPrompt) return;
 
-        let modal = document.getElementById('lilyjoeInstallModal');
-        if (!modal) {
-            modal = document.createElement('div');
-            modal.id = 'lilyjoeInstallModal';
-            modal.style.position = 'fixed';
-            modal.style.inset = '0';
-            modal.style.zIndex = '999999';
-            modal.style.display = 'flex';
-            modal.style.alignItems = 'center';
-            modal.style.justifyContent = 'center';
-            modal.style.padding = '16px';
-            modal.style.backgroundColor = 'rgba(0, 0, 0, 0.75)';
-            modal.style.backdropFilter = 'blur(6px)';
-            modal.style.webkitBackdropFilter = 'blur(6px)';
-            document.body.appendChild(modal);
+        let popup = document.getElementById('pwaInstallPopup');
+        if (!popup) {
+            popup = document.createElement('div');
+            popup.id = 'pwaInstallPopup';
+            popup.style.position = 'fixed';
+            popup.style.bottom = '20px';
+            popup.style.right = '20px';
+            popup.style.zIndex = '999999';
+            popup.style.maxWidth = '380px';
+            popup.style.width = 'calc(100% - 32px)';
+            popup.style.boxSizing = 'border-box';
+            popup.style.fontFamily = 'Inter, system-ui, -apple-system, sans-serif';
+            popup.style.transition = 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)';
+            popup.style.transform = 'translateY(30px)';
+            popup.style.opacity = '0';
+            document.body.appendChild(popup);
         }
 
         let logoUrl = localStorage.getItem('lilyjoe_company_logo') || 'public/company-logo.png';
-        if (logoUrl && (logoUrl.startsWith('data:') || logoUrl.length > 1000)) {
+        if (!logoUrl || logoUrl.startsWith('[') || logoUrl === 'null' || logoUrl === 'undefined') {
             logoUrl = 'public/company-logo.png';
         }
-        const ua = navigator.userAgent.toLowerCase();
-        const isIOS = /iphone|ipad|ipod/.test(ua) && !window.MSStream;
-        const isAndroid = /android/.test(ua);
-        const hasNativePrompt = Boolean(window.deferredPrompt);
 
-        modal.innerHTML = `
-            <div style="background:#111827; color:#f3f4f6; border:1px solid #374151; border-radius:18px; max-width:440px; width:100%; overflow:hidden; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); font-family:Inter,system-ui,sans-serif;">
-                <div style="padding:20px 20px 14px; display:flex; align-items:flex-start; justify-content:space-between; border-bottom:1px solid #1f2937;">
-                    <div style="display:flex; align-items:center; gap:14px;">
-                        <img src="${logoUrl}" onerror="this.src='public/icon-192x192.png'" alt="App Icon" style="width:52px; height:52px; border-radius:13px; object-fit:cover; box-shadow:0 4px 10px rgba(0,0,0,0.3); border:1px solid #374151;">
-                        <div>
-                            <h3 style="margin:0; font-size:16px; font-weight:700; color:#fff;">Install LilyJoe Textiles</h3>
-                            <p style="margin:3px 0 0; font-size:12px; color:#9ca3af;">Add to your device home screen</p>
-                        </div>
+        popup.innerHTML = `
+            <div style="background:#0f172a; color:#f8fafc; border:1px solid rgba(255,255,255,0.12); border-radius:16px; padding:16px; box-shadow:0 20px 35px -8px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);">
+                <div style="display:flex; align-items:flex-start; gap:12px; margin-bottom:14px;">
+                    <img src="${logoUrl}" onerror="this.src='public/icon-192x192.png'" alt="App Icon" style="width:44px; height:44px; border-radius:11px; object-fit:cover; border:1px solid rgba(255,255,255,0.15); box-shadow:0 4px 10px rgba(0,0,0,0.3); flex-shrink:0;">
+                    <div style="flex:1; min-width:0;">
+                        <h4 style="margin:0; font-size:14px; font-weight:700; color:#ffffff; line-height:1.25;">Install LilyJoe Textiles</h4>
+                        <p style="margin:3px 0 0; font-size:12px; color:#94a3b8; line-height:1.35;">Add to your device for quick access, offline mode & standalone window.</p>
                     </div>
-                    <button onclick="document.getElementById('lilyjoeInstallModal').remove()" style="background:transparent; border:none; color:#9ca3af; font-size:22px; cursor:pointer; padding:0 6px; line-height:1;" title="Close">&times;</button>
+                    <button onclick="window.dismissPwaPopup()" style="background:transparent; border:none; color:#94a3b8; font-size:20px; line-height:1; cursor:pointer; padding:2px 4px; margin-top:-4px; margin-right:-4px; border-radius:6px;" title="Close">&times;</button>
                 </div>
-
-                <div style="padding:18px 20px;">
-                    ${hasNativePrompt ? `
-                    <div style="background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); border-radius:12px; padding:12px 14px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                        <div>
-                            <p style="margin:0; font-size:13px; font-weight:600; color:#34d399;">1-Click Instant Install</p>
-                            <p style="margin:2px 0 0; font-size:11px; color:#a7f3d0;">Browser prompt is ready to install</p>
-                        </div>
-                        <button onclick="LILYJOE_CONFIG.triggerNativePrompt()" style="background:#10b981; color:#fff; border:none; padding:8px 14px; border-radius:9px; font-size:12px; font-weight:600; cursor:pointer; flex-shrink:0;">
-                            Install Now
-                        </button>
-                    </div>
-                    ` : ''}
-
-                    <p style="margin:0 0 12px; font-size:12px; font-weight:600; color:#d1d5db; text-transform:uppercase; letter-spacing:0.5px;">
-                        ${isIOS ? 'Install on iPhone / iPad' : (isAndroid ? 'Install on Android' : 'Install on Desktop / Laptop')}
-                    </p>
-
-                    ${isIOS ? `
-                    <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:#e5e7eb;">
-                        <div style="display:flex; align-items:center; gap:12px; background:#1f2937; padding:10px 12px; border-radius:10px;">
-                            <span style="background:#374151; color:#60a5fa; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">1</span>
-                            <span>Tap the <strong>Share</strong> button <i class="fas fa-arrow-up-from-bracket" style="color:#60a5fa; margin:0 4px;"></i> at bottom of Safari</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:12px; background:#1f2937; padding:10px 12px; border-radius:10px;">
-                            <span style="background:#374151; color:#34d399; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">2</span>
-                            <span>Scroll down and tap <strong>"Add to Home Screen"</strong> <i class="fas fa-square-plus" style="color:#34d399; margin:0 4px;"></i></span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:12px; background:#1f2937; padding:10px 12px; border-radius:10px;">
-                            <span style="background:#374151; color:#fbbf24; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">3</span>
-                            <span>Tap <strong>"Add"</strong> in top-right corner</span>
-                        </div>
-                    </div>
-                    ` : (isAndroid ? `
-                    <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:#e5e7eb;">
-                        <div style="display:flex; align-items:center; gap:12px; background:#1f2937; padding:10px 12px; border-radius:10px;">
-                            <span style="background:#374151; color:#60a5fa; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">1</span>
-                            <span>Tap the <strong>three dots</strong> menu <i class="fas fa-ellipsis-vertical" style="color:#60a5fa; margin:0 4px;"></i> in Chrome top-right</span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:12px; background:#1f2937; padding:10px 12px; border-radius:10px;">
-                            <span style="background:#374151; color:#34d399; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">2</span>
-                            <span>Tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong></span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:12px; background:#1f2937; padding:10px 12px; border-radius:10px;">
-                            <span style="background:#374151; color:#fbbf24; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">3</span>
-                            <span>Confirm <strong>"Install"</strong> to place the app on your home screen</span>
-                        </div>
-                    </div>
-                    ` : `
-                    <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; color:#e5e7eb;">
-                        <div style="display:flex; align-items:center; gap:12px; background:#1f2937; padding:10px 12px; border-radius:10px;">
-                            <span style="background:#374151; color:#60a5fa; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">1</span>
-                            <span>In browser address bar at top right, click the <strong>Install</strong> icon <i class="fas fa-desktop" style="color:#34d399; margin:0 4px;"></i></span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:12px; background:#1f2937; padding:10px 12px; border-radius:10px;">
-                            <span style="background:#374151; color:#34d399; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;">2</span>
-                            <span>Click <strong>"Install"</strong> to add to Desktop & Taskbar</span>
-                        </div>
-                    </div>
-                    `)}
-                </div>
-
-                <div style="padding:14px 20px; background:#0f172a; border-top:1px solid #1f2937; display:flex; justify-content:flex-end; gap:10px;">
-                    <button onclick="document.getElementById('lilyjoeInstallModal').remove()" style="background:#374151; color:#f3f4f6; border:none; padding:8px 16px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">
-                        Got It
+                <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px;">
+                    <button onclick="window.dismissPwaPopup()" style="background:transparent; color:#94a3b8; border:1px solid rgba(255,255,255,0.12); padding:6px 14px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; transition:all 0.15s ease;">Not now</button>
+                    <button onclick="window.installPWA()" style="background:#10b981; color:#ffffff; border:none; padding:6px 16px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 8px rgba(16,185,129,0.35); transition:all 0.15s ease;">
+                        <i class="fas fa-download" style="font-size:11px;"></i> Install
                     </button>
                 </div>
             </div>
         `;
+
+        requestAnimationFrame(() => {
+            popup.style.transform = 'translateY(0)';
+            popup.style.opacity = '1';
+        });
     },
 
-    triggerNativePrompt: async function() {
-        const promptEvent = window.deferredPrompt;
-        if (promptEvent) {
-            try {
-                promptEvent.prompt();
-                const choice = await promptEvent.userChoice;
-                if (choice && choice.outcome === 'accepted') {
-                    localStorage.setItem('lilyjoe_pwa_installed', 'true');
-                    const modal = document.getElementById('lilyjoeInstallModal');
-                    if (modal) modal.remove();
-                    if (typeof showToast === 'function') {
-                        showToast('Thank you for installing LilyJoe Textiles!', 'success');
-                    }
-                }
-            } catch(e) {
-                console.error('[PWA] triggerNativePrompt error:', e);
-            }
+    dismissPwaPopup: function(permanent) {
+        const popup = document.getElementById('pwaInstallPopup');
+        if (popup) {
+            popup.style.transform = 'translateY(30px)';
+            popup.style.opacity = '0';
+            setTimeout(() => popup.remove(), 350);
+        }
+        sessionStorage.setItem('pwa_popup_dismissed', 'true');
+        if (permanent) {
+            localStorage.setItem('lilyjoe_pwa_installed', 'true');
         }
     }
 };
 
-// Universal PWA Install Prompt Function callable anywhere
+window.dismissPwaPopup = function(permanent) {
+    if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.dismissPwaPopup) {
+        window.LILYJOE_CONFIG.dismissPwaPopup(permanent);
+    }
+};
+
+// Global installPWA function for normal popup trigger
 window.installPWA = async function() {
     if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.isStandalone()) {
         if (typeof showToast === 'function') {
             showToast('LilyJoe Textiles is already running as an installed standalone app!', 'info');
-        } else {
-            alert('LilyJoe Textiles is already installed on your device!');
         }
         return;
     }
 
     if (window.deferredPrompt) {
         try {
-            window.deferredPrompt.prompt();
-            const choiceResult = await window.deferredPrompt.userChoice;
+            const promptEvent = window.deferredPrompt;
+            promptEvent.prompt();
+            const choiceResult = await promptEvent.userChoice;
             if (choiceResult && choiceResult.outcome === 'accepted') {
                 localStorage.setItem('lilyjoe_pwa_installed', 'true');
                 if (typeof showToast === 'function') {
-                    showToast('LilyJoe Textiles installed to device home screen successfully!', 'success');
+                    showToast('LilyJoe Textiles installed to device successfully!', 'success');
                 }
-                const card = document.getElementById('inlineInstallCard');
-                if (card) card.remove();
-                const pwaPrompt = document.getElementById('pwaPrompt');
-                if (pwaPrompt) pwaPrompt.classList.remove('show');
-                const modal = document.getElementById('lilyjoeInstallModal');
-                if (modal) modal.remove();
-                return;
             }
-        } catch(e) {
-            console.warn('[PWA] Prompt error:', e);
+            window.deferredPrompt = null;
+            if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.dismissPwaPopup) {
+                window.LILYJOE_CONFIG.dismissPwaPopup(true);
+            }
+        } catch(err) {
+            console.warn('[PWA] Prompt error:', err);
         }
+        return;
     }
 
-    // Open guided install modal
-    if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.openInstallGuideModal) {
-        window.LILYJOE_CONFIG.openInstallGuideModal();
+    // If deferredPrompt is not yet available, guide the user
+    const ua = navigator.userAgent.toLowerCase();
+    if (/iphone|ipad|ipod/.test(ua) && !window.MSStream) {
+        if (typeof showToast === 'function') {
+            showToast('To install: tap Share (⎋) below, then tap "Add to Home Screen" (+)', 'info');
+        }
+    } else {
+        if (typeof showToast === 'function') {
+            showToast('To install: click the Install icon in your browser address bar or menu', 'info');
+        }
     }
 };
 
 // Capture beforeinstallprompt globally
 window.deferredPrompt = window.deferredPrompt || null;
 window.addEventListener('beforeinstallprompt', (e) => {
+    // Prevent the default mini-infobar on mobile so our normal popup and browser tab/address bar install icon take over
     e.preventDefault();
     window.deferredPrompt = e;
-    try { localStorage.removeItem('lilyjoe_pwa_installed'); } catch(ex){}
     console.log('[PWA] beforeinstallprompt captured in config.js');
+
+    // Show normal PWA popup
+    setTimeout(() => {
+        if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.showPwaInstallPopup) {
+            window.LILYJOE_CONFIG.showPwaInstallPopup();
+        }
+    }, 1200);
 });
 
 // Capture appinstalled globally
@@ -295,12 +271,9 @@ window.addEventListener('appinstalled', () => {
     console.log('[PWA] appinstalled event fired');
     try { localStorage.setItem('lilyjoe_pwa_installed', 'true'); } catch(ex){}
     window.deferredPrompt = null;
-    const card = document.getElementById('inlineInstallCard');
-    if (card) card.remove();
-    const pwaPrompt = document.getElementById('pwaPrompt');
-    if (pwaPrompt) pwaPrompt.classList.remove('show');
-    const modal = document.getElementById('lilyjoeInstallModal');
-    if (modal) modal.remove();
+    if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.dismissPwaPopup) {
+        window.LILYJOE_CONFIG.dismissPwaPopup(true);
+    }
     if (typeof showToast === 'function') {
         showToast('LilyJoe Textiles installed to device home screen successfully!', 'success');
     }

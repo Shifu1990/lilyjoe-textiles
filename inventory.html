@@ -12,30 +12,10 @@
     <title>LilyJoe Textiles - Inventory</title>
     
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="public/company-logo.png">
+    <link rel="shortcut icon" href="public/company-logo.png">
     <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192x192.png">
     <link rel="apple-touch-icon" href="public/apple-icon.png">
-    <script>
-        // Capture early beforeinstallprompt before heavy external CDN scripts load
-        window.deferredPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            window.deferredPrompt = e;
-            try { localStorage.removeItem('lilyjoe_pwa_installed'); } catch(ex){}
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches 
-                || window.navigator.standalone === true 
-                || document.referrer.includes('android-app://');
-            const promptEl = document.getElementById('pwaPrompt');
-            if (promptEl && !isStandalone && !sessionStorage.getItem('pwa_dismissed')) {
-                promptEl.classList.add('show');
-            }
-        });
-        window.addEventListener('appinstalled', () => {
-            try { localStorage.setItem('lilyjoe_pwa_installed', 'true'); } catch(ex){}
-            window.deferredPrompt = null;
-            const promptEl = document.getElementById('pwaPrompt');
-            if (promptEl) promptEl.classList.remove('show');
-        });
-    </script>
     <script src="config.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -460,20 +440,6 @@
             display: none !important; 
         }
         
-        /* PWA prompt */
-        .pwa-prompt { 
-            position: fixed; 
-            bottom: 0; 
-            left: 0; 
-            right: 0; 
-            background: #1e1e1e;
-            color: white; 
-            padding: 16px 20px; 
-            transform: translateY(100%); 
-            transition: transform 0.3s; 
-            z-index: 1000;
-        }
-        .pwa-prompt.show { transform: translateY(0); }
         
         /* Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -572,24 +538,6 @@
         <p class="text-neutral-400">Please rotate to landscape mode for the best experience</p>
     </div>
 
-    <!-- PWA Install Prompt -->
-    <div id="pwaPrompt" class="pwa-prompt">
-        <div class="flex items-center justify-between max-w-lg mx-auto">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center bg-white/10 flex-shrink-0">
-                    <img src="public/icon-96x96.png" onerror="this.src='public/company-logo.png'" alt="App Icon" class="w-full h-full object-cover">
-                </div>
-                <div>
-                    <p class="font-semibold">Install LilyJoe Textiles</p>
-                    <p class="text-sm text-neutral-400">Add to home screen</p>
-                </div>
-            </div>
-            <div class="flex gap-2">
-                <button onclick="dismissPWA()" class="px-4 py-2 text-neutral-400 hover:text-white">Later</button>
-                <button onclick="installPWA()" class="px-4 py-2 bg-white text-neutral-900 rounded-lg font-medium">Install</button>
-            </div>
-        </div>
-    </div>
 
     <div id="toastContainer"></div>
 
@@ -628,11 +576,6 @@
                             <!-- Dynamically populated -->
                         </div>
                     </div>
-
-                    <!-- Install App -->
-                    <button onclick="installPWA()" class="theme-btn text-emerald-400" title="Install App on Device">
-                        <i class="fas fa-download text-sm"></i>
-                    </button>
 
                     <!-- Customize -->
                     <button onclick="openCustomize()" class="theme-btn" title="Customize">
@@ -700,9 +643,6 @@
                                     </button>
                                 </div>
                             </div>
-                            <button onclick="installPWA()" class="w-full flex items-center px-4 py-3 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 text-xs font-semibold border-b border-neutral-100 dark:border-neutral-700">
-                                <i class="fas fa-download w-5 mr-2"></i>Install App on Device
-                            </button>
                             <button onclick="logout()" class="w-full flex items-center px-4 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">
                                 <i class="fas fa-sign-out-alt w-5 mr-2"></i>Logout
                             </button>
@@ -3640,98 +3580,6 @@
                 setTimeout(() => toast.remove(), 300);
             }, duration);
         }
-
-        // PWA Installation & Management
-        function isAppStandalone() {
-            return window.matchMedia('(display-mode: standalone)').matches 
-                || window.navigator.standalone === true 
-                || Boolean(window.navigator.userAgent.match(/wv/))
-                || document.referrer.includes('android-app://');
-        }
-
-        function checkPWA() {
-            const promptEl = document.getElementById('pwaPrompt');
-            if (!promptEl) return;
-            if (isAppStandalone() || sessionStorage.getItem('pwa_dismissed') === 'true' || localStorage.getItem('lilyjoe_pwa_installed') === 'true') {
-                promptEl.classList.remove('show');
-                return;
-            }
-            if (window.deferredPrompt || deferredPrompt) {
-                promptEl.classList.add('show');
-            }
-        }
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            window.deferredPrompt = e;
-            checkPWA();
-        });
-
-        window.addEventListener('appinstalled', () => {
-            console.log('[PWA] appinstalled event fired in Inventory');
-            try { localStorage.setItem('lilyjoe_pwa_installed', 'true'); } catch(ex){}
-            deferredPrompt = null;
-            window.deferredPrompt = null;
-            const promptEl = document.getElementById('pwaPrompt');
-            if (promptEl) promptEl.classList.remove('show');
-            if (typeof showToast === 'function') {
-                showToast('Lily Joe Textiles installed successfully!', 'success');
-            }
-        });
-
-        async function installPWA() {
-            const promptEvent = deferredPrompt || window.deferredPrompt;
-            if (promptEvent) {
-                try {
-                    promptEvent.prompt();
-                    const choiceResult = await promptEvent.userChoice;
-                    if (choiceResult && choiceResult.outcome === 'accepted') {
-                        localStorage.setItem('lilyjoe_pwa_installed', 'true');
-                        if (typeof showToast === 'function') {
-                            showToast('Lily Joe Textiles installed as PWA successfully!', 'success');
-                        }
-                    }
-                    deferredPrompt = null;
-                    window.deferredPrompt = null;
-                } catch(err) {
-                    console.error('[PWA] Prompt error:', err);
-                } finally {
-                    const promptEl = document.getElementById('pwaPrompt');
-                    if (promptEl) promptEl.classList.remove('show');
-                }
-                return;
-            }
-
-            if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.openInstallGuideModal) {
-                window.LILYJOE_CONFIG.openInstallGuideModal();
-            } else {
-                const ua = navigator.userAgent.toLowerCase();
-                const isIOS = /iphone|ipad|ipod/.test(ua) && !window.MSStream;
-                const isAndroid = /android/.test(ua);
-                if (isIOS) {
-                    showToast('To install: tap Share (⎋) below, then tap "Add to Home Screen" (+)', 'info');
-                } else if (isAndroid) {
-                    showToast('To install: tap menu (⋮) in Chrome and select "Install app" or "Add to Home screen"', 'info');
-                } else {
-                    showToast('To install: click Install icon in Chrome address bar or menu (⋮)', 'info');
-                }
-            }
-        }
-
-        function dismissPWA() {
-            const promptEl = document.getElementById('pwaPrompt');
-            if (promptEl) promptEl.classList.remove('show');
-            sessionStorage.setItem('pwa_dismissed', 'true');
-        }
-
-        // Service Worker
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').catch(err => console.warn('[Inventory] SW registration failed:', err));
-        }
-
-        // Check PWA display state on initial load
-        setTimeout(checkPWA, 1500);
 
         // ===== Inventory Barcode Scanner =====
         let invBarcodeTimer = null;

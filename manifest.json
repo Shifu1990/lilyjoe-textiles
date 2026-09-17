@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/web-manifest-combined.json",
-  "id": "lilyjoe-textiles-erp",
+  "id": "./login.html",
   "name": "LilyJoe Textiles ERP",
   "short_name": "LilyJoe ERP",
   "description": "LilyJoe Textiles ERP System - POS, Inventory & Business Management",
@@ -9,6 +9,7 @@
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#10b981",
+  "prefer_related_applications": false,
   "orientation": "any",
   "icons": [
     {
