@@ -409,10 +409,10 @@
             --text-soft: #9ca3af;
             --topbar-bg: #ffffff;
             --topbar-border: #ebedf0;
-            --sidebar-bg: #0a0c10;
-            --sidebar-border: rgba(255,255,255,0.06);
-            --sidebar-text: #9aa0a6;
-            --sidebar-hover: rgba(255,255,255,0.06);
+            --sidebar-bg: #ffffff;
+            --sidebar-border: #e8eaed;
+            --sidebar-text: #4b5563;
+            --sidebar-hover: #f3f4f6;
             --hover: #f3f4f6;
 
             --sidebar-w: 252px;
@@ -431,10 +431,10 @@
             --text-soft: #6b7280;
             --topbar-bg: #0f1217;
             --topbar-border: #1d232b;
-            --sidebar-bg: #060708;
-            --sidebar-border: rgba(255,255,255,0.07);
-            --sidebar-text: #8b9096;
-            --sidebar-hover: rgba(255,255,255,0.05);
+            --sidebar-bg: #0f1217;
+            --sidebar-border: #232830;
+            --sidebar-text: #9ca3af;
+            --sidebar-hover: rgba(255,255,255,0.06);
             --hover: #1c2128;
         }
         /* Accent presets */
@@ -476,7 +476,7 @@
             transition: background .15s, color .15s; white-space:nowrap;
         }
         .fx-item i:first-child { width:18px; text-align:center; font-size:15px; flex-shrink:0; }
-        .fx-item:hover { background: var(--sidebar-hover); color:#e5e7eb; }
+        .fx-item:hover { background: var(--sidebar-hover); color: var(--text); }
         .fx-item.active { background: var(--accent-soft); color: var(--accent); }
         .fx-item.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:18px; border-radius:0 3px 3px 0; background:var(--accent); }
         .fx-badge { margin-left:auto; font-size:10px; font-weight:600; padding:1px 7px; border-radius:999px; background:var(--accent-soft); color:var(--accent); }
@@ -917,58 +917,58 @@
         <div class="fx-brand">
             <div class="fx-brand-logo"><i class="fas fa-chart-line text-white text-sm"></i></div>
             <div class="fx-brand-text overflow-hidden">
-                <h1 class="text-sm font-semibold text-white leading-tight truncate" id="brandName">Lily Joe Textiles ERP Hub</h1>
-                <p class="text-[11px] text-neutral-500 leading-tight">Business Dashboard</p>
+                <h1 class="text-sm font-semibold leading-tight truncate" style="color:var(--text)" id="brandName">Lily Joe Textiles ERP Hub</h1>
+                <p class="text-[11px] leading-tight" style="color:var(--text-muted)">Business Dashboard</p>
             </div>
         </div>
 
         <nav class="fx-nav">
             <div class="fx-section"><span>Overview</span></div>
             <a href="#" class="fx-item active" onclick="switchTab('dashboard', event)" data-tooltip="Dashboard">
-                <i class="fas fa-table-cells-large"></i><span class="fx-label">Dashboard</span>
+                <i class="fas fa-table-cells-large text-emerald-500"></i><span class="fx-label">Dashboard</span>
             </a>
             <a href="#" class="fx-item" onclick="switchTab('reports', event)" data-tooltip="Reports">
-                <i class="fas fa-chart-column"></i><span class="fx-label">Reports</span>
+                <i class="fas fa-chart-column text-indigo-500"></i><span class="fx-label">Reports</span>
             </a>
             <a href="#" class="fx-item" onclick="switchTab('finance', event)" data-tooltip="Finance">
-                <i class="fas fa-chart-line"></i><span class="fx-label">Finance</span>
+                <i class="fas fa-chart-line text-amber-500"></i><span class="fx-label">Finance</span>
             </a>
             <a href="#" class="fx-item" onclick="switchTab('debts', event)" data-tooltip="Debts &amp; Credit">
-                <i class="fas fa-file-invoice-dollar text-rose-400"></i><span class="fx-label">Debts &amp; Credit</span>
+                <i class="fas fa-file-invoice-dollar text-rose-500"></i><span class="fx-label">Debts &amp; Credit</span>
                 <span class="fx-badge bg-rose-500/20 text-rose-400" id="sidebarDebtBadge" style="display:none">0</span>
             </a>
             <a href="#" class="fx-item" onclick="switchTab('orders', event)" data-tooltip="Orders">
-                <i class="fas fa-cart-shopping"></i><span class="fx-label">Orders</span>
+                <i class="fas fa-cart-shopping text-sky-500"></i><span class="fx-label">Orders</span>
                 <span class="fx-badge" id="ordersNavBadge" style="display:none">0</span>
             </a>
             <a href="#" class="fx-item" onclick="switchTab('products', event)" data-tooltip="Products">
-                <i class="fas fa-box"></i><span class="fx-label">Products</span>
+                <i class="fas fa-box text-violet-500"></i><span class="fx-label">Products</span>
             </a>
             <a href="#" class="fx-item" onclick="switchTab('invoices', event)" data-tooltip="Invoices">
-                <i class="fas fa-file-invoice"></i><span class="fx-label">Invoices</span>
+                <i class="fas fa-file-invoice text-teal-500"></i><span class="fx-label">Invoices</span>
             </a>
 
             <div class="fx-section"><span>Modules</span></div>
             <a href="pos.html" class="fx-item" id="sidebarPos" data-tooltip="POS System">
-                <i class="fas fa-cash-register text-emerald-400"></i><span class="fx-label">POS System</span>
+                <i class="fas fa-cash-register text-emerald-500"></i><span class="fx-label">POS System</span>
             </a>
             <a href="inventory.html" class="fx-item" id="sidebarInventory" data-tooltip="Inventory System">
-                <i class="fas fa-boxes-stacked text-blue-400"></i><span class="fx-label">Inventory System</span>
+                <i class="fas fa-boxes-stacked text-blue-500"></i><span class="fx-label">Inventory System</span>
             </a>
 
             <div class="fx-section"><span>System</span></div>
             <a href="#" class="fx-item" onclick="switchTab('users', event)" data-tooltip="Users &amp; Roles">
-                <i class="fas fa-users-gear"></i><span class="fx-label">Users &amp; Roles</span>
+                <i class="fas fa-users-gear text-purple-500"></i><span class="fx-label">Users &amp; Roles</span>
             </a>
             <a href="#" class="fx-item" onclick="switchTab('notifications', event)" data-tooltip="Notifications">
-                <i class="fas fa-bell"></i><span class="fx-label">Notifications</span>
+                <i class="fas fa-bell text-amber-500"></i><span class="fx-label">Notifications</span>
                 <span class="fx-badge" id="notifNavBadge" style="display:none">0</span>
             </a>
             <a href="#" class="fx-item" onclick="switchTab('settings', event)" data-tooltip="Settings">
-                <i class="fas fa-gear"></i><span class="fx-label">Settings</span>
+                <i class="fas fa-gear text-cyan-500"></i><span class="fx-label">Settings</span>
             </a>
             <a href="#" class="fx-item" id="sidebarHelp" onclick="switchTab('help', event)" data-tooltip="Help &amp; Support">
-                <i class="fas fa-circle-question"></i><span class="fx-label">Help &amp; Support</span>
+                <i class="fas fa-circle-question text-teal-500"></i><span class="fx-label">Help &amp; Support</span>
             </a>
         </nav>
     </aside>
@@ -1048,7 +1048,7 @@
         </header>
 
         <!-- Main Content -->
-        <main class="p-4 lg:p-6 min-h-[calc(100vh-64px)] pb-24 md:pb-6" id="mainContent">
+        <main class="p-4 lg:p-6 min-h-[calc(100vh-64px)] pb-6" id="mainContent">
             <!-- Dashboard Tab -->
             <div id="dashboard-tab" class="tab-content">
                 <!-- Header row -->
@@ -1175,7 +1175,7 @@
                             <i class="fas fa-boxes-stacked text-purple-500"></i>
                         </div>
                         <div>
-                            <p class="text-base font-bold fx-title" id="miniInStockRate">98.2% In-Stock</p>
+                            <p class="text-base font-bold fx-title" id="miniInStockRate">0.0% In-Stock</p>
                             <p class="text-xs fx-soft">Catalog Availability</p>
                         </div>
                     </div>
@@ -2099,14 +2099,80 @@
                                 </select>
                                 <p class="settings-help">Choose how M-Pesa payments are collected in the POS.</p>
                             </div>
-                            <div id="darajaCredentials" class="settings-daraja-credentials" hidden>
-                                <div class="settings-section-label"><i class="fas fa-key"></i><span>Safaricom Daraja API Keys</span></div>
-                                <p class="settings-help mb-4">Required only when Daraja API mode is enabled.</p>
-                                <div class="settings-daraja-grid">
-                                    <div><label class="settings-dark-label" for="darajaShortcode">Shortcode / Till</label><input id="darajaShortcode" type="password" class="settings-dark-input" placeholder="••••••••" autocomplete="off"></div>
-                                    <div><label class="settings-dark-label" for="darajaPasskey">Passkey</label><input id="darajaPasskey" type="password" class="settings-dark-input" placeholder="••••••••••••" autocomplete="off"></div>
-                                    <div><label class="settings-dark-label" for="darajaConsumerKey">Consumer Key</label><input id="darajaConsumerKey" type="password" class="settings-dark-input" placeholder="••••••••••••" autocomplete="off"></div>
-                                    <div><label class="settings-dark-label" for="darajaConsumerSecret">Consumer Secret</label><input id="darajaConsumerSecret" type="password" class="settings-dark-input" placeholder="••••••••••••" autocomplete="off"></div>
+                            <div id="darajaCredentials" class="settings-daraja-credentials px-4 sm:px-6 pb-4" hidden>
+                                <div class="rounded-2xl p-4 sm:p-5 bg-neutral-50 dark:bg-neutral-900/70 border border-neutral-200 dark:border-neutral-700/60 shadow-sm">
+                                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-neutral-200/80 dark:border-neutral-700/60">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm font-bold">
+                                                <i class="fas fa-key"></i>
+                                            </span>
+                                            <div>
+                                                <h5 class="text-xs font-bold fx-title uppercase tracking-wide">Safaricom Daraja 2.0 Credentials</h5>
+                                                <p class="text-[11px] fx-muted">Auto-triggers M-Pesa STK push prompts at POS checkout</p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                                            <i class="fas fa-shield-halved text-[9px]"></i> Secure
+                                        </span>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                                        <!-- Shortcode -->
+                                        <div>
+                                            <label class="block text-xs font-semibold fx-title mb-1.5" for="darajaShortcode">
+                                                Business Shortcode / Till <span class="text-rose-500">*</span>
+                                            </label>
+                                            <div class="relative">
+                                                <input id="darajaShortcode" type="text" class="settings-dark-input w-full pr-10 text-xs font-mono" placeholder="e.g. 174379 or Till" autocomplete="off">
+                                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-400 pointer-events-none">
+                                                    <i class="fas fa-store"></i>
+                                                </span>
+                                            </div>
+                                            <p class="text-[10px] fx-soft mt-1">Paybill number or Buy Goods Till</p>
+                                        </div>
+
+                                        <!-- Passkey -->
+                                        <div>
+                                            <label class="block text-xs font-semibold fx-title mb-1.5" for="darajaPasskey">
+                                                Online Passkey <span class="text-rose-500">*</span>
+                                            </label>
+                                            <div class="relative">
+                                                <input id="darajaPasskey" type="password" class="settings-dark-input w-full pr-10 text-xs font-mono" placeholder="••••••••••••••••" autocomplete="off">
+                                                <button type="button" onclick="togglePasswordVisibility('darajaPasskey')" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-400 hover:text-emerald-500 transition">
+                                                    <i class="fas fa-eye" id="darajaPasskey_icon"></i>
+                                                </button>
+                                            </div>
+                                            <p class="text-[10px] fx-soft mt-1">Lipa Na M-Pesa Online passkey</p>
+                                        </div>
+
+                                        <!-- Consumer Key -->
+                                        <div>
+                                            <label class="block text-xs font-semibold fx-title mb-1.5" for="darajaConsumerKey">
+                                                Consumer Key <span class="text-rose-500">*</span>
+                                            </label>
+                                            <div class="relative">
+                                                <input id="darajaConsumerKey" type="password" class="settings-dark-input w-full pr-10 text-xs font-mono" placeholder="••••••••••••••••" autocomplete="off">
+                                                <button type="button" onclick="togglePasswordVisibility('darajaConsumerKey')" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-400 hover:text-emerald-500 transition">
+                                                    <i class="fas fa-eye" id="darajaConsumerKey_icon"></i>
+                                                </button>
+                                            </div>
+                                            <p class="text-[10px] fx-soft mt-1">From Safaricom Developer portal</p>
+                                        </div>
+
+                                        <!-- Consumer Secret -->
+                                        <div>
+                                            <label class="block text-xs font-semibold fx-title mb-1.5" for="darajaConsumerSecret">
+                                                Consumer Secret <span class="text-rose-500">*</span>
+                                            </label>
+                                            <div class="relative">
+                                                <input id="darajaConsumerSecret" type="password" class="settings-dark-input w-full pr-10 text-xs font-mono" placeholder="••••••••••••••••" autocomplete="off">
+                                                <button type="button" onclick="togglePasswordVisibility('darajaConsumerSecret')" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-400 hover:text-emerald-500 transition">
+                                                    <i class="fas fa-eye" id="darajaConsumerSecret_icon"></i>
+                                                </button>
+                                            </div>
+                                            <p class="text-[10px] fx-soft mt-1">Secret key matching your Consumer Key</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="settings-integrations-footer">
@@ -3250,10 +3316,10 @@
         <div class="modal-content w-full max-w-lg p-6 m-4">
             <!-- Updated modal heading -->
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-primary-800 dark:text-primary-300">Top 5 Products</h3>
-                <button onclick="closeModal('topProductsModal')" class="text-neutral-500 hover:text-neutral-700"><i class="fas fa-times"></i></button>
+                <h3 class="text-lg font-bold fx-title">Top Selling Products</h3>
+                <button onclick="closeModal('topProductsModal')" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500"><i class="fas fa-times"></i></button>
             </div>
-            <div id="topProductsModalContent" class="space-y-3"></div>
+            <div id="topProductsModalContent" class="space-y-3 max-h-[65vh] overflow-y-auto pr-1"></div>
             <div class="text-xs text-neutral-500 text-center mt-4" id="topProductsPeriodLabel">Period: Current date</div>
         </div>
     </div>
@@ -4487,10 +4553,10 @@
             if (products.length === 0) {
                 container.innerHTML = '<div class="text-center py-8 text-neutral-500">No sales data for period</div>';
             } else {
-                container.innerHTML = products.slice(0, 5).map((p, i) => `
+                container.innerHTML = products.map((p, i) => `
                     <div class="flex items-center justify-between p-3 bg-neutral-50 dark:bg-neutral-800 rounded-lg">
                         <div class="flex items-center gap-3">
-                            <span class="w-8 h-8 flex items-center justify-center ${p.rank === 1 ? 'bg-amber-100 text-amber-700' : 'bg-neutral-200 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-400'} rounded-full text-sm font-bold">${p.rank || ''}</span>
+                            <span class="w-8 h-8 flex items-center justify-center ${p.rank === 1 ? 'bg-amber-100 text-amber-700' : 'bg-neutral-200 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-400'} rounded-full text-sm font-bold">${p.rank || (i + 1)}</span>
                             <div>
                                 <p class="font-medium text-neutral-900 dark:text-neutral-100">${p.name}</p>
                                 <p class="text-xs text-neutral-500">${p.sold_quantity || 0} units sold</p>
@@ -4870,9 +4936,9 @@
                         sDebtBadge.style.display = 'none';
                     }
                 }
-                const avgVal = totOrders > 0 ? (Number(data.total_revenue || 0) / totOrders) : (Number(data.total_revenue || 0) > 0 ? Number(data.total_revenue || 0) : 1850);
+                const avgVal = totOrders > 0 ? (Number(data.total_revenue || 0) / totOrders) : 0;
                 set('miniAvgOrderVal', fmtCur(avgVal));
-                const inStockRate = data.in_stock_rate !== undefined ? `${Number(data.in_stock_rate).toFixed(1)}% In-Stock` : '98.2% In-Stock';
+                const inStockRate = data.in_stock_rate !== undefined ? `${Number(data.in_stock_rate).toFixed(1)}% In-Stock` : '0.0% In-Stock';
                 set('miniInStockRate', inStockRate);
 
                 // ---- Personalize Welcome message ----
@@ -4885,23 +4951,23 @@
                 // ---- Customer debts list ----
                 const debtCustWrap = document.getElementById('debtCustomersList');
                 if (debtCustWrap) {
-                    const custDebts = (d.top_debt_customers && d.top_debt_customers.length) ? d.top_debt_customers : [
-                        { name: 'Grace Achieng', count: 4, color: '#10b981' },
-                        { name: 'Peter Omondi', count: 3, color: '#f59e0b' },
-                        { name: 'Mary Wanjiku', count: 1, color: '#10b981' }
-                    ];
-                    const maxCount = Math.max(...custDebts.map(c => c.count || 1), 1);
-                    debtCustWrap.innerHTML = custDebts.map(c => {
-                        const pct = Math.round((c.count || 0) / maxCount * 100);
-                        const barColor = c.color || (pct > 60 ? '#10b981' : '#f59e0b');
-                        return `<div>
-                            <div class="flex items-center justify-between mb-1 text-xs">
-                                <span class="font-medium fx-title truncate">${fxEsc(c.name)}</span>
-                                <span class="fx-soft font-semibold">${c.count}</span>
-                            </div>
-                            <div class="fx-prog" style="height:6px"><span style="width:${pct}%;background:${barColor}"></span></div>
-                        </div>`;
-                    }).join('');
+                    const custDebts = (d.top_debt_customers && d.top_debt_customers.length) ? d.top_debt_customers : [];
+                    if (!custDebts.length) {
+                        debtCustWrap.innerHTML = '<p class="fx-soft text-xs text-center py-3">No active customer debts</p>';
+                    } else {
+                        const maxCount = Math.max(...custDebts.map(c => c.count || 1), 1);
+                        debtCustWrap.innerHTML = custDebts.map(c => {
+                            const pct = Math.round((c.count || 0) / maxCount * 100);
+                            const barColor = c.color || (pct > 60 ? '#10b981' : '#f59e0b');
+                            return `<div>
+                                <div class="flex items-center justify-between mb-1 text-xs">
+                                    <span class="font-medium fx-title truncate">${fxEsc(c.name)}</span>
+                                    <span class="fx-soft font-semibold">${c.count}</span>
+                                </div>
+                                <div class="fx-prog" style="height:6px"><span style="width:${pct}%;background:${barColor}"></span></div>
+                            </div>`;
+                        }).join('');
+                    }
                 }
 
                 // ---- Cashier performance ----
@@ -4909,7 +4975,7 @@
                 if (cashierWrap) {
                     const list = (d.cashier_performance_range || []).filter(c => Number(c.sales) > 0).slice(0, 5);
                     if (!list.length) {
-                        cashierWrap.innerHTML = '<p class="fx-soft text-sm text-center py-4">No sales for this period</p>';
+                        cashierWrap.innerHTML = '<p class="fx-soft text-sm text-center py-4">No cashier activity recorded</p>';
                     } else {
                         const max = Math.max(...list.map(c => Number(c.sales)), 1);
                         cashierWrap.innerHTML = list.map(c => {
@@ -4977,20 +5043,36 @@
                     }
                 }
 
-                // ---- Recent Activity feed ----
-                const activityFeed = document.getElementById('activityFeed');
-                if (activityFeed) {
-                    const recentSales = d.recent_sales || d.recent_orders || [];
-                    const activities = buildActivityLog(data, recentSales);
-                    if (!activities.length) {
-                        activityFeed.innerHTML = '<p class="fx-soft text-sm text-center py-4">No recent activity</p>';
-                    } else {
-                        activityFeed.innerHTML = activities.slice(0, 8).map(a => renderActivityItem(a)).join('');
-                    }
-                }
+                // ---- Recent Activity feed (Enforce displaying all activities) ----
+                loadDashboardRecentActivity();
 
             } catch (err) {
                 console.error('Error updating dashboard cards:', err);
+            }
+        }
+
+        async function loadDashboardRecentActivity() {
+            const activityFeed = document.getElementById('activityFeed');
+            if (!activityFeed) return;
+            try {
+                const res = await fetch(`${API_BASE}/user_activity/index.php?limit=8`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const result = await res.json();
+                    if (result.success && Array.isArray(result.activity) && result.activity.length > 0) {
+                        activityFeed.innerHTML = result.activity.slice(0, 8).map(a => renderActivityItem(a)).join('');
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            const recentSales = dashboardData?.data?.recent_sales || dashboardData?.recent_sales || [];
+            const activities = buildActivityLog(dashboardData, recentSales);
+            if (!activities.length) {
+                activityFeed.innerHTML = '<p class="fx-soft text-sm text-center py-4">No recent activity</p>';
+            } else {
+                activityFeed.innerHTML = activities.slice(0, 8).map(a => renderActivityItem(a)).join('');
             }
         }
 
@@ -8043,11 +8125,24 @@
         }
 
         function toggleDarajaCredentials(mode) {
-  const panel = document.getElementById('darajaCredentials');
-  if (!panel) return;
-  const isDaraja = mode === 'daraja' || String(mode).toLowerCase().includes('daraja');
-  panel.hidden = !isDaraja;
-  }
+            const panel = document.getElementById('darajaCredentials');
+            if (!panel) return;
+            const isDaraja = mode === 'daraja' || String(mode).toLowerCase().includes('daraja');
+            panel.hidden = !isDaraja;
+        }
+
+        function togglePasswordVisibility(id) {
+            const input = document.getElementById(id);
+            const icon = document.getElementById(id + '_icon');
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (icon) { icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash'); }
+            } else {
+                input.type = 'password';
+                if (icon) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
+            }
+        }
 
   async function saveSettings() {
             const val = (id) => document.getElementById(id)?.value || '';
@@ -9033,32 +9128,5 @@
         });
     </script>
 
-    <!-- ============ MOBILE BOTTOM NAVIGATION (< 1024px) ============ -->
-    <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-neutral-900/95 dark:bg-neutral-950/95 backdrop-blur-md border-t border-neutral-800 text-neutral-400 flex items-center justify-around py-2 px-1 text-[11px] shadow-2xl safe-area-pb">
-        <button type="button" onclick="switchTab('dashboard', event)" class="mobile-nav-btn text-emerald-400 font-semibold flex flex-col items-center gap-1 py-1 px-2.5 transition-colors" data-tab="dashboard">
-            <i class="fas fa-table-cells-large text-base"></i>
-            <span>Dashboard</span>
-        </button>
-        <button type="button" onclick="switchTab('finance', event)" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors" data-tab="finance">
-            <i class="fas fa-chart-line text-base"></i>
-            <span>Finance</span>
-        </button>
-        <button type="button" onclick="switchTab('debts', event)" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors" data-tab="debts">
-            <i class="fas fa-file-invoice-dollar text-base text-rose-400"></i>
-            <span>Debts</span>
-        </button>
-        <button type="button" onclick="window.location.href='pos.html'" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors">
-            <i class="fas fa-cash-register text-base text-emerald-400"></i>
-            <span>POS</span>
-        </button>
-        <button type="button" onclick="window.location.href='inventory.html'" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors">
-            <i class="fas fa-boxes-stacked text-base text-blue-400"></i>
-            <span>Stock</span>
-        </button>
-        <button type="button" onclick="toggleSidebar()" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors">
-            <i class="fas fa-bars text-base"></i>
-            <span>More</span>
-        </button>
-    </nav>
 </body>
 </html>

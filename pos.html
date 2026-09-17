@@ -360,7 +360,13 @@
         body[data-density="spacious"]    { --pad: 1.65rem; }
 
         /* Cross-Module Accent Bindings across buttons, typography, active states */
-        .btn-primary, button.btn-primary,
+        .pos-header {
+            border-bottom: 2px solid var(--accent) !important;
+        }
+        .pos-brand-badge {
+            background-color: var(--accent) !important;
+        }
+        .btn-primary, button.btn-primary, #chargeBtn, .charge-btn, .btn-checkout,
         .bg-emerald-600, .bg-emerald-500,
         .category-chip.active, .pos-cust-opt.active, .view-btn.active, .pos-tab.active::after {
             background-color: var(--accent) !important;
@@ -370,12 +376,12 @@
         .pos-tab.active {
             color: var(--accent) !important;
         }
-        .btn-primary:hover, button.btn-primary:hover,
+        .btn-primary:hover, button.btn-primary:hover, #chargeBtn:hover, .charge-btn:hover,
         .bg-emerald-600:hover, .bg-emerald-700 {
             background-color: var(--accent-strong) !important;
         }
         .accent-text,
-        .text-emerald-600, .text-emerald-500, .text-emerald-700 {
+        .text-emerald-600, .text-emerald-500, .text-emerald-700, .text-emerald-400 {
             color: var(--accent) !important;
         }
         .accent-border,
@@ -386,7 +392,28 @@
         .bg-emerald-50, .dark .bg-emerald-900\/20, .dark .bg-emerald-900\/30, .dark .bg-emerald-950\/40, .dark .bg-emerald-950\/60 {
             background-color: var(--accent-soft) !important;
         }
+        /* Payment methods active state matching accent */
+        .payment-method.active, .pay-method-card.active, .pay-opt.active {
+            border-color: var(--accent) !important;
+            background-color: var(--accent-soft) !important;
+        }
+        .payment-method.active i, .payment-method.active span, .payment-method.active div,
+        .pay-method-card.active i, .pay-method-card.active span {
+            color: var(--accent) !important;
+        }
+        /* Quick tender chips & action buttons */
+        .tender-chip.active, .tender-chip:hover {
+            border-color: var(--accent) !important;
+            color: var(--accent) !important;
+            background-color: var(--accent-soft) !important;
+        }
+        /* Cart count badge & indicators */
+        #cartBadge, #notifBadge, .cart-count-badge {
+            background-color: var(--accent) !important;
+            color: #ffffff !important;
+        }
         .accent-ring:focus,
+        #topbarSearchInput:focus,
         input:focus, select:focus, textarea:focus {
             border-color: var(--accent) !important;
             box-shadow: 0 0 0 2px var(--accent-ring) !important;
@@ -567,7 +594,7 @@
     <header class="pos-header fixed top-0 left-0 right-0 z-30 h-14">
         <div class="flex items-center justify-between h-full px-4">
             <div class="flex items-center">
-                <div class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center">
+                <div class="pos-brand-badge w-9 h-9 rounded-lg flex items-center justify-center transition-colors">
                     <i class="fas fa-cash-register text-white text-sm"></i>
                 </div>
                 <div class="ml-3 hidden sm:block">
@@ -1549,6 +1576,21 @@
         let accentName = getStored('accent') || 'emerald';
         let densityName = getStored('density') || 'comfortable';
 
+        const ACCENT_PRESETS = {
+            emerald: { accent: '#10b981', strong: '#059669', soft: 'rgba(16,185,129,.12)', ring: 'rgba(16,185,129,.30)' },
+            blue:    { accent: '#3b82f6', strong: '#2563eb', soft: 'rgba(59,130,246,.12)', ring: 'rgba(59,130,246,.30)' },
+            violet:  { accent: '#8b5cf6', strong: '#7c3aed', soft: 'rgba(139,92,246,.12)', ring: 'rgba(139,92,246,.30)' },
+            rose:    { accent: '#f43f5e', strong: '#e11d48', soft: 'rgba(244,63,94,.12)', ring: 'rgba(244,63,94,.30)' },
+            orange:  { accent: '#f97316', strong: '#ea580c', soft: 'rgba(249,115,22,.12)', ring: 'rgba(249,115,22,.30)' },
+            slate:   { accent: '#64748b', strong: '#475569', soft: 'rgba(100,116,139,.14)', ring: 'rgba(100,116,139,.30)' }
+        };
+        function applyAccentVars(name) {
+            const p = ACCENT_PRESETS[name] || ACCENT_PRESETS.emerald;
+            document.documentElement.style.setProperty('--accent', p.accent);
+            document.documentElement.style.setProperty('--accent-strong', p.strong);
+            document.documentElement.style.setProperty('--accent-soft', p.soft);
+            document.documentElement.style.setProperty('--accent-ring', p.ring);
+        }
         function applyTheme() {
             let dark = themeMode === 'dark';
             if (themeMode === 'system') dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1557,6 +1599,7 @@
         function initTheme() {
             document.body.setAttribute('data-accent', accentName);
             document.body.setAttribute('data-density', densityName);
+            applyAccentVars(accentName);
             applyTheme();
             syncCustomizeUI();
             window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -1581,6 +1624,7 @@
             setStored('accent', name);
             localStorage.setItem('lilyjoe_accent', name);
             document.body.setAttribute('data-accent', name);
+            applyAccentVars(name);
             syncCustomizeUI();
         }
         function setDensity(name) {
@@ -4073,17 +4117,22 @@
             }, duration);
         }
 
-        // Removed the profile picture handling from initializeUser
         async function initializeUser() {
-            const userAvatar = document.querySelector('.user-avatar');
-            // Removed profile picture logic
-            
-            // Populate settings modal
-            document.getElementById('settingsName').value = currentUser.full_name || '';
-            document.getElementById('settingsEmail').value = currentUser.email || '';
-            document.getElementById('settingsPhone').value = currentUser.phone || '';
-            
-            // Removed profile picture preview logic
+            if (typeof populateUserSettings === 'function') {
+                populateUserSettings();
+            } else if (currentUser) {
+                const sn = document.getElementById('settingsName');
+                const fn = document.getElementById('settingsFirstName');
+                const ln = document.getElementById('settingsLastName');
+                const em = document.getElementById('settingsEmail');
+                const ph = document.getElementById('settingsPhone');
+                const parts = (currentUser.full_name || '').trim().split(/\s+/);
+                if (sn) sn.value = currentUser.full_name || '';
+                if (fn) fn.value = parts[0] || '';
+                if (ln) ln.value = parts.slice(1).join(' ') || '';
+                if (em) em.value = currentUser.email || '';
+                if (ph) ph.value = currentUser.phone || '';
+            }
         }
 
         function applyCompanySettings(s) {

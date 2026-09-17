@@ -38,6 +38,15 @@
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
         * { font-family: 'Inter', system-ui, sans-serif; box-sizing: border-box; }
         
+        html, body {
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+        .main-content {
+            max-width: 100vw;
+            overflow-x: hidden;
+        }
+
         /* Updated to minimalistic gradients */
         body { 
             background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
@@ -268,10 +277,20 @@
 
         @media (max-width: 640px) {
             .modal-content {
-                width: calc(100vw - 24px) !important;
-                margin: 12px !important;
-                padding: 16px !important;
-                max-height: calc(100dvh - 24px) !important;
+                width: calc(100vw - 20px) !important;
+                max-width: calc(100vw - 20px) !important;
+                margin: 10px auto !important;
+                padding: 0 !important;
+                max-height: calc(100dvh - 20px) !important;
+                overflow-x: hidden !important;
+            }
+            .modal-content .p-5 {
+                padding: 14px 14px !important;
+            }
+            .modal-content input,
+            .modal-content select,
+            .modal-content textarea {
+                font-size: 16px !important;
             }
             .modal-content .grid-cols-2,
             .modal-content .grid-cols-3 {
@@ -410,23 +429,9 @@
             background: rgba(255,255,255,0.02);
         }
         
-        /* Landscape prompt */
+        /* Landscape prompt disabled for seamless mobile portrait experience */
         .landscape-prompt { 
-            position: fixed; 
-            inset: 0; 
-            background: #1e1e1e;
-            color: white; 
-            display: none; 
-            flex-direction: column; 
-            align-items: center; 
-            justify-content: center; 
-            z-index: 9999; 
-            text-align: center; 
-            padding: 24px;
-        }
-        @media (max-width: 768px) and (orientation: portrait) {
-            .landscape-prompt { display: flex; }
-            .main-content { display: none; }
+            display: none !important; 
         }
         
         /* PWA prompt */
@@ -1022,7 +1027,7 @@
                     <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Product Name *</label>
                     <input type="text" id="productName" class="input-field" required>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
                         <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Category *</label>
                         <select id="productCategory" class="input-field" required></select>
@@ -1032,7 +1037,7 @@
                         <select id="productUnit" class="input-field" required></select>
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                     <div>
                         <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Cost Price *</label>
                         <input type="number" id="productCost" class="input-field" step="0.01" required oninput="updateMarginPreview('product')">
@@ -1047,7 +1052,7 @@
                     </div>
                 </div>
                 <div id="productMarginPreview" class="hidden p-2.5 rounded-lg text-xs font-medium transition-all"></div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
                         <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Stock Qty *</label>
                         <input type="number" id="productStock" class="input-field" required>
@@ -1072,7 +1077,7 @@
                 <!-- Color & Measurements -->
                 <div class="border-t border-neutral-200 dark:border-neutral-700 pt-4">
                     <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wide mb-3">Color &amp; Measurements <span class="normal-case font-normal">(optional — shown as secondary text on item)</span></p>
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div>
                             <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Color(s)</label>
                             <input type="text" id="productColor" class="input-field" placeholder="e.g. Red, Blue, Black">
@@ -1124,7 +1129,7 @@
                     <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Product Name *</label>
                     <input type="text" id="editProductName" class="input-field" required>
                 </div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
                         <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Category *</label>
                         <select id="editProductCategory" class="input-field" required></select>
@@ -1134,7 +1139,7 @@
                         <select id="editProductUnit" class="input-field" required></select>
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                     <div>
                         <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Cost Price *</label>
                         <input type="number" id="editProductCost" class="input-field" step="0.01" required oninput="updateMarginPreview('editProduct')">
@@ -1149,7 +1154,7 @@
                     </div>
                 </div>
                 <div id="editProductMarginPreview" class="hidden p-2.5 rounded-lg text-xs font-medium transition-all"></div>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
                         <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Stock Qty *</label>
                         <input type="number" id="editProductStock" class="input-field" required>
@@ -1174,7 +1179,7 @@
                 <!-- Color & Measurements -->
                 <div class="border-t border-neutral-200 dark:border-neutral-700 pt-4">
                     <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wide mb-3">Color &amp; Measurements <span class="normal-case font-normal">(optional — shown as secondary text on item)</span></p>
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div>
                             <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Color(s)</label>
                             <input type="text" id="editProductColor" class="input-field" placeholder="e.g. Red, Blue, Black">
@@ -3762,6 +3767,27 @@
                 btn.innerHTML = origHtml;
             }
         }
+
+        // Item 4: Mobile Speed Dial (Switch between POS & Inventory Add Product)
+        function toggleInvMobileFab(forceState) {
+            const menu = document.getElementById('invMobileFabMenu');
+            const icon = document.getElementById('invMobileFabIcon');
+            const backdrop = document.getElementById('invMobileFabBackdrop');
+            if (!menu || !icon) return;
+
+            const isOpen = (typeof forceState === 'boolean') ? !forceState : menu.classList.contains('scale-100');
+            if (!isOpen) {
+                menu.classList.remove('scale-0', 'opacity-0', 'pointer-events-none');
+                menu.classList.add('scale-100', 'opacity-100', 'pointer-events-auto');
+                icon.classList.add('rotate-45');
+                if (backdrop) backdrop.classList.remove('hidden');
+            } else {
+                menu.classList.remove('scale-100', 'opacity-100', 'pointer-events-auto');
+                menu.classList.add('scale-0', 'opacity-0', 'pointer-events-none');
+                icon.classList.remove('rotate-45');
+                if (backdrop) backdrop.classList.add('hidden');
+            }
+        }
     </script>
 
     <!-- Batch Floating Toolbar -->
@@ -3873,6 +3899,36 @@
                 </div>
             </form>
         </div>
+    </div>
+
+    <!-- Mobile Floating Speed Dial (Item 4: Switch Modules between POS and Inventory) -->
+    <div id="invMobileFabContainer" class="fixed bottom-6 right-5 z-40 md:hidden flex flex-col items-end">
+        <!-- Backdrop overlay when speed dial is active -->
+        <div id="invMobileFabBackdrop" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 hidden transition-opacity" onclick="toggleInvMobileFab(false)"></div>
+        
+        <!-- Expanded Speed Dial Options -->
+        <div id="invMobileFabMenu" class="relative z-40 flex flex-col items-end gap-3 mb-3 transition-all duration-300 transform origin-bottom-right scale-0 opacity-0 pointer-events-none">
+            <!-- Switch to POS Module -->
+            <a href="pos.html" class="flex items-center gap-2.5 px-4 py-2 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 rounded-full shadow-lg border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-700 active:scale-95 transition">
+                <span>Switch to POS</span>
+                <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow">
+                    <i class="fas fa-cash-register text-xs"></i>
+                </span>
+            </a>
+            
+            <!-- Add Product in Inventory -->
+            <button type="button" onclick="toggleInvMobileFab(false); openModal('addProductModal')" class="flex items-center gap-2.5 px-4 py-2 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-100 rounded-full shadow-lg border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-700 active:scale-95 transition">
+                <span>Add Product</span>
+                <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
+                    <i class="fas fa-plus text-xs"></i>
+                </span>
+            </button>
+        </div>
+
+        <!-- Main FAB Trigger Button (+) -->
+        <button type="button" id="invMobileFabBtn" onclick="toggleInvMobileFab()" class="relative z-40 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xl flex items-center justify-center focus:outline-none transition-transform duration-300 active:scale-95" title="Add / Switch Module" aria-label="Toggle Actions">
+            <i id="invMobileFabIcon" class="fas fa-plus text-xl transition-transform duration-300"></i>
+        </button>
     </div>
 </body>
 </html>

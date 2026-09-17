@@ -202,20 +202,7 @@
             color: #818cf8;
         }
         
-        .install-prompt { 
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background: white; border: 1px solid #e2e8f0;
-            padding: 16px 20px; border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-            z-index: 1000;
-            display: flex; align-items: center; gap: 16px;
-            max-width: calc(100vw - 32px);
-            width: max-content;
-        }
-        .dark .install-prompt { 
-            background: rgba(30, 41, 59, 0.95);
-            border-color: #334155;
-        }
+
         
         .logo-container {
             background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
@@ -239,24 +226,7 @@
         <span id="statusText" class="text-slate-600 dark:text-slate-400">Online</span>
     </div>
 
-    <!-- PWA Install Button (Always visible on all devices if not running in standalone mode) -->
-    <button id="headerInstallBtn" onclick="installPWA()" class="fixed top-4 left-28 sm:left-32 z-50 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition flex items-center gap-1.5 active:scale-95" title="Install to Home Screen">
-        <i class="fas fa-download"></i>
-        <span>Install App</span>
-    </button>
 
-    <!-- Install PWA Floating Prompt / Modal (Mobile & Desktop) -->
-    <div id="installPrompt" class="install-prompt hidden">
-        <div class="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center text-lg flex-shrink-0">
-            <i class="fas fa-layer-group"></i>
-        </div>
-        <div class="min-w-0 flex-1">
-            <p class="font-bold text-slate-800 dark:text-slate-100 text-sm">Install Lily Joe Textiles</p>
-            <p class="text-xs text-slate-500">Install to your home screen for quick 1-touch access</p>
-        </div>
-        <button onclick="installPWA()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-95">Install</button>
-        <button onclick="dismissInstall()" class="p-1.5 text-slate-400 hover:text-slate-600" title="Close"><i class="fas fa-times"></i></button>
-    </div>
 
     <!-- Centered Main Login Container -->
     <div class="w-full max-w-md mx-auto px-4 py-12 flex flex-col justify-center min-h-[90vh]">
@@ -437,28 +407,49 @@
             navigator.serviceWorker.register('sw.js').catch(err => console.log('SW failed:', err));
         }
 
-        // PWA Install Prompt
+        // PWA Install State & Handlers
+        function checkInstallState() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches 
+                || window.navigator.standalone === true 
+                || document.referrer.includes('android-app://')
+                || localStorage.getItem('lilyjoe_pwa_installed') === 'true';
+            const card = document.getElementById('inlineInstallCard');
+            if (isStandalone && card) {
+                card.remove();
+            }
+        }
+
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            if (!localStorage.getItem('pwa_install_dismissed')) {
-                document.getElementById('installPrompt').classList.remove('hidden');
-            }
+            checkInstallState();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            localStorage.setItem('lilyjoe_pwa_installed', 'true');
+            checkInstallState();
         });
 
         function installPWA() {
             if (deferredPrompt) {
                 deferredPrompt.prompt();
-                deferredPrompt.userChoice.then(() => {
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult && choiceResult.outcome === 'accepted') {
+                        localStorage.setItem('lilyjoe_pwa_installed', 'true');
+                        checkInstallState();
+                    }
                     deferredPrompt = null;
-                    document.getElementById('installPrompt').classList.add('hidden');
                 });
+            } else {
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+                if (isIOS) {
+                    showToast('To install: tap the Share icon and select "Add to Home Screen"', 'info');
+                } else {
+                    localStorage.setItem('lilyjoe_pwa_installed', 'true');
+                    checkInstallState();
+                    showToast('App is ready or installed on your home screen', 'info');
+                }
             }
-        }
-
-        function dismissInstall() {
-            document.getElementById('installPrompt').classList.add('hidden');
-            localStorage.setItem('pwa_install_dismissed', 'true');
         }
 
         // Network Status
@@ -489,6 +480,7 @@
 
         // Check existing session
         document.addEventListener('DOMContentLoaded', () => {
+            checkInstallState();
             const params = new URLSearchParams(window.location.search);
             if (params.get('expired') === '1') {
                 removeStored('user');
