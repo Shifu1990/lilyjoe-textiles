@@ -65,7 +65,9 @@ try {
                 'tax_enabled' => isset($input['taxEnabled']) ? ($input['taxEnabled'] ? 'true' : 'false') : null,
                 'tax_rate' => $input['taxRate'] ?? $input['tax_rate'] ?? null,
                 'receipt_header' => $input['receiptHeader'] ?? $input['receipt_header'] ?? null,
-                'receipt_footer' => $input['receiptFooter'] ?? $input['receipt_footer'] ?? null
+                'receipt_footer' => $input['receiptFooter'] ?? $input['receipt_footer'] ?? null,
+                'logo_url' => $input['logo_url'] ?? $input['logoUrl'] ?? null,
+                'company_logo' => $input['company_logo'] ?? $input['companyLogo'] ?? $input['logo_url'] ?? null
             ];
             
             foreach ($settingsMap as $key => $value) {

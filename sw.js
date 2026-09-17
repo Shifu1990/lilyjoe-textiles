@@ -3,9 +3,9 @@
  * Enables offline functionality, caching, and background sync
  */
 
-const CACHE_NAME = "lilyjoe-textiles-v1.3.0"
-const STATIC_CACHE = "lilyjoe-static-v1.3.0"
-const DYNAMIC_CACHE = "lilyjoe-dynamic-v1.3.0"
+const CACHE_NAME = "lilyjoe-textiles-v1.4.0"
+const STATIC_CACHE = "lilyjoe-static-v1.4.0"
+const DYNAMIC_CACHE = "lilyjoe-dynamic-v1.4.0"
 
 // Static assets to cache - relative paths support any XAMPP folder name
 const STATIC_ASSETS = [
@@ -17,6 +17,7 @@ const STATIC_ASSETS = [
   "./config.js",
   "./manifest.json",
   "./offline.html",
+  "./public/company-logo.png",
   "./public/icon-192x192.png",
   "./public/icon-192x192-maskable.png",
   "./public/icon-512x512.png",

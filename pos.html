@@ -598,7 +598,8 @@
     <header class="pos-header fixed top-0 left-0 right-0 z-30 h-14">
         <div class="flex items-center justify-between h-full px-4">
             <div class="flex items-center">
-                <div class="pos-brand-badge w-9 h-9 rounded-lg flex items-center justify-center transition-colors">
+                <div class="pos-brand-badge w-9 h-9 rounded-lg flex items-center justify-center transition-colors overflow-hidden">
+                    <img id="posHeaderLogoImg" src="public/company-logo.png" alt="Logo" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); if(this.nextElementSibling) this.nextElementSibling.classList.add('hidden');" onerror="this.classList.add('hidden'); if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');">
                     <i class="fas fa-cash-register text-white text-sm"></i>
                 </div>
                 <div class="ml-3 hidden sm:block">
@@ -615,6 +616,11 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <!-- Install App -->
+                <button onclick="installPWA()" class="theme-btn text-emerald-400" title="Install App on Device">
+                    <i class="fas fa-download text-sm"></i>
+                </button>
+
                 <!-- Sound Effects Toggle -->
                 <button onclick="togglePosSound()" class="theme-btn" title="Toggle Audio Chimes">
                     <i id="posSoundIcon" class="fas fa-volume-up text-sm"></i>
@@ -696,6 +702,9 @@
                                 </button>
                             </div>
                         </div>
+                        <button onclick="installPWA()" class="w-full flex items-center px-4 py-3 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 text-xs font-semibold border-b border-neutral-100 dark:border-neutral-700">
+                            <i class="fas fa-download w-5 mr-2"></i>Install App on Device
+                        </button>
                         <button onclick="logout()" class="w-full flex items-center px-4 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">
                             <i class="fas fa-sign-out-alt w-5 mr-2"></i>Log out
                         </button>

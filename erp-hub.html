@@ -919,7 +919,10 @@
         </div>
 
         <div class="fx-brand">
-            <div class="fx-brand-logo"><i class="fas fa-chart-line text-white text-sm"></i></div>
+            <div class="fx-brand-logo overflow-hidden">
+                <img id="hubHeaderLogoImg" src="public/company-logo.png" alt="Logo" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); if(this.nextElementSibling) this.nextElementSibling.classList.add('hidden');" onerror="this.classList.add('hidden'); if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');">
+                <i class="fas fa-chart-line text-white text-sm"></i>
+            </div>
             <div class="fx-brand-text overflow-hidden">
                 <h1 class="text-sm font-semibold leading-tight truncate" style="color:var(--text)" id="brandName">Lily Joe Textiles ERP Hub</h1>
                 <p class="text-[11px] leading-tight" style="color:var(--text-muted)">Business Dashboard</p>
@@ -973,6 +976,9 @@
             </a>
             <a href="#" class="fx-item" id="sidebarHelp" onclick="switchTab('help', event)" data-tooltip="Help &amp; Support">
                 <i class="fas fa-circle-question text-teal-500"></i><span class="fx-label">Help &amp; Support</span>
+            </a>
+            <a href="#" class="fx-item" id="sidebarInstallApp" onclick="installPWA(); return false;" data-tooltip="Install App on Device">
+                <i class="fas fa-download text-emerald-500"></i><span class="fx-label">Install App</span>
             </a>
         </nav>
     </aside>
@@ -1044,6 +1050,9 @@
                         </div>
                         <button onclick="openModal('userSettingsModal')" class="fx-icon-btn" style="width:32px;height:32px"><i class="fas fa-pen text-xs"></i></button>
                     </div>
+                    <button onclick="installPWA()" class="w-full flex items-center gap-2 px-4 py-3 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 text-sm font-medium border-b" style="border-color:var(--card-border)">
+                        <i class="fas fa-download w-5"></i>Install App on Device
+                    </button>
                     <button onclick="logout()" class="w-full flex items-center gap-2 px-4 py-3 text-red-500 hover:bg-red-500/10 text-sm">
                         <i class="fas fa-arrow-right-from-bracket w-5"></i>Log out
                     </button>
@@ -8275,8 +8284,10 @@
             }
         }
 
-  async function saveSettings() {
+        async function saveSettings() {
             const val = (id) => document.getElementById(id)?.value || '';
+            const logoImg = document.getElementById('settingsLogoPreview')?.querySelector('img');
+            const logoSrc = logoImg ? logoImg.src : (localStorage.getItem('lilyjoe_company_logo') || '');
             const settings = {
                 company_name: val('settingCompanyName'),
                 phone_code: val('settingPhoneCode'),
@@ -8288,7 +8299,9 @@
                 linkedin: val('settingLinkedin'),
                 instagram: val('settingInstagram'),
                 currency: val('settingCurrency') || 'KES',
-                support_email: val('settingSupportEmail')
+                support_email: val('settingSupportEmail'),
+                logo_url: logoSrc,
+                company_logo: logoSrc
             };
 
             try {
@@ -8323,14 +8336,22 @@
                         email:        settings.email,
                         address:      settings.address,
                         currency:     settings.currency || 'KES',
-                        logo_url:     result.settings?.logo_url || document.getElementById('settingsLogoPreview')?.querySelector('img')?.src || '',
+                        logo_url:     result.settings?.logo_url || logoSrc || 'public/company-logo.png',
+                        company_logo: result.settings?.logo_url || logoSrc || 'public/company-logo.png',
                         branding:     settings.branding || '',
                         updated_at:   new Date().toISOString()
                     };
                     setStored('settings', JSON.stringify(broadcast));
+                    if (broadcast.logo_url) {
+                        localStorage.setItem('lilyjoe_company_logo', broadcast.logo_url);
+                    }
+                    if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.syncAppIcons) {
+                        window.LILYJOE_CONFIG.syncAppIcons(broadcast.logo_url);
+                    }
                     // Dispatch storage events so other open tabs update immediately
                     window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_settings', newValue: JSON.stringify(broadcast) }));
                     window.dispatchEvent(new StorageEvent('storage', { key: 'flowtive_settings', newValue: JSON.stringify(broadcast) }));
+                    window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_company_logo', newValue: broadcast.logo_url }));
                     try { fetchDashboardData(); } catch (e) {}
                 } else {
                     throw new Error(result.message || 'Failed to save settings');
@@ -8372,17 +8393,108 @@
             showToast('Preferences updated', 'success');
         }
 
-        function onLogoChange(e) {
+        async function onLogoChange(e) {
             const file = e.target.files[0];
             if (!file) return;
-            if (file.size > 2 * 1024 * 1024) { showToast('Logo must be under 2MB', 'error'); return; }
+            if (file.size > 5 * 1024 * 1024) { showToast('Logo must be under 5MB', 'error'); return; }
+
             const reader = new FileReader();
-            reader.onload = ev => {
+            reader.onload = async (ev) => {
+                const base64Data = ev.target.result;
                 const lp = document.getElementById('settingsLogoPreview');
-                if (lp) lp.innerHTML = `<img src="${ev.target.result}" alt="Company logo" style="width:100%;height:100%;object-fit:cover">`;
+                if (lp) {
+                    lp.innerHTML = `<img src="${base64Data}" alt="Company logo" style="width:100%;height:100%;object-fit:cover">`;
+                }
+
+                showToast('Processing logo and generating app icons...', 'info');
+
+                // Generate icon sizes using offscreen Canvas for 100% reliability
+                const renderIconOnCanvas = (img, size, isMaskable = false) => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+
+                    // Background fill
+                    ctx.fillStyle = '#0a192f';
+                    ctx.fillRect(0, 0, size, size);
+
+                    const aspect = img.width / img.height;
+                    const scale = isMaskable ? 0.78 : 0.90;
+                    let drawW = size * scale;
+                    let drawH = size * scale;
+                    if (aspect > 1) {
+                        drawH = (size * scale) / aspect;
+                    } else {
+                        drawW = (size * scale) * aspect;
+                    }
+                    const drawX = (size - drawW) / 2;
+                    const drawY = (size - drawH) / 2;
+                    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+                    return canvas.toDataURL('image/png');
+                };
+
+                const img = new Image();
+                img.onload = async () => {
+                    try {
+                        const icons = {
+                            '512': renderIconOnCanvas(img, 512, false),
+                            '512_maskable': renderIconOnCanvas(img, 512, true),
+                            '192': renderIconOnCanvas(img, 192, false),
+                            '192_maskable': renderIconOnCanvas(img, 192, true),
+                            '180': renderIconOnCanvas(img, 180, false),
+                            '144': renderIconOnCanvas(img, 144, false),
+                            '96': renderIconOnCanvas(img, 96, false),
+                            'pos': renderIconOnCanvas(img, 96, false),
+                            'inventory': renderIconOnCanvas(img, 96, false)
+                        };
+
+                        const res = await fetch(`${API_BASE}/settings/upload_logo.php`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                logo_data: base64Data,
+                                icons: icons
+                            })
+                        });
+
+                        const result = await res.json();
+                        if (result.success) {
+                            const newLogoUrl = result.logo_url || 'public/company-logo.png?v=' + Date.now();
+                            localStorage.setItem('lilyjoe_company_logo', newLogoUrl);
+                            
+                            // Update stored settings
+                            const stored = JSON.parse(getStored('settings') || '{}');
+                            stored.logo_url = newLogoUrl;
+                            stored.company_logo = newLogoUrl;
+                            setStored('settings', JSON.stringify(stored));
+
+                            // Broadcast across open tabs
+                            window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_company_logo', newValue: newLogoUrl }));
+                            window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_settings', newValue: JSON.stringify(stored) }));
+
+                            // Update app icons and header immediately
+                            if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.syncAppIcons) {
+                                window.LILYJOE_CONFIG.syncAppIcons(newLogoUrl);
+                            }
+
+                            showToast('Company logo saved & set as app icon on device!', 'success');
+                        } else {
+                            throw new Error(result.message || 'Upload failed');
+                        }
+                    } catch(err) {
+                        console.error('[Logo Upload] Error:', err);
+                        showToast('Logo upload failed: ' + err.message, 'error');
+                    }
+                };
+                img.src = base64Data;
             };
             reader.readAsDataURL(file);
-            showToast('Logo updated. Click Save Changes to apply.', 'info');
         }
 
         // Template upload zones & Design Scanner
