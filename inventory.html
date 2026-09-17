@@ -479,14 +479,58 @@
         .dark .inv-cust-opt.active { border-color:#10b981; background:rgba(16,185,129,.15); color:#34d399; }
         .inv-swatch { width:26px; height:26px; border-radius:50%; flex-shrink:0; }
 
-        /* Accent color variables (shared with ERP hub) */
-        body { --accent:#10b981; --accent-strong:#059669; --accent-soft:rgba(16,185,129,.12); }
-        body[data-accent="emerald"] { --accent:#10b981; --accent-strong:#059669; --accent-soft:rgba(16,185,129,.12); }
-        body[data-accent="blue"]    { --accent:#3b82f6; --accent-strong:#2563eb; --accent-soft:rgba(59,130,246,.12); }
-        body[data-accent="violet"]  { --accent:#8b5cf6; --accent-strong:#7c3aed; --accent-soft:rgba(139,92,246,.12); }
-        body[data-accent="rose"]    { --accent:#f43f5e; --accent-strong:#e11d48; --accent-soft:rgba(244,63,94,.12); }
-        body[data-accent="orange"]  { --accent:#f97316; --accent-strong:#ea580c; --accent-soft:rgba(249,115,22,.12); }
-        body[data-accent="slate"]   { --accent:#64748b; --accent-strong:#475569; --accent-soft:rgba(100,116,139,.14); }
+        /* Accent color variables (shared across ERP Hub, Inventory, POS) */
+        :root, body { 
+            --accent: #10b981; 
+            --accent-strong: #059669; 
+            --accent-soft: rgba(16,185,129,.12); 
+            --accent-ring: rgba(16,185,129,.30); 
+            --pad: 1.25rem;
+        }
+        body[data-accent="emerald"] { --accent:#10b981; --accent-strong:#059669; --accent-soft:rgba(16,185,129,.12); --accent-ring:rgba(16,185,129,.30); }
+        body[data-accent="blue"]    { --accent:#3b82f6; --accent-strong:#2563eb; --accent-soft:rgba(59,130,246,.12); --accent-ring:rgba(59,130,246,.30); }
+        body[data-accent="violet"]  { --accent:#8b5cf6; --accent-strong:#7c3aed; --accent-soft:rgba(139,92,246,.12); --accent-ring:rgba(139,92,246,.30); }
+        body[data-accent="rose"]    { --accent:#f43f5e; --accent-strong:#e11d48; --accent-soft:rgba(244,63,94,.12); --accent-ring:rgba(244,63,94,.30); }
+        body[data-accent="orange"]  { --accent:#f97316; --accent-strong:#ea580c; --accent-soft:rgba(249,115,22,.12); --accent-ring:rgba(249,115,22,.30); }
+        body[data-accent="slate"]   { --accent:#64748b; --accent-strong:#475569; --accent-soft:rgba(100,116,139,.14); --accent-ring:rgba(100,116,139,.30); }
+
+        /* Density */
+        body[data-density="compact"]     { --pad: 0.85rem; }
+        body[data-density="comfortable"] { --pad: 1.25rem; }
+        body[data-density="spacious"]    { --pad: 1.65rem; }
+
+        /* Cross-Module Accent Bindings across buttons, typography, active states */
+        .btn-primary, button.btn-primary,
+        .bg-emerald-600, .bg-emerald-500,
+        .category-chip.active, .inv-cust-opt.active, .view-btn.active {
+            background-color: var(--accent) !important;
+            color: #ffffff !important;
+            border-color: var(--accent) !important;
+        }
+        .btn-primary:hover, button.btn-primary:hover,
+        .bg-emerald-600:hover, .bg-emerald-700 {
+            background-color: var(--accent-strong) !important;
+        }
+        .accent-text,
+        .text-emerald-600, .text-emerald-500, .text-emerald-700 {
+            color: var(--accent) !important;
+        }
+        .accent-border,
+        .border-emerald-500, .border-emerald-600 {
+            border-color: var(--accent) !important;
+        }
+        .accent-soft-bg,
+        .bg-emerald-50, .dark .bg-emerald-900\/20, .dark .bg-emerald-900\/30, .dark .bg-emerald-950\/40, .dark .bg-emerald-950\/60 {
+            background-color: var(--accent-soft) !important;
+        }
+        .accent-ring:focus,
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 2px var(--accent-ring) !important;
+        }
+        input[type="checkbox"]:checked, input[type="radio"]:checked {
+            accent-color: var(--accent) !important;
+        }
     </style>
 </head>
 <body class="min-h-screen">
@@ -574,7 +618,7 @@
                                     <i class="fas fa-check text-[10px]"></i> Mark all read
                                 </button>
                             </div>
-                            <div id="invNotifList" class="max-h-72 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800">
+                            <div id="invNotifList" class="max-h-80 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800">
                                 <div class="p-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition cursor-pointer flex gap-3">
                                     <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 text-xs">
                                         <i class="fas fa-boxes"></i>
@@ -606,7 +650,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="px-4 py-2.5 text-center border-t border-neutral-100 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800/50">
+                            <div class="px-4 py-2.5 text-center border-t border-neutral-100 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800/50" id="invNotifFooter">
                                 <a href="erp-hub.html#notifications" class="text-xs text-neutral-600 dark:text-neutral-300 hover:text-emerald-600 dark:hover:text-emerald-400 font-medium">View all notifications</a>
                             </div>
                         </div>
@@ -618,6 +662,7 @@
                     <!-- Network Status Dot -->
                     <div class="flex items-center" title="System Online">
                         <span class="status-dot status-online" id="networkStatusDot"></span>
+                        <span class="hidden" id="networkText">Online</span>
                     </div>
 
                     <!-- User Dropdown Pill matching media_1789396154126.png -->
@@ -1326,36 +1371,67 @@
         </div>
     </div>
 
-    <!-- User Settings Modal -->
-    <div id="userSettingsModal" class="modal" onclick="if(event.target===this)closeModal('userSettingsModal')"
-        <div class="modal-content w-full max-w-md p-6 m-4">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Account Settings</h3>
-                <button onclick="closeModal('userSettingsModal')" class="text-neutral-500 hover:text-neutral-700">
+    <!-- User Settings Modal (Responsive Edit Profile) -->
+    <div id="userSettingsModal" class="modal" onclick="if(event.target===this)closeModal('userSettingsModal')">
+        <div class="modal-content w-full max-w-md p-6 m-4 rounded-2xl shadow-xl">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-neutral-100 dark:border-neutral-800">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-neutral-900 dark:text-neutral-100">Edit Profile</h3>
+                    <p class="text-xs text-neutral-500 dark:text-neutral-400">Update your account information and avatar.</p>
+                </div>
+                <button onclick="closeModal('userSettingsModal')" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-            <form id="userSettingsForm" class="space-y-4">
-                <div>
-                    <label class="block text-sm text-neutral-600 dark:text-neutral-400 mb-2">Full Name</label>
-                    <input type="text" id="settingsName" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg">
+
+            <!-- Avatar Preview & Change Photo Button -->
+            <div class="flex items-center gap-4 mb-5 p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-700/60">
+                <div class="relative">
+                    <div id="settingsAvatarPreview" class="w-14 h-14 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xl font-bold overflow-hidden shadow-inner border-2 border-white dark:border-neutral-700">
+                        <span id="settingsAvatarText">U</span>
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-sm text-neutral-600 dark:text-neutral-400 mb-2">Email</label>
-                    <input type="email" id="settingsEmail" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg">
+                    <button type="button" onclick="document.getElementById('settingsAvatarInput').click()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 shadow-sm transition active:scale-95 flex items-center gap-1.5">
+                        <i class="fas fa-camera text-neutral-400"></i> Change Photo
+                    </button>
+                    <input type="file" id="settingsAvatarInput" accept="image/*" class="hidden" onchange="handleProfileImageSelect(event)">
+                    <p class="text-[11px] text-neutral-400 mt-1">PNG, JPG or GIF. Max 2MB.</p>
+                </div>
+            </div>
+
+            <form id="userSettingsForm" onsubmit="saveUserProfile(event)" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">First Name *</label>
+                        <input type="text" id="settingsFirstName" required class="input-field text-sm" placeholder="e.g. Caleb">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Last Name</label>
+                        <input type="text" id="settingsLastName" class="input-field text-sm" placeholder="e.g. Magaju">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Username *</label>
+                        <input type="text" id="settingsUsername" required class="input-field text-sm" placeholder="username">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Phone Number</label>
+                        <input type="tel" id="settingsPhone" class="input-field text-sm" placeholder="0712345678">
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-sm text-neutral-600 dark:text-neutral-400 mb-2">Phone</label>
-                    <input type="text" id="settingsPhone" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg">
+                    <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Email Address</label>
+                    <input type="email" id="settingsEmail" class="input-field text-sm" placeholder="user@example.com">
                 </div>
-                <hr class="border-neutral-200 dark:border-neutral-700">
                 <div>
-                    <label class="block text-sm text-neutral-600 dark:text-neutral-400 mb-2">New Password</label>
-                    <input type="password" id="settingsNewPassword" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg" placeholder="Leave blank to keep current">
+                    <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">New Password <span class="text-neutral-400 font-normal">(leave blank to keep current)</span></label>
+                    <input type="password" id="settingsNewPassword" class="input-field text-sm" placeholder="••••••••">
                 </div>
-                <div class="flex gap-3">
-                    <button type="button" onclick="closeModal('userSettingsModal')" class="flex-1 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800">Cancel</button>
-                    <button type="submit" class="flex-1 py-2 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 rounded-lg font-medium">Save Changes</button>
+                <div class="flex gap-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+                    <button type="button" onclick="closeModal('userSettingsModal')" class="flex-1 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 btn-primary text-white rounded-xl text-sm font-semibold shadow-sm transition active:scale-95">Save Changes</button>
                 </div>
             </form>
         </div>
@@ -1435,10 +1511,34 @@
             }
         }
 
-        // Live update when ERP broadcasts a settings change or notification sync in another tab
+        // Live update when ERP or POS broadcasts a settings change, accent, theme, or notification sync in another tab
         window.addEventListener('storage', (e) => {
             if ((e.key === 'lilyjoe_settings' || e.key === 'flowtive_settings') && e.newValue) {
                 try { applyCompanySettings(JSON.parse(e.newValue)); } catch (ex) {}
+            }
+            if (e.key === 'lilyjoe_accent' || e.key === 'flowtive_accent' || e.key === 'accent') {
+                accentName = e.newValue || getStored('accent') || 'emerald';
+                document.body.setAttribute('data-accent', accentName);
+                syncCustomizeUI();
+            }
+            if (e.key === 'lilyjoe_density' || e.key === 'flowtive_density' || e.key === 'density') {
+                densityName = e.newValue || getStored('density') || 'comfortable';
+                document.body.setAttribute('data-density', densityName);
+                syncCustomizeUI();
+            }
+            if (e.key === 'lilyjoe_theme_mode' || e.key === 'flowtive_theme_mode' || e.key === 'theme_mode') {
+                themeMode = e.newValue || getStored('theme_mode') || 'light';
+                applyTheme();
+                syncCustomizeUI();
+            }
+            if (e.key === 'lilyjoe_user_updated') {
+                const user = getStored('user');
+                if (user) {
+                    try {
+                        currentUser = JSON.parse(user);
+                        updateUserDisplay();
+                    } catch (ex) {}
+                }
             }
             if (e.key === 'lilyjoe_notifications_sync' || e.key === 'flowtive_notifications_sync' || e.key === 'lilyjoe_notifications_read' || e.key === 'flowtive_notifications_read') {
                 const badge = document.getElementById('notifBadge');
@@ -1605,17 +1705,7 @@
                 return;
             }
             
-            const displayName = currentUser.full_name || currentUser.name || currentUser.username || 'User';
-            const initial = displayName.charAt(0).toUpperCase();
-            if (document.getElementById('userInitial')) document.getElementById('userInitial').textContent = initial;
-            if (document.getElementById('headerUserName')) document.getElementById('headerUserName').textContent = displayName;
-            if (document.getElementById('headerUserRole')) document.getElementById('headerUserRole').textContent = currentUser.role || 'User';
-            if (document.getElementById('dropdownUserName')) document.getElementById('dropdownUserName').textContent = displayName;
-            if (document.getElementById('dropdownUserRole')) document.getElementById('dropdownUserRole').textContent = currentUser.role || 'User';
-            document.getElementById('settingsName').value = currentUser.full_name || currentUser.name || '';
-            document.getElementById('settingsEmail').value = currentUser.email || '';
-            document.getElementById('settingsPhone').value = currentUser.phone || currentUser.mobile || '';
-            
+            updateUserDisplay();
             updateModuleSwitcher(modules);
             loadData();
         }
@@ -1746,14 +1836,17 @@
             const updateStatus = () => {
                 const statusDot = document.getElementById('networkStatusDot');
                 const networkText = document.getElementById('networkText');
-                if (navigator.onLine) {
-                    statusDot.classList.remove('status-offline');
-                    statusDot.classList.add('status-online');
-                    networkText.textContent = 'Online';
-                } else {
-                    statusDot.classList.remove('status-online');
-                    statusDot.classList.add('status-offline');
-                    networkText.textContent = 'Offline';
+                if (statusDot) {
+                    if (navigator.onLine) {
+                        statusDot.classList.remove('status-offline');
+                        statusDot.classList.add('status-online');
+                    } else {
+                        statusDot.classList.remove('status-online');
+                        statusDot.classList.add('status-offline');
+                    }
+                }
+                if (networkText) {
+                    networkText.textContent = navigator.onLine ? 'Online' : 'Offline';
                 }
             };
             window.addEventListener('online', updateStatus);
@@ -1764,6 +1857,7 @@
         // Live Clock
         function setupLiveClock() {
             const clockElement = document.getElementById('liveClock');
+            if (!clockElement) return;
             function updateClock() {
                 const now = new Date();
                 const hours = String(now.getHours()).padStart(2, '0');
@@ -1978,10 +2072,21 @@
         function renderProductsGrid(items) {
             const container = document.getElementById('productsGrid');
             if (items.length === 0) {
+                const search = (document.getElementById('searchInput')?.value || '').trim();
                 container.innerHTML = `
-                    <div class="col-span-full py-12 text-center">
-                        <i class="fas fa-box-open text-4xl text-neutral-300 dark:text-neutral-600 mb-3"></i>
-                        <p class="text-neutral-500">No products found</p>
+                    <div class="col-span-full py-16 text-center">
+                        <div class="flex flex-col items-center justify-center max-w-sm mx-auto">
+                            <div class="w-14 h-14 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400 mb-3 text-2xl shadow-inner">
+                                <i class="fas ${search ? 'fa-search' : 'fa-boxes-stacked'}"></i>
+                            </div>
+                            <h4 class="text-sm font-semibold text-neutral-800 dark:text-neutral-200">${search ? `No products match "${search}"` : 'No products found in inventory'}</h4>
+                            <p class="text-xs text-neutral-500 mt-1 mb-4">${search ? 'Try adjusting your search query or clear your filters.' : 'Get started by creating your first product in the catalog.'}</p>
+                            ${search ? `
+                                <button onclick="document.getElementById('searchInput').value=''; filterProducts();" class="px-3.5 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 rounded-lg hover:bg-emerald-100 transition active:scale-95">Clear Search</button>
+                            ` : `
+                                <button onclick="openModal('addProductModal')" class="px-4 py-2 text-xs font-semibold text-white btn-primary rounded-lg shadow-sm transition active:scale-95 flex items-center gap-1.5"><i class="fas fa-plus"></i> Add First Product</button>
+                            `}
+                        </div>
                     </div>
                 `;
                 return;
@@ -3033,43 +3138,133 @@
             }
         }
 
-        // User Settings
-        document.getElementById('userSettingsForm')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
+        // User Settings & Profile
+        function updateUserDisplay() {
+            if (!currentUser) return;
+            const displayName = currentUser.full_name || currentUser.name || currentUser.username || 'User';
+            const initial = displayName.charAt(0).toUpperCase();
+            const avatarContainer = document.querySelector('.user-avatar');
+            if (avatarContainer) {
+                if (currentUser.profile_image) {
+                    avatarContainer.innerHTML = `<img src="${currentUser.profile_image}" class="w-full h-full object-cover rounded-full" alt="${displayName}">`;
+                } else {
+                    avatarContainer.innerHTML = `<span id="userInitial">${initial}</span>`;
+                }
+            } else if (document.getElementById('userInitial')) {
+                document.getElementById('userInitial').textContent = initial;
+            }
+            if (document.getElementById('headerUserName')) document.getElementById('headerUserName').textContent = displayName;
+            if (document.getElementById('headerUserRole')) document.getElementById('headerUserRole').textContent = currentUser.role || 'User';
+            if (document.getElementById('dropdownUserName')) document.getElementById('dropdownUserName').textContent = displayName;
+            if (document.getElementById('dropdownUserRole')) document.getElementById('dropdownUserRole').textContent = currentUser.role || 'User';
+
+            // Filter notifications footer if user only has POS and/or Inventory access (Item 1)
+            const hasErpAccess = (currentUser.modules || []).includes('erp') || currentUser.role === 'Super Admin' || currentUser.role === 'Admin';
+            const notifFooter = document.getElementById('invNotifFooter');
+            if (notifFooter) {
+                notifFooter.style.display = hasErpAccess ? 'block' : 'none';
+            }
+        }
+
+        let pendingProfileImage = null;
+
+        function populateUserSettings() {
+            if (!currentUser) return;
+            pendingProfileImage = currentUser.profile_image || null;
+            let first = currentUser.first_name || '';
+            let last = currentUser.last_name || '';
+            if (!first && !last && currentUser.full_name) {
+                const parts = currentUser.full_name.trim().split(' ');
+                first = parts[0] || '';
+                last = parts.slice(1).join(' ') || '';
+            }
+            if (document.getElementById('settingsFirstName')) document.getElementById('settingsFirstName').value = first;
+            if (document.getElementById('settingsLastName')) document.getElementById('settingsLastName').value = last;
+            if (document.getElementById('settingsUsername')) document.getElementById('settingsUsername').value = currentUser.username || '';
+            if (document.getElementById('settingsEmail')) document.getElementById('settingsEmail').value = currentUser.email || '';
+            if (document.getElementById('settingsPhone')) document.getElementById('settingsPhone').value = currentUser.phone || currentUser.mobile || '';
+            if (document.getElementById('settingsNewPassword')) document.getElementById('settingsNewPassword').value = '';
+
+            renderSettingsAvatarPreview();
+        }
+
+        function renderSettingsAvatarPreview() {
+            const preview = document.getElementById('settingsAvatarPreview');
+            if (!preview) return;
+            if (pendingProfileImage) {
+                preview.innerHTML = `<img src="${pendingProfileImage}" class="w-full h-full object-cover rounded-full" alt="Profile">`;
+            } else {
+                const name = (document.getElementById('settingsFirstName')?.value || currentUser.full_name || currentUser.username || 'U').trim();
+                preview.innerHTML = `<span id="settingsAvatarText">${name.charAt(0).toUpperCase()}</span>`;
+            }
+        }
+
+        function handleProfileImageSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Image size exceeds 2MB limit', 'warning');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                pendingProfileImage = e.target.result;
+                renderSettingsAvatarPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveUserProfile(e) {
+            if (e) e.preventDefault();
+            const first = document.getElementById('settingsFirstName')?.value.trim() || '';
+            const last = document.getElementById('settingsLastName')?.value.trim() || '';
+            const fullName = `${first} ${last}`.trim() || first;
+            const username = document.getElementById('settingsUsername')?.value.trim() || currentUser.username;
+            const phone = document.getElementById('settingsPhone')?.value.trim() || '';
+            const email = document.getElementById('settingsEmail')?.value.trim() || '';
+            const newPwd = document.getElementById('settingsNewPassword')?.value || '';
+
             const data = {
                 id: currentUser.id,
-                full_name: document.getElementById('settingsName').value
+                full_name: fullName,
+                first_name: first,
+                last_name: last,
+                username: username,
+                phone: phone,
+                email: email
             };
-            const newPwd = document.getElementById('settingsNewPassword').value;
+            if (pendingProfileImage) data.profile_image = pendingProfileImage;
             if (newPwd) data.password = newPwd;
-            
+
+            currentUser = { ...currentUser, ...data };
+            setStored('user', JSON.stringify(currentUser));
+            localStorage.setItem('lilyjoe_user_updated', Date.now());
+            window.dispatchEvent(new Event('storage'));
+            updateUserDisplay();
+            closeModal('userSettingsModal');
+            showToast('Profile updated successfully', 'success');
+
             try {
-                const res = await fetch(`${API_BASE}/users/index.php`, {
+                await fetch(`${API_BASE}/users/index.php`, {
                     method: 'PUT',
-                    headers: { 
+                    headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify(data)
                 });
-                const result = await res.json();
-                if (result.success) {
-                    currentUser.full_name = data.full_name;
-                    setStored('user', JSON.stringify(currentUser));
-                    updateUserDisplay();
-                    showToast('Settings saved', 'success');
-                    closeModal('userSettingsModal');
-                } else {
-                    showToast(result.message || 'Failed', 'error');
-                }
             } catch (err) {
-                showToast('Connection error', 'error');
+                console.warn('[User Profile Sync]', err);
             }
-        });
+        }
 
         // Modal helpers
         function openModal(id) { // Renamed from showModal
-            document.getElementById(id).classList.add('active');
+            const el = document.getElementById(id);
+            if (el) el.classList.add('active');
+            if (id === 'userSettingsModal') {
+                populateUserSettings();
+            }
         }
 
         function closeModal(id) {
@@ -3276,22 +3471,31 @@
         }
 
         // ===== Inventory Customize =====
+        function setInvDefaultView(mode) {
+            setStored('inv_default_view', mode);
+            setStored('inventory_view', mode);
+            setView(mode);
+            saveInvCustomize();
+            syncCustomizeUI();
+            showToast(`Default view set to ${mode === 'grid' ? 'Grid' : 'List'}`, 'success');
+        }
+
         function saveInvCustomize() {
             const prefs = {
                 showImages: document.getElementById('invCustomShowImages')?.checked ?? true,
                 showStock: document.getElementById('invCustomShowStock')?.checked ?? true,
                 showCost: document.getElementById('invCustomShowCost')?.checked ?? false,
                 showColorMeta: document.getElementById('invCustomShowColorMeta')?.checked ?? true,
-                highlightLow: document.getElementById('invCustomHighlightLow')?.checked ?? true
+                highlightLow: document.getElementById('invCustomHighlightLow')?.checked ?? true,
+                default_view: getStored('inv_default_view') || currentView || 'grid'
             };
             localStorage.setItem('inv_customize', JSON.stringify(prefs));
-            showToast('Preferences saved', 'success');
             renderProducts(); // Re-render to reflect changes immediately
             syncInvCustViewUI();
         }
 
         function syncInvCustViewUI() {
-            const mode = document.querySelector('.view-btn.active')?.id === 'listViewBtn' ? 'list' : 'grid';
+            const mode = getStored('inv_default_view') || (document.querySelector('.view-btn.active')?.id === 'listViewBtn' ? 'list' : 'grid');
             const vg = document.getElementById('invCustViewGrid'); const vl = document.getElementById('invCustViewList');
             if (vg) vg.classList.toggle('active', mode === 'grid');
             if (vl) vl.classList.toggle('active', mode === 'list');
@@ -3311,19 +3515,12 @@
                 if (document.getElementById('invCustomShowCost')) document.getElementById('invCustomShowCost').checked = stored.showCost ?? false;
                 if (document.getElementById('invCustomShowColorMeta')) document.getElementById('invCustomShowColorMeta').checked = stored.showColorMeta ?? true;
                 if (document.getElementById('invCustomHighlightLow')) document.getElementById('invCustomHighlightLow').checked = stored.highlightLow ?? true;
+                if (stored.default_view) {
+                    setStored('inv_default_view', stored.default_view);
+                }
                 syncCustomizeUI();
                 syncInvCustViewUI();
             } catch (e) {}
-        }
-
-        function updateUserDisplay() {
-            const displayName = currentUser.full_name || currentUser.name || currentUser.username || 'User';
-            const initial = displayName.charAt(0).toUpperCase();
-            if (document.getElementById('userInitial')) document.getElementById('userInitial').textContent = initial;
-            if (document.getElementById('headerUserName')) document.getElementById('headerUserName').textContent = displayName;
-            if (document.getElementById('headerUserRole')) document.getElementById('headerUserRole').textContent = currentUser.role || 'User';
-            if (document.getElementById('dropdownUserName')) document.getElementById('dropdownUserName').textContent = displayName;
-            if (document.getElementById('dropdownUserRole')) document.getElementById('dropdownUserRole').textContent = currentUser.role || 'User';
         }
 
         // ===== Column Visibility & Batch Operations =====

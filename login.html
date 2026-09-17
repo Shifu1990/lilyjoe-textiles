@@ -234,186 +234,151 @@
     </button>
 
     <!-- Network Status -->
-    <div id="networkStatus" class="fixed top-4 left-4 flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-full text-sm font-medium shadow-sm">
+    <div id="networkStatus" class="fixed top-4 left-4 flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm z-50">
         <span class="status-dot status-online" id="statusDot"></span>
         <span id="statusText" class="text-slate-600 dark:text-slate-400">Online</span>
     </div>
 
-    <!-- Install PWA Prompt -->
+    <!-- PWA Install Button (Always visible on all devices if not running in standalone mode) -->
+    <button id="headerInstallBtn" onclick="installPWA()" class="fixed top-4 left-28 sm:left-32 z-50 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition flex items-center gap-1.5 active:scale-95" title="Install to Home Screen">
+        <i class="fas fa-download"></i>
+        <span>Install App</span>
+    </button>
+
+    <!-- Install PWA Floating Prompt / Modal (Mobile & Desktop) -->
     <div id="installPrompt" class="install-prompt hidden">
-        <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-            <i class="fas fa-download text-blue-600 dark:text-blue-400"></i>
+        <div class="w-10 h-10 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-xl flex items-center justify-center text-lg flex-shrink-0">
+            <i class="fas fa-layer-group"></i>
         </div>
-        <div>
-            <p class="font-semibold text-slate-800 dark:text-slate-100">Install Lily Joe Textiles</p>
-            <p class="text-sm text-slate-500">Add to home screen</p>
+        <div class="min-w-0 flex-1">
+            <p class="font-bold text-slate-800 dark:text-slate-100 text-sm">Install Lily Joe Textiles</p>
+            <p class="text-xs text-slate-500">Install to your home screen for quick 1-touch access</p>
         </div>
-        <button onclick="installPWA()" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">Install</button>
-        <button onclick="dismissInstall()" class="p-2 text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+        <button onclick="installPWA()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition active:scale-95">Install</button>
+        <button onclick="dismissInstall()" class="p-1.5 text-slate-400 hover:text-slate-600" title="Close"><i class="fas fa-times"></i></button>
     </div>
 
-    <div class="w-full max-w-6xl mx-auto px-4 py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            
-            <!-- Left Column: Modern Textile Hero Showcase (Desktop) -->
-            <div class="hidden lg:flex flex-col justify-between lg:col-span-7 pr-4 xl:pr-8 text-slate-800 dark:text-slate-100">
+    <!-- Centered Main Login Container -->
+    <div class="w-full max-w-md mx-auto px-4 py-12 flex flex-col justify-center min-h-[90vh]">
+        
+        <!-- Brand Header with Lily Joe Textiles ERP Suite title -->
+        <div class="text-center mb-6">
+            <div class="logo-container inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3 shadow-lg bg-gradient-to-tr from-emerald-600 to-teal-500 text-white">
+                <i class="fas fa-layer-group text-2xl"></i>
+            </div>
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Lily Joe Textiles ERP Suite</h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-1 text-xs">Intelligent Textile &amp; Retail Management Terminal</p>
+        </div>
+
+        <!-- Login Form Card -->
+        <div id="loginSection" class="glass rounded-2xl p-7 sm:p-8 fade-in shadow-xl border border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-6">
                 <div>
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 mb-6 backdrop-blur-sm">
-                        <i class="fas fa-layer-group text-blue-500"></i> Lily Joe Textiles ERP Suite
-                    </div>
-                    <h1 class="text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight mb-4">
-                        Intelligent Retail &amp; Inventory Management for Fabric Merchants
-                    </h1>
-                    <p class="text-slate-600 dark:text-slate-300 text-sm xl:text-base leading-relaxed mb-8">
-                        Streamline multi-unit bolt sales, automated stock health tracking, real-time gross margin safeguards, and customer credit recovery across your entire enterprise.
-                    </p>
-
-                    <!-- Feature Cards -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-                        <div class="glass p-4 rounded-xl border border-slate-200/60 dark:border-slate-800/80">
-                            <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base mb-3">
-                                <i class="fas fa-cash-register"></i>
-                            </div>
-                            <h3 class="text-xs font-bold text-slate-900 dark:text-white mb-1">High-Speed POS</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">Yard/meter steppers, instant split pay &amp; hardware barcode scanning.</p>
-                        </div>
-                        <div class="glass p-4 rounded-xl border border-slate-200/60 dark:border-slate-800/80">
-                            <div class="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base mb-3">
-                                <i class="fas fa-boxes-stacked"></i>
-                            </div>
-                            <h3 class="text-xs font-bold text-slate-900 dark:text-white mb-1">Atomic Inventory</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">Multi-unit packaging, stock health pills &amp; batch bulk adjustments.</p>
-                        </div>
-                        <div class="glass p-4 rounded-xl border border-slate-200/60 dark:border-slate-800/80">
-                            <div class="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center text-base mb-3">
-                                <i class="fas fa-chart-pie"></i>
-                            </div>
-                            <h3 class="text-xs font-bold text-slate-900 dark:text-white mb-1">Debt Matrix</h3>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">Aging breakdown with 1-click WhatsApp payment reminders.</p>
-                        </div>
-                    </div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">Sign In</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Access your terminal account</p>
                 </div>
-
-                <!-- Footer Assurance Badges -->
-                <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-4 border-t border-slate-200/60 dark:border-slate-800/60">
-                    <span class="flex items-center gap-1.5 font-medium"><span class="status-dot status-online"></span> System Operational</span>
-                    <span>•</span>
-                    <span>Bcrypt &amp; Session Guard</span>
-                    <span>•</span>
-                    <span>PWA Offline Ready</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm font-bold">
+                    <i class="fas fa-lock"></i>
                 </div>
             </div>
-
-            <!-- Right Column: Login & Module Container -->
-            <div class="lg:col-span-5 w-full max-w-md mx-auto">
-                <!-- Mobile Brand Header -->
-                <div class="text-center mb-8 lg:hidden">
-                    <div class="logo-container inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3 shadow-md">
-                        <i class="fas fa-cube text-xl text-white"></i>
-                    </div>
-                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Lily Joe Textiles</h1>
-                    <p class="text-slate-500 dark:text-slate-400 mt-1 text-xs">Enterprise Resource Planning</p>
-                </div>
-
-                <!-- Login Form Card -->
-                <div id="loginSection" class="glass rounded-2xl p-7 sm:p-8 fade-in shadow-xl">
-                    <div class="flex items-center justify-between mb-6">
-                        <div>
-                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Sign In</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Access your Lily Joe Textiles terminal</p>
-                        </div>
-                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-sm font-bold">
-                            <i class="fas fa-lock"></i>
-                        </div>
-                    </div>
-                    
-                    <form id="loginForm" class="space-y-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Username</label>
-                            <div class="relative">
-                                <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                                <input type="text" id="username" 
-                                    class="input-modern w-full pl-11 pr-4 py-2.5 rounded-xl text-sm focus:outline-none"
-                                    placeholder="Enter username" required autocomplete="username">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
-                            <div class="relative">
-                                <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                                <input type="password" id="password" 
-                                    class="input-modern w-full pl-11 pr-12 py-2.5 rounded-xl text-sm focus:outline-none"
-                                    placeholder="Enter password" required autocomplete="current-password">
-                                <button type="button" onclick="togglePassword()" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600">
-                                    <i class="fas fa-eye" id="eyeIcon"></i>
-                                </button>
-                            </div>
-                            <!-- Caps Lock Warning -->
-                            <div id="capsLockWarning" class="hidden mt-1.5 text-[11px] text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
-                                <i class="fas fa-arrow-up"></i>
-                                <span>Caps Lock is ON</span>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between text-xs pt-1">
-                            <label class="flex items-center cursor-pointer">
-                                <input type="checkbox" id="remember" class="w-4 h-4 rounded border-neutral-300 text-blue-600 focus:ring-blue-500">
-                                <span class="ml-2 text-slate-600 dark:text-slate-400">Remember me</span>
-                            </label>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-slate-400 text-[11px]">Quick:</span>
-                                <button type="button" onclick="quickFill('superadmin', 'super123')" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition active:scale-95">Admin</button>
-                                <button type="button" onclick="quickFill('cashier', 'cashier123')" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition active:scale-95">Cashier</button>
-                            </div>
-                        </div>
-
-                        <!-- Info/Notice Message -->
-                        <div id="infoMsg" class="hidden bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 px-4 py-2.5 rounded-xl text-xs flex items-center">
-                            <i class="fas fa-info-circle mr-2 text-amber-600 dark:text-amber-400"></i>
-                            <span id="infoText"></span>
-                        </div>
-
-                        <!-- Error Message -->
-                        <div id="errorMsg" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-2.5 rounded-xl text-xs">
-                            <i class="fas fa-exclamation-circle mr-2"></i>
-                            <span id="errorText"></span>
-                        </div>
-
-                        <button type="submit" id="loginBtn" class="btn-primary w-full py-3 rounded-xl font-semibold text-sm flex items-center justify-center shadow-lg active:scale-95 transition-transform">
-                            <span id="loginBtnText">Sign In to Terminal</span>
-                            <div id="loginSpinner" class="spinner ml-2 hidden"></div>
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Module Selection -->
-                <div id="moduleSection" class="glass rounded-2xl p-7 sm:p-8 hidden fade-in shadow-xl">
-                    <div class="text-center mb-6">
-                        <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-3">
-                            <i class="fas fa-user-check"></i>
-                        </div>
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Welcome, <span id="welcomeName"></span></h2>
-                        <p class="text-slate-500 text-xs mt-1">Select a Lily Joe Textiles module to launch</p>
-                    </div>
-
-                    <div id="moduleList" class="space-y-3 mb-6"></div>
-
-                    <div class="flex gap-3">
-                        <button onclick="handleLogout()" class="flex-1 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl text-neutral-700 dark:text-neutral-300 font-medium text-xs hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
-                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
-                        </button>
-                        <button id="continueBtn" onclick="continueToModule()" disabled
-                            class="flex-1 btn-primary py-2.5 rounded-xl font-semibold text-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
-                            Launch Module <i class="fas fa-arrow-right ml-2"></i>
-                        </button>
+            
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Username</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="username" 
+                            class="input-modern w-full pl-11 pr-4 py-2.5 rounded-xl text-sm focus:outline-none"
+                            placeholder="Enter username" required autocomplete="username">
                     </div>
                 </div>
 
-                <!-- Footer -->
-                <p class="text-center text-slate-400 text-xs mt-6">&copy; 2026 Lily Joe Textiles. All rights reserved.</p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="password" id="password" 
+                            class="input-modern w-full pl-11 pr-12 py-2.5 rounded-xl text-sm focus:outline-none"
+                            placeholder="Enter password" required autocomplete="current-password">
+                        <button type="button" onclick="togglePassword()" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-600">
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                    <!-- Caps Lock Warning -->
+                    <div id="capsLockWarning" class="hidden mt-1.5 text-[11px] text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Caps Lock is ON</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-1">
+                    <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" id="remember" class="w-4 h-4 rounded border-neutral-300 text-emerald-600 focus:ring-emerald-500">
+                        <span class="ml-2 text-slate-600 dark:text-slate-400">Remember me</span>
+                    </label>
+                    <a href="#" onclick="showToast('Contact your system administrator to reset credentials','info'); return false;" class="text-xs text-emerald-600 dark:text-emerald-400 hover:underline">Forgot password?</a>
+                </div>
+
+                <!-- Info/Notice Message -->
+                <div id="infoMsg" class="hidden bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 px-4 py-2.5 rounded-xl text-xs flex items-center">
+                    <i class="fas fa-info-circle mr-2 text-amber-600 dark:text-amber-400"></i>
+                    <span id="infoText"></span>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMsg" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-2.5 rounded-xl text-xs">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <span id="errorText"></span>
+                </div>
+
+                <button type="submit" id="loginBtn" class="w-full py-3 rounded-xl font-semibold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md active:scale-95 transition-all flex items-center justify-center">
+                    <span id="loginBtnText">Sign In to Terminal</span>
+                    <div id="loginSpinner" class="spinner ml-2 hidden"></div>
+                </button>
+            </form>
+        </div>
+
+        <!-- Module Selection -->
+        <div id="moduleSection" class="glass rounded-2xl p-7 sm:p-8 hidden fade-in shadow-xl border border-slate-200/80 dark:border-slate-800">
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-3">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Welcome, <span id="welcomeName"></span></h2>
+                <p class="text-slate-500 text-xs mt-1">Select a Lily Joe Textiles module to launch</p>
+            </div>
+
+            <div id="moduleList" class="space-y-3 mb-6"></div>
+
+            <div class="flex gap-3">
+                <button onclick="handleLogout()" class="flex-1 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl text-neutral-700 dark:text-neutral-300 font-medium text-xs hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </button>
+                <button id="continueBtn" onclick="continueToModule()" disabled
+                    class="flex-1 py-2.5 rounded-xl font-semibold text-xs text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all">
+                    Launch Module <i class="fas fa-arrow-right ml-2"></i>
+                </button>
             </div>
         </div>
+
+        <!-- Footer & PWA Install Card -->
+        <div id="inlineInstallCard" class="mt-4 p-3 rounded-xl border border-emerald-500/20 bg-emerald-50/20 dark:bg-emerald-950/20 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs flex-shrink-0">
+                    <i class="fas fa-mobile-screen-button"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">Install Lily Joe Textiles</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">1-touch access from your home screen</p>
+                </div>
+            </div>
+            <button onclick="installPWA()" class="flex-shrink-0 px-3 py-1 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition active:scale-95">
+                Install
+            </button>
+        </div>
+
+        <!-- Footer Copyright -->
+        <p class="text-center text-slate-400 text-xs mt-6">&copy; 2026 Lily Joe Textiles. All rights reserved.</p>
     </div>
 
     <script>

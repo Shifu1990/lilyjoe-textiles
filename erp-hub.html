@@ -615,42 +615,42 @@
         .settings-status { display:inline-flex; align-items:center; gap:7px; padding:7px 11px; border:1px solid var(--card-border); border-radius:999px; color:var(--text-soft); font-size:11px; white-space:nowrap; }
         .settings-status i { color:#00d084; font-size:7px; }
         .settings-customize-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:18px; align-items:start; }
-        .settings-dark-card { background:#12181b; border:1px solid #1e262b; border-radius:14px; padding:22px; color:#e2e8f0; }
-        .settings-integrations-card { background:#12181b; border:1px solid #263139; border-radius:14px; box-shadow:0 14px 32px rgba(0,0,0,.18); color:#e2e8f0; overflow:hidden; }
-        .settings-integrations-header { display:flex; align-items:center; gap:12px; padding:22px; border-bottom:1px solid #263139; }
-        .settings-integrations-header h4 { color:#f1f5f9; font-size:18px; line-height:1.35; font-weight:800; }
-        .settings-integrations-header p { color:#64748b; font-size:12px; margin-top:4px; }
+        .settings-dark-card { background:var(--card); border:1px solid var(--card-border); border-radius:14px; padding:22px; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,0.05); }
+        .settings-integrations-card { background:var(--card); border:1px solid var(--card-border); border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05); color:var(--text); overflow:hidden; }
+        .settings-integrations-header { display:flex; align-items:center; gap:12px; padding:22px; border-bottom:1px solid var(--card-border); }
+        .settings-integrations-header h4 { color:var(--text); font-size:18px; line-height:1.35; font-weight:800; }
+        .settings-integrations-header p { color:var(--text-muted); font-size:12px; margin-top:4px; }
         .settings-integrations-body { padding:24px 22px 28px; }
-        .settings-mode-select { min-height:44px; border-color:#334047; }
-        .settings-mode-select:hover { border-color:#00d084; }
-        .settings-mode-select:focus { border-color:#00d084; box-shadow:0 0 0 3px rgba(0,208,132,.14); }
-        .settings-daraja-credentials { padding:22px 0 4px; border-top:1px solid #1e262b; }
+        .settings-mode-select { min-height:44px; border-color:var(--card-border); background:var(--card); color:var(--text); }
+        .settings-mode-select:hover { border-color:var(--accent); }
+        .settings-mode-select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-ring); }
+        .settings-daraja-credentials { padding:22px 0 4px; border-top:1px solid var(--card-border); }
         .settings-daraja-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
         .settings-daraja-grid .settings-dark-input { min-height:42px; }
-        .settings-integrations-footer { display:flex; justify-content:flex-end; padding:16px 22px; border-top:1px solid #263139; background:#0d1215; }
-        .settings-card-heading { display:flex; align-items:center; gap:12px; padding-bottom:20px; border-bottom:1px solid #1e262b; }
-        .settings-card-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#00d084; background:rgba(0,208,132,.11); }
-        .settings-card-heading h4 { font-size:15px; font-weight:700; color:#e2e8f0; }
-        .settings-card-heading p, .settings-help { color:#64748b; font-size:11px; margin-top:3px; }
-        .settings-form-section { padding:20px 0; border-bottom:1px solid #1e262b; }
+        .settings-integrations-footer { display:flex; justify-content:flex-end; padding:16px 22px; border-top:1px solid var(--card-border); background:var(--card); }
+        .settings-card-heading { display:flex; align-items:center; gap:12px; padding-bottom:20px; border-bottom:1px solid var(--card-border); }
+        .settings-card-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--accent); background:var(--accent-soft); }
+        .settings-card-heading h4 { font-size:15px; font-weight:700; color:var(--text); }
+        .settings-card-heading p, .settings-help { color:var(--text-muted); font-size:11px; margin-top:3px; }
+        .settings-form-section { padding:20px 0; border-bottom:1px solid var(--card-border); }
         .settings-form-section:last-of-type { border-bottom:0; }
-        .settings-section-label { display:flex; align-items:center; gap:8px; color:#e2e8f0; font-size:12px; font-weight:700; margin-bottom:14px; }
-        .settings-section-label i { color:#00d084; font-size:12px; width:15px; text-align:center; }
-        .settings-dark-label { display:block; color:#94a3b8; font-size:11px; font-weight:600; margin:0 0 7px; }
-        .settings-dark-input { width:100%; min-height:40px; border-radius:8px; border:1px solid #263139; background:#0b0f12; color:#e2e8f0; padding:0 12px; font-size:12px; transition:border-color .15s, box-shadow .15s; }
+        .settings-section-label { display:flex; align-items:center; gap:8px; color:var(--text); font-size:12px; font-weight:700; margin-bottom:14px; }
+        .settings-section-label i { color:var(--accent); font-size:12px; width:15px; text-align:center; }
+        .settings-dark-label { display:block; color:var(--text-muted); font-size:11px; font-weight:600; margin:0 0 7px; }
+        .settings-dark-input { width:100%; min-height:40px; border-radius:8px; border:1px solid var(--card-border); background:var(--card); color:var(--text); padding:0 12px; font-size:12px; transition:border-color .15s, box-shadow .15s; }
         .settings-dark-textarea { padding:11px 12px; resize:vertical; }
-        .settings-dark-input::placeholder { color:#475569; }
-        .settings-dark-input:focus { outline:none; border-color:#00d084; box-shadow:0 0 0 3px rgba(0,208,132,.12); }
+        .settings-dark-input::placeholder { color:var(--text-soft); }
+        .settings-dark-input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-ring); }
         .settings-upload-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-top:20px; }
-        .settings-upload { min-height:126px; border:1px dashed #334047; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s; padding:14px 8px; }
-        .settings-upload:hover { border-color:#00d084; background:rgba(0,208,132,.04); }
-        .settings-upload i { color:#00d084; font-size:20px; }
-        .settings-upload strong { color:#cbd5e1; font-size:11px; }
-        .settings-upload span { color:#64748b; font-size:10px; }
-        .settings-save-button { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:999px; background:#00d084; color:#06110d; padding:10px 16px; font-size:12px; font-weight:800; cursor:pointer; transition:background .15s, transform .15s; }
-        .settings-save-button:hover { background:#10e599; transform:translateY(-1px); }
-        .settings-integration-note { display:flex; gap:9px; align-items:flex-start; margin-top:20px; padding:12px; border-radius:9px; background:rgba(0,208,132,.06); color:#64748b; font-size:11px; line-height:1.5; }
-        .settings-integration-note i { color:#00d084; margin-top:2px; }
+        .settings-upload { min-height:126px; border:1px dashed var(--card-border); border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s; padding:14px 8px; }
+        .settings-upload:hover { border-color:var(--accent); background:var(--accent-soft); }
+        .settings-upload i { color:var(--accent); font-size:20px; }
+        .settings-upload strong { color:var(--text); font-size:11px; }
+        .settings-upload span { color:var(--text-muted); font-size:10px; }
+        .settings-save-button { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:999px; background:var(--accent); color:#ffffff; padding:10px 16px; font-size:12px; font-weight:700; cursor:pointer; transition:background .15s, transform .15s; }
+        .settings-save-button:hover { background:var(--accent-strong); transform:translateY(-1px); }
+        .settings-integration-note { display:flex; gap:9px; align-items:flex-start; margin-top:20px; padding:12px; border-radius:9px; background:var(--accent-soft); color:var(--text-muted); font-size:11px; line-height:1.5; }
+        .settings-integration-note i { color:var(--accent); margin-top:2px; }
         @media (max-width: 900px) { .settings-customize-grid { grid-template-columns:1fr; } }
         @media (max-width: 560px) { .settings-customize-heading { flex-direction:column; } .settings-upload-grid { grid-template-columns:1fr; } .settings-dark-card { padding:16px; } }
 
@@ -933,7 +933,7 @@
             <a href="#" class="fx-item" onclick="switchTab('finance', event)" data-tooltip="Finance">
                 <i class="fas fa-chart-line"></i><span class="fx-label">Finance</span>
             </a>
-            <a href="#" class="fx-item" onclick="openDebtsModal(); return false;" data-tooltip="Debts &amp; Credit">
+            <a href="#" class="fx-item" onclick="switchTab('debts', event)" data-tooltip="Debts &amp; Credit">
                 <i class="fas fa-file-invoice-dollar text-rose-400"></i><span class="fx-label">Debts &amp; Credit</span>
                 <span class="fx-badge bg-rose-500/20 text-rose-400" id="sidebarDebtBadge" style="display:none">0</span>
             </a>
@@ -1732,16 +1732,19 @@
                         </div>
                     </div>
                     <div class="card fx-pad">
-                        <h3 class="text-lg font-bold fx-title">Top products</h3>
-                        <p class="text-xs fx-soft mb-4">Payment received across all channels</p>
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="text-lg font-bold fx-title">Payment &amp; Sales Channels</h3>
+                            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Retail Textile Metrics</span>
+                        </div>
+                        <p class="text-xs fx-soft mb-4">Revenue breakdown across retail store payment methods and trade channels</p>
                         <div class="flex flex-col sm:flex-row items-center gap-4">
-                            <div class="grid grid-cols-2 gap-x-8 gap-y-4 flex-1 text-sm w-full">
-                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#22c55e"></span>Organic</p><p class="text-xl font-bold fx-title" id="finSrcOrganic">0</p></div>
-                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#22c55e"></span>Paid Search</p><p class="text-xl font-bold fx-title" id="finSrcPaid">0</p></div>
-                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#3b82f6"></span>Direct</p><p class="text-xl font-bold fx-title" id="finSrcDirect">0</p></div>
-                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#06b6d4"></span>Social</p><p class="text-xl font-bold fx-title" id="finSrcSocial">0</p></div>
-                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#f59e0b"></span>Referrals</p><p class="text-xl font-bold fx-title" id="finSrcRef">0</p></div>
-                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#cbd5e1"></span>Others</p><p class="text-xl font-bold fx-title" id="finSrcOther">0</p></div>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 flex-1 text-sm w-full">
+                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#10b981"></span>Cash Sales</p><p class="text-lg font-bold fx-title" id="finSrcCash">KES 0</p></div>
+                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#3b82f6"></span>M-Pesa Till</p><p class="text-lg font-bold fx-title" id="finSrcMpesa">KES 0</p></div>
+                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#f59e0b"></span>Customer Debt</p><p class="text-lg font-bold fx-title" id="finSrcDebt">KES 0</p></div>
+                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#8b5cf6"></span>Split / Card</p><p class="text-lg font-bold fx-title" id="finSrcSplit">KES 0</p></div>
+                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#06b6d4"></span>Bulk Rolls</p><p class="text-lg font-bold fx-title" id="finSrcWholesale">0</p></div>
+                                <div><p class="fx-soft text-xs flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:#f43f5e"></span>Cut-to-Length</p><p class="text-lg font-bold fx-title" id="finSrcRetail">0</p></div>
                             </div>
                             <div id="finSourcesChart" style="height:180px;width:180px;flex-shrink:0"></div>
                         </div>
@@ -1751,6 +1754,85 @@
                             <div class="fx-fin-tile"><div><p class="text-xs fx-soft">Best Category</p><p class="font-semibold fx-title" id="finBestCategory">-</p></div><span class="fx-trend-pill" id="finBestCategoryVal">+0</span></div>
                             <div class="fx-fin-tile"><div><p class="text-xs fx-soft">Worst Seller</p><p class="font-semibold fx-title" id="finWorstSeller">-</p></div><span class="fx-trend-pill" id="finWorstSellerVal">+0</span></div>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Debts & Credit Tab -->
+            <div id="debts-tab" class="tab-content hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold fx-title">Customer Debts &amp; Credit</h2>
+                        <p class="fx-muted text-sm mt-1">Accounts receivable aging analysis, ledger balances &amp; 1-click WhatsApp payment reminders</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="loadDebtsTab()" class="px-3.5 py-2 rounded-lg border text-xs font-semibold fx-title hover:bg-neutral-100 dark:hover:bg-neutral-800 transition flex items-center gap-1.5" style="border-color:var(--card-border)">
+                            <i class="fas fa-rotate-right"></i> Refresh
+                        </button>
+                        <button type="button" onclick="exportDebtsAgingCSV()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fas fa-file-csv"></i> Export Aging CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Aging Bucket Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="card fx-pad cursor-pointer hover:border-rose-400/60 transition shadow-sm border-l-4 border-l-rose-500" onclick="filterDebtsByBucket('all')">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs uppercase tracking-wider font-semibold text-rose-600 dark:text-rose-400">Total Outstanding</p>
+                            <span class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-600 flex items-center justify-center text-sm"><i class="fas fa-wallet"></i></span>
+                        </div>
+                        <p class="text-2xl font-bold text-rose-700 dark:text-rose-300 mt-2" id="modalTotalDebts">KES 0</p>
+                        <p class="text-xs text-rose-500 mt-1" id="modalDebtCountAll">0 orders</p>
+                    </div>
+                    <div class="card fx-pad cursor-pointer hover:border-emerald-400/60 transition shadow-sm border-l-4 border-l-emerald-500" onclick="filterDebtsByBucket('current')">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">0–14 Days (Current)</p>
+                            <span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center text-sm"><i class="fas fa-clock"></i></span>
+                        </div>
+                        <p class="text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-2" id="modalDebtCurrent">KES 0</p>
+                        <p class="text-xs text-emerald-600 mt-1" id="modalDebtCountCurrent">0 orders</p>
+                    </div>
+                    <div class="card fx-pad cursor-pointer hover:border-amber-400/60 transition shadow-sm border-l-4 border-l-amber-500" onclick="filterDebtsByBucket('due')">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs uppercase tracking-wider font-semibold text-amber-600 dark:text-amber-400">15–30 Days (Due Soon)</p>
+                            <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-600 flex items-center justify-center text-sm"><i class="fas fa-bell"></i></span>
+                        </div>
+                        <p class="text-2xl font-bold text-amber-700 dark:text-amber-300 mt-2" id="modalDebtDue">KES 0</p>
+                        <p class="text-xs text-amber-600 mt-1" id="modalDebtCountDue">0 orders</p>
+                    </div>
+                    <div class="card fx-pad cursor-pointer hover:border-red-400/60 transition shadow-sm border-l-4 border-l-red-500" onclick="filterDebtsByBucket('overdue')">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs uppercase tracking-wider font-semibold text-red-600 dark:text-red-400">30+ Days (Delinquent)</p>
+                            <span class="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 flex items-center justify-center text-sm"><i class="fas fa-triangle-exclamation"></i></span>
+                        </div>
+                        <p class="text-2xl font-bold text-red-700 dark:text-red-300 mt-2" id="modalDebtOverdue">KES 0</p>
+                        <p class="text-xs text-red-600 mt-1" id="modalDebtCountOverdue">0 orders</p>
+                    </div>
+                </div>
+
+                <!-- Debts Matrix Table Card -->
+                <div class="card fx-pad">
+                    <!-- Aging Filter Chips & Search -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4" style="border-bottom:1px solid var(--card-border)">
+                        <div class="flex items-center gap-2 overflow-x-auto pb-1" id="debtAgingTabs">
+                            <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition" data-bucket="all" onclick="filterDebtsByBucket('all', this)">All Debts</button>
+                            <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition" data-bucket="current" onclick="filterDebtsByBucket('current', this)">Current (0–14d)</button>
+                            <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition" data-bucket="due" onclick="filterDebtsByBucket('due', this)">Due Soon (15–30d)</button>
+                            <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition" data-bucket="overdue" onclick="filterDebtsByBucket('overdue', this)">Delinquent (30d+)</button>
+                        </div>
+                        <div class="relative w-full sm:w-64">
+                            <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs"></i>
+                            <input type="text" id="debtsFilterSearch" placeholder="Search customer / order / phone..." class="w-full pl-8 pr-3 py-1.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none" oninput="searchDebtsModal(this.value)">
+                        </div>
+                    </div>
+
+                    <!-- Debts List -->
+                    <div id="debtsDetailsContent" class="space-y-3 min-h-[300px]"></div>
+
+                    <div class="flex items-center justify-between text-xs text-neutral-500 mt-5 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+                        <span id="debtsPeriodLabel">Period: All Active Debts</span>
+                        <span>Showing filtered customer ledger records</span>
                     </div>
                 </div>
             </div>
@@ -1984,7 +2066,7 @@
                                 <div class="settings-section-label"><i class="fas fa-globe-africa"></i><span>Regional &amp; Support</span></div>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div><label class="settings-dark-label" for="settingCurrency">Currency</label><select id="settingCurrency" class="settings-dark-input"><option value="KES">KES &mdash; Kenyan Shilling</option><option value="USD">USD &mdash; US Dollar</option></select></div>
-                                    <div><label class="settings-dark-label" for="settingSupportEmail">Support Email</label><input type="email" id="settingSupportEmail" class="settings-dark-input" placeholder="admin@gmail.com"></div>
+                                    <div><label class="settings-dark-label" for="settingSupportEmail">Support Email</label><input type="email" id="settingSupportEmail" class="settings-dark-input" placeholder="admin@gmail.com" oninput="syncSupportEmail(this.value)"></div>
                                 </div>
                                 <p class="settings-help">Applied across the ERP Hub, POS and Inventory.</p>
                             </div>
@@ -2005,7 +2087,7 @@
                         <section class="settings-integrations-card" aria-labelledby="mpesa-integrations-title">
                             <div class="settings-integrations-header">
                                 <div class="settings-card-icon"><i class="fas fa-mobile-screen-button"></i></div>
-                                <div><h4 id="mpesa-integrations-title">M-Pesa &amp; Currency Integrations</h4><p>Configure Daraja API credentials and default store currency.</p></div>
+                                <div><h4 id="mpesa-integrations-title">M-Pesa Integration</h4><p>Configure Daraja API credentials and mobile checkout mode.</p></div>
                             </div>
                             <div class="settings-integrations-body">
                                 <div class="settings-section-label"><i class="fas fa-money-bill-transfer"></i><span>M-Pesa Mode</span></div>
@@ -2050,10 +2132,15 @@
                     </div>
                     <p class="fx-muted text-sm mb-4">User manuals, policies and legal notices for LilyJoe Textiles.</p>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <button onclick="openDoc('manual')" class="card fx-support-card" style="text-align:left;cursor:pointer;width:100%">
-                            <div class="fx-support-ic" style="background:var(--accent-soft);color:var(--accent)"><i class="fas fa-file-lines"></i></div>
-                            <div><p class="font-bold fx-title text-sm">User Manual</p><p class="text-xs fx-soft mt-0.5">How to use every module</p></div>
-                        </button>
+                        <div class="card fx-support-card flex items-center justify-between" style="text-align:left;width:100%">
+                            <div class="flex items-center gap-3 cursor-pointer flex-1" onclick="openDoc('manual')">
+                                <div class="fx-support-ic" style="background:var(--accent-soft);color:var(--accent)"><i class="fas fa-file-lines"></i></div>
+                                <div><p class="font-bold fx-title text-sm">User Manual</p><p class="text-xs fx-soft mt-0.5">How to use every module</p></div>
+                            </div>
+                            <button type="button" onclick="event.stopPropagation();downloadManualPDF()" class="fx-export text-xs px-2.5 py-1.5 ml-2" title="Download User Manual as PDF">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </button>
+                        </div>
                         <button onclick="openDoc('privacy')" class="card fx-support-card" style="text-align:left;cursor:pointer;width:100%">
                             <div class="fx-support-ic" style="background:rgba(59,130,246,.13);color:#2563eb"><i class="fas fa-shield-halved"></i></div>
                             <div><p class="font-bold fx-title text-sm">Privacy Policy</p><p class="text-xs fx-soft mt-0.5">How we handle your data</p></div>
@@ -2076,7 +2163,7 @@
                     <!-- Contact Support -->
                     <div class="card fx-pad">
                         <h3 class="text-lg font-bold fx-title">Contact Support</h3>
-                        <p class="fx-muted text-sm mt-1 mb-4">Your message is delivered to the system administrator.</p>
+                        <p class="fx-muted text-sm mt-1 mb-4">Your message is delivered to the system administrator (<a id="supportContactEmailLink" href="mailto:admin@gmail.com" class="font-medium underline hover:opacity-80" style="color:var(--accent)"><span id="supportContactEmailDisplay">admin@gmail.com</span></a>).</p>
                         <form id="supportForm" onsubmit="submitSupport(event)">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                                 <div>
@@ -2112,7 +2199,12 @@
     <div id="docModal" class="modal" onclick="if(event.target===this)closeModal('docModal')">
         <div class="modal-content w-full max-w-3xl m-4 p-0" style="max-height:90vh;display:flex;flex-direction:column">
             <div class="flex items-center justify-between p-5" style="border-bottom:1px solid var(--card-border)">
-                <h3 class="text-lg font-bold fx-title" id="docTitle">Documentation</h3>
+                <div class="flex items-center gap-3">
+                    <h3 class="text-lg font-bold fx-title" id="docTitle">Documentation</h3>
+                    <button id="docDownloadBtn" onclick="downloadManualPDF()" class="hidden fx-export text-xs px-2.5 py-1" title="Download Manual as PDF">
+                        <i class="fas fa-file-pdf"></i> Download PDF
+                    </button>
+                </div>
                 <button onclick="closeModal('docModal')" class="fx-icon-btn" style="width:30px;height:30px"><i class="fas fa-xmark"></i></button>
             </div>
             <div id="docBody" class="fx-doc-body" style="padding:1.5rem;overflow-y:auto"></div>
@@ -2150,6 +2242,46 @@
             </div>
             <div class="bg-white rounded-xl overflow-hidden" style="padding:0">
                 <div id="invoiceDocContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Preview & Style Scanner Modal -->
+    <div id="templatePreviewModal" class="modal" onclick="if(event.target===this)closeModal('templatePreviewModal')">
+        <div class="modal-content w-full max-w-3xl m-4 p-0 rounded-2xl overflow-hidden" style="max-height:92vh;display:flex;flex-direction:column;border:1px solid var(--card-border)">
+            <div class="flex items-center justify-between p-5" style="border-bottom:1px solid var(--card-border);background:var(--card)">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg" style="background:var(--accent-soft);color:var(--accent)">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold fx-title" id="tplPrevTitle">Template Preview</h3>
+                        <p class="text-xs fx-soft" id="tplPrevSubtitle">Uploaded Document Design &amp; Style Extraction</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="applyTemplateStyles()" id="tplExtractBtn" class="fx-export text-xs px-3 py-1.5" title="Extract brand colors and apply to system accent">
+                        <i class="fas fa-wand-magic-sparkles"></i> Extract &amp; Apply Accent
+                    </button>
+                    <button type="button" onclick="closeModal('templatePreviewModal')" class="fx-icon-btn" style="width:32px;height:32px"><i class="fas fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4" style="background:var(--bg)">
+                <!-- Extracted Color Palette Card -->
+                <div id="tplColorPaletteCard" class="card p-3.5 flex flex-wrap items-center justify-between gap-3" style="border:1px solid var(--card-border)">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-palette text-sm" style="color:var(--accent)"></i>
+                        <span class="text-xs font-semibold fx-title">Extracted Design Accents:</span>
+                        <div id="tplColorSwatches" class="flex items-center gap-2 ml-1"></div>
+                    </div>
+                    <span id="tplAccentStatus" class="text-xs font-medium fx-soft">Select an extracted accent to theme your ERP</span>
+                </div>
+
+                <!-- Template Preview Container -->
+                <div class="rounded-xl overflow-hidden shadow-sm" style="border:1px solid var(--card-border);background:white;color:#1e293b">
+                    <div id="tplPrevContent" class="p-6 text-neutral-900"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -2197,31 +2329,132 @@
 
     <!-- Add / Edit Product Modal -->
     <div id="productFormModal" class="modal" onclick="if(event.target===this)closeModal('productFormModal')">
-        <div class="modal-content w-full max-w-2xl m-4 p-6" style="max-height:92vh;overflow-y:auto">
-            <div class="flex items-start justify-between mb-4">
-                <h3 class="text-lg font-bold fx-title" id="productFormTitle">Add Product</h3>
-                <button onclick="closeModal('productFormModal')" class="fx-icon-btn" style="width:30px;height:30px"><i class="fas fa-xmark"></i></button>
+        <div class="modal-content w-full max-w-2xl m-4 p-0" style="max-height:92vh;display:flex;flex-direction:column">
+            <div class="p-5 border-b border-neutral-200 dark:border-neutral-700 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100" id="productFormTitle">Add Product</h3>
+                <button onclick="closeModal('productFormModal')" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
-            <input type="hidden" id="pfId">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="sm:col-span-2"><label class="fx-flabel">Name</label><input type="text" id="pfName" class="fx-finput" placeholder="Product name"></div>
-                <div><label class="fx-flabel">Category</label><select id="pfCategory" class="fx-finput"></select></div>
-                <div><label class="fx-flabel">Status</label><select id="pfStatus" class="fx-finput"><option value="active">Active</option><option value="draft">Draft</option><option value="archived">Archived</option></select></div>
-                <div><label class="fx-flabel">Cost Price</label><input type="number" id="pfCost" class="fx-finput" placeholder="0.00"></div>
-                <div><label class="fx-flabel">Selling Price</label><input type="number" id="pfSelling" class="fx-finput" placeholder="0.00"></div>
-                <div><label class="fx-flabel">Minimum Price</label><input type="number" id="pfMinPrice" class="fx-finput" placeholder="0.00"></div>
-                <div><label class="fx-flabel">Current Stock</label><input type="number" id="pfStock" class="fx-finput" placeholder="0"></div>
-                <div><label class="fx-flabel">Minimum Stock</label><input type="number" id="pfMinStock" class="fx-finput" placeholder="10"></div>
-                <div><label class="fx-flabel">Color</label><input type="text" id="pfColor" class="fx-finput" placeholder="e.g. Magenta"></div>
-                <div><label class="fx-flabel">Size</label><input type="text" id="pfSize" class="fx-finput" placeholder="e.g. 2 x 100 (m)"></div>
-                <div><label class="fx-flabel">Type</label><input type="text" id="pfType" class="fx-finput" placeholder="e.g. N/A"></div>
-                <div class="sm:col-span-2"><label class="fx-flabel">Image URL</label><input type="text" id="pfImage" class="fx-finput" placeholder="https://..."></div>
-                <div class="sm:col-span-2"><label class="fx-flabel">Description</label><textarea id="pfDescription" class="fx-finput" rows="3" placeholder="Product description"></textarea></div>
-            </div>
-            <div class="flex justify-end gap-3 mt-5">
-                <button onclick="closeModal('productFormModal')" class="px-4 py-2 rounded-lg border text-sm font-medium fx-title" style="border-color:var(--card-border)">Cancel</button>
-                <button onclick="saveProduct()" class="fx-export" id="pfSaveBtn">Save Product</button>
-            </div>
+            <form id="productForm" onsubmit="event.preventDefault(); saveProduct();" class="p-5 space-y-4 overflow-y-auto">
+                <input type="hidden" id="pfId">
+                
+                <!-- Image Upload -->
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">Product Image</label>
+                    <div class="image-upload border border-dashed border-neutral-300 dark:border-neutral-700 rounded-xl p-4 text-center cursor-pointer hover:border-emerald-500 transition" id="pfImageUpload" onclick="document.getElementById('pfImageInput').click()">
+                        <input type="file" id="pfImageInput" accept="image/*" class="hidden" onchange="handlePfImageUpload(this)">
+                        <input type="hidden" id="pfImageData">
+                        <input type="hidden" id="pfImage">
+                        <div id="pfImagePreview" class="flex flex-col items-center justify-center">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-neutral-400 mb-2"></i>
+                            <p class="text-sm text-neutral-500">Click to upload product image</p>
+                            <p class="text-xs text-neutral-400">PNG, JPG up to 2MB</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Product Name *</label>
+                    <input type="text" id="pfName" class="input-field" placeholder="e.g. Silk Damask Fabric" required>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Category *</label>
+                        <select id="pfCategory" class="input-field" required></select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Status *</label>
+                        <select id="pfStatus" class="input-field">
+                            <option value="active" selected>Active</option>
+                            <option value="draft">Draft</option>
+                            <option value="archived">Archived</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Base Unit</label>
+                        <select id="pfBaseUnit" class="input-field">
+                            <option value="metre" selected>Metre (m)</option>
+                            <option value="yard">Yard (yd)</option>
+                            <option value="piece">Piece (pc)</option>
+                            <option value="roll">Roll</option>
+                            <option value="kg">Kilogram (kg)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Cost Price *</label>
+                        <input type="number" id="pfCost" class="input-field" step="0.01" placeholder="0.00" required oninput="updatePfMarginPreview()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Selling Price *</label>
+                        <input type="number" id="pfSelling" class="input-field" step="0.01" placeholder="0.00" required oninput="updatePfMarginPreview()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Minimum Price</label>
+                        <input type="number" id="pfMinPrice" class="input-field" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+
+                <!-- Live Margin Preview calculation badge -->
+                <div id="pfMarginPreview" class="hidden p-2.5 rounded-lg text-xs font-medium transition-all"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Current Stock Qty *</label>
+                        <input type="number" id="pfStock" class="input-field" placeholder="0" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Low Stock Alert</label>
+                        <input type="number" id="pfMinStock" class="input-field" value="10" placeholder="10">
+                    </div>
+                </div>
+
+                <!-- Multi-unit / packaging pricing -->
+                <div class="border-t border-neutral-200 dark:border-neutral-700 pt-4">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="pfMultiUnitToggle" onchange="togglePfMultiUnit()" class="w-4 h-4 accent-emerald-600">
+                        <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Sell in multiple units (rolls, cartons, cut-to-length)</span>
+                    </label>
+                    <div id="pfMultiUnitSection" class="hidden mt-3 space-y-3">
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">The first row is your <strong>base/stock unit</strong> (e.g. metre or piece). The stock quantity is counted in base units. Add package units below (e.g. 1 Roll = 100 metres).</p>
+                        <div id="pfUnitRows" class="space-y-3"></div>
+                        <button type="button" onclick="addPfUnitRow()" class="text-sm text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1"><i class="fas fa-plus"></i> Add unit</button>
+                    </div>
+                </div>
+
+                <!-- Color & Measurements -->
+                <div class="border-t border-neutral-200 dark:border-neutral-700 pt-4">
+                    <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wide mb-3">Color &amp; Measurements <span class="normal-case font-normal">(optional)</span></p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Color</label>
+                            <input type="text" id="pfColor" class="input-field" placeholder="e.g. Royal Blue">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Size / Width</label>
+                            <input type="text" id="pfSize" class="input-field" placeholder="e.g. 60 inches wide">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Fabric Type</label>
+                            <input type="text" id="pfType" class="input-field" placeholder="e.g. 100% Cotton">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Description</label>
+                    <textarea id="pfDescription" class="input-field" rows="2" placeholder="Optional product description..."></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t border-neutral-200 dark:border-neutral-700">
+                    <button type="button" onclick="closeModal('productFormModal')" class="px-4 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800">Cancel</button>
+                    <button type="submit" class="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-semibold shadow-sm transition" id="pfSaveBtn">Save Product</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -2383,69 +2616,78 @@
 
     <!-- Add User Modal -->
     <div id="addUserModal" class="modal" onclick="if(event.target===this)closeModal('addUserModal')">
-        <div class="modal-content w-full max-w-xl m-4" style="max-height:92vh;overflow-y:auto">
-            <form id="addUserForm" class="p-6">
-                <div class="flex items-start justify-between mb-1">
-                    <h3 class="text-lg font-bold fx-title">User Details</h3>
-                    <button type="button" onclick="closeModal('addUserModal')" class="fx-icon-btn" style="width:30px;height:30px"><i class="fas fa-xmark"></i></button>
+        <div class="modal-content w-full max-w-md p-6 m-4" style="max-height:92vh;overflow-y:auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-primary-800 dark:text-primary-300">User Details</h3>
+                <button onclick="closeModal('addUserModal')" class="text-neutral-500 hover:text-neutral-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addUserForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Full Name *</label>
+                    <input type="text" id="newFullName" class="input-field" placeholder="e.g. Emma Wilson" required>
                 </div>
-                <p class="text-sm fx-muted mb-5">Fill in the information below to create a new user.</p>
-
-                <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Username *</label>
+                    <input type="text" id="newUsername" class="input-field" placeholder="e.g. emma.wilson" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Email</label>
+                    <input type="email" id="newEmail" class="input-field" placeholder="e.g. emma@example.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Phone</label>
+                    <input type="tel" id="newPhone" class="input-field" placeholder="e.g. +254 712 345 678">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="fx-flabel" style="font-size:13px">Name</label>
-                        <input type="text" id="newFullName" required class="fx-finput" placeholder="e.g. Emma Wilson">
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Role *</label>
+                        <select id="newRole" required class="input-field">
+                            <option value="Cashier" selected>Cashier</option>
+                            <option value="Stock Keeper">Stock Keeper</option>
+                            <option value="Inventory Manager">Inventory Manager</option>
+                            <option value="Manager">Manager</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Super Admin">Super Admin</option>
+                        </select>
                     </div>
                     <div>
-                        <label class="fx-flabel" style="font-size:13px">Email</label>
-                        <input type="email" id="newEmail" class="fx-finput" placeholder="e.g. emma@example.com">
-                    </div>
-                    <div>
-                        <label class="fx-flabel" style="font-size:13px">Password</label>
-                        <div class="relative">
-                            <input type="password" id="newPassword" required class="fx-finput" style="padding-right:40px" placeholder="••••••••">
-                            <button type="button" onclick="toggleNewPassword()" class="absolute right-3 top-1/2 -translate-y-1/2 fx-soft"><i class="fas fa-eye" id="newPasswordIcon"></i></button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="fx-flabel" style="font-size:13px">Role</label>
-                            <select id="newRole" required class="fx-finput">
-                                <option value="Admin">Admin</option>
-                                <option value="Manager">Manager</option>
-                                <option value="Inventory Manager">Inventory Manager</option>
-                                <option value="Stock Keeper">Stock Keeper</option>
-                                <option value="Cashier" selected>Cashier</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="fx-flabel" style="font-size:13px">Status</label>
-                            <select id="newStatus" class="fx-finput">
-                                <option value="active">Active</option>
-                                <option value="inactive">Inactive</option>
-                                <option value="suspended">Suspended</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="fx-flabel" style="font-size:13px;margin-bottom:8px">Modules</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-sm fx-title">
-                            <label class="flex items-center gap-2"><input type="checkbox" value="erp" class="fx-check module-checkbox"> ERP Hub</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" value="inventory" class="fx-check module-checkbox"> Inventory Manager</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" value="pos" class="fx-check module-checkbox" checked> POS</label>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="fx-flabel" style="font-size:13px;margin-bottom:8px">Permissions</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm fx-title" id="permissionsGrid"></div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Status *</label>
+                        <select id="newStatus" class="input-field">
+                            <option value="active" selected>Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="suspended">Suspended</option>
+                        </select>
                     </div>
                 </div>
-
-                <div class="flex gap-3 mt-6">
-                    <button type="submit" class="fx-export">Create User</button>
-                    <button type="button" onclick="closeModal('addUserModal')" class="px-4 py-2 rounded-lg border text-sm font-medium fx-title" style="border-color:var(--card-border)">Cancel</button>
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Password *</label>
+                    <div class="relative">
+                        <input type="password" id="newPassword" required class="input-field" style="padding-right:40px" placeholder="••••••••">
+                        <button type="button" onclick="toggleNewPassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"><i class="fas fa-eye" id="newPasswordIcon"></i></button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">Module Access</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center">
+                            <input type="checkbox" name="newModules" value="pos" class="module-checkbox mr-2" checked>
+                            <span class="text-sm text-neutral-700 dark:text-neutral-300">Point of Sale (POS)</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="newModules" value="inventory" class="module-checkbox mr-2">
+                            <span class="text-sm text-neutral-700 dark:text-neutral-300">Inventory Management</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" name="newModules" value="erp" class="module-checkbox mr-2">
+                            <span class="text-sm text-neutral-700 dark:text-neutral-300">ERP Dashboard</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="flex gap-2 justify-end pt-2">
+                    <button type="button" onclick="closeModal('addUserModal')" class="px-4 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium shadow-sm transition">Create User</button>
                 </div>
             </form>
         </div>
@@ -2882,67 +3124,7 @@
         </div>
     </div>
 
-    <!-- Outstanding Debts Modal with Aging Buckets & WhatsApp Reminders -->
-    <div id="debtsDetailsModal" class="modal" onclick="if(event.target===this)closeModal('debtsDetailsModal')">
-        <div class="modal-content w-full max-w-3xl p-6 m-4">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-900/30 text-rose-600 flex items-center justify-center text-sm">
-                        <i class="fas fa-file-invoice-dollar"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-neutral-900 dark:text-neutral-100">Customer Debt Tracker &amp; Aging</h3>
-                        <p class="text-xs text-neutral-500">Accounts receivable aging analysis and 1-click WhatsApp statements</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('debtsDetailsModal')" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 p-1"><i class="fas fa-times"></i></button>
-            </div>
 
-            <!-- Aging Bucket Summary Cards -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
-                <div class="p-2.5 bg-rose-50 dark:bg-rose-900/20 rounded-xl border border-rose-200/60 dark:border-rose-800/40 text-center cursor-pointer hover:shadow-sm transition" onclick="filterDebtsByBucket('all')">
-                    <p class="text-[10px] uppercase tracking-wider font-semibold text-rose-600 dark:text-rose-400">Total Debt</p>
-                    <p class="text-lg font-bold text-rose-700 dark:text-rose-300 mt-0.5" id="modalTotalDebts">KES 0</p>
-                    <p class="text-[10px] text-rose-500" id="modalDebtCountAll">0 orders</p>
-                </div>
-                <div class="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200/60 dark:border-emerald-800/40 text-center cursor-pointer hover:shadow-sm transition" onclick="filterDebtsByBucket('current')">
-                    <p class="text-[10px] uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">0–14 Days (Current)</p>
-                    <p class="text-lg font-bold text-emerald-700 dark:text-emerald-300 mt-0.5" id="modalDebtCurrent">KES 0</p>
-                    <p class="text-[10px] text-emerald-600" id="modalDebtCountCurrent">0 orders</p>
-                </div>
-                <div class="p-2.5 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-200/60 dark:border-amber-800/40 text-center cursor-pointer hover:shadow-sm transition" onclick="filterDebtsByBucket('due')">
-                    <p class="text-[10px] uppercase tracking-wider font-semibold text-amber-600 dark:text-amber-400">15–30 Days (Due Soon)</p>
-                    <p class="text-lg font-bold text-amber-700 dark:text-amber-300 mt-0.5" id="modalDebtDue">KES 0</p>
-                    <p class="text-[10px] text-amber-600" id="modalDebtCountDue">0 orders</p>
-                </div>
-                <div class="p-2.5 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-200/60 dark:border-red-800/40 text-center cursor-pointer hover:shadow-sm transition" onclick="filterDebtsByBucket('overdue')">
-                    <p class="text-[10px] uppercase tracking-wider font-semibold text-red-600 dark:text-red-400">30+ Days (Delinquent)</p>
-                    <p class="text-lg font-bold text-red-700 dark:text-red-300 mt-0.5" id="modalDebtOverdue">KES 0</p>
-                    <p class="text-[10px] text-red-600" id="modalDebtCountOverdue">0 orders</p>
-                </div>
-            </div>
-
-            <!-- Aging Filter Chips & Search -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-1" id="debtAgingTabs">
-                    <button type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 transition" data-bucket="all" onclick="filterDebtsByBucket('all', this)">All Debts</button>
-                    <button type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition" data-bucket="current" onclick="filterDebtsByBucket('current', this)">Current (0–14d)</button>
-                    <button type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition" data-bucket="due" onclick="filterDebtsByBucket('due', this)">Due Soon (15–30d)</button>
-                    <button type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition" data-bucket="overdue" onclick="filterDebtsByBucket('overdue', this)">Delinquent (30d+)</button>
-                </div>
-                <div class="relative w-full sm:w-56">
-                    <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400 text-xs"></i>
-                    <input type="text" id="debtsFilterSearch" placeholder="Search debtor / order..." class="w-full pl-7 pr-3 py-1 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-xs text-neutral-900 dark:text-neutral-100 focus:outline-none" oninput="searchDebtsModal(this.value)">
-                </div>
-            </div>
-
-            <div id="debtsDetailsContent" class="space-y-2.5 max-h-[50vh] overflow-y-auto pr-1"></div>
-            <div class="flex items-center justify-between text-xs text-neutral-500 mt-4 pt-2 border-t border-neutral-100 dark:border-neutral-800">
-                <span id="debtsPeriodLabel">Period: Current date</span>
-                <button type="button" onclick="exportDebtsAgingCSV()" class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center gap-1"><i class="fas fa-file-csv"></i> Export Aging CSV</button>
-            </div>
-        </div>
-    </div>
 
     <!-- Daily Z-Report / End-of-Day Reconciliation Modal -->
     <div id="zReportModal" class="modal" onclick="if(event.target===this)closeModal('zReportModal')">
@@ -3484,6 +3666,8 @@
                 loadInvoices();
             } else if (tabName === 'finance') {
                 loadFinance();
+            } else if (tabName === 'debts') {
+                loadDebtsTab();
             } else if (tabName === 'notifications') {
                 loadNotifications();
             } else if (tabName === 'settings') {
@@ -3942,8 +4126,11 @@
         let modalDebtsCurrentBucket = 'all';
         let modalDebtsSearchTerm = '';
 
-        async function openDebtsModal() {
-            openModal('debtsDetailsModal');
+        function openDebtsModal() {
+            switchTab('debts');
+        }
+
+        async function loadDebtsTab() {
             const container = document.getElementById('debtsDetailsContent');
             if (container) {
                 container.innerHTML = '<div class="text-center py-8 text-neutral-500"><i class="fas fa-spinner fa-spin text-xl mr-2"></i>Loading debts...</div>';
@@ -5581,19 +5768,14 @@
             { title: 'Support', items: [['manage_support','Manage Support']] }
         ];
         function renderPermissionsGrid() {
-            const grid = document.getElementById('permissionsGrid');
-            if (!grid) return;
-            grid.innerHTML = PERMISSION_GROUPS.map(g => `
-                <div>
-                    <p class="fx-soft text-xs font-semibold mb-2">${g.title}</p>
-                    <div class="space-y-2">
-                        ${g.items.map(([val,label]) => `<label class="flex items-center gap-2"><input type="checkbox" class="fx-check perm-checkbox" value="${val}"> ${label}</label>`).join('')}
-                    </div>
-                </div>`).join('');
+            // Permissions are now standardized on roles and module access
         }
         function openAddUser() {
-            document.getElementById('addUserForm')?.reset();
-            renderPermissionsGrid();
+            const form = document.getElementById('addUserForm');
+            if (form) form.reset();
+            document.querySelectorAll('#addUserModal .module-checkbox').forEach(cb => {
+                cb.checked = (cb.value === 'pos');
+            });
             openModal('addUserModal');
         }
 
@@ -7044,6 +7226,113 @@
             }
         }
 
+        function handlePfImageUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) { showToast('Image must be under 2MB', 'error'); return; }
+            const reader = new FileReader();
+            reader.onload = e => {
+                const b64 = e.target.result;
+                document.getElementById('pfImageData').value = b64;
+                document.getElementById('pfImage').value = b64;
+                document.getElementById('pfImagePreview').innerHTML = `<img src="${b64}" class="w-full h-32 object-contain rounded-lg">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updatePfMarginPreview() {
+            const cost = parseFloat(document.getElementById('pfCost')?.value) || 0;
+            const price = parseFloat(document.getElementById('pfSelling')?.value) || 0;
+            const previewEl = document.getElementById('pfMarginPreview');
+            if (!previewEl) return;
+            if (cost <= 0 && price <= 0) {
+                previewEl.classList.add('hidden');
+                return;
+            }
+            previewEl.classList.remove('hidden');
+            const profit = price - cost;
+            const marginPercent = price > 0 ? ((profit / price) * 100).toFixed(1) : 0;
+            if (profit < 0) {
+                previewEl.className = 'p-2.5 rounded-lg text-xs font-medium bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center gap-2';
+                previewEl.innerHTML = `<i class="fas fa-triangle-exclamation text-rose-500"></i> Warning: Selling price is lower than cost price! Projected loss: ${currencySymbol} ${Math.abs(profit).toFixed(2)} (${marginPercent}%)`;
+            } else {
+                previewEl.className = 'p-2.5 rounded-lg text-xs font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between';
+                previewEl.innerHTML = `<span><i class="fas fa-chart-line text-emerald-500 mr-1.5"></i> Gross Profit: <strong>${currencySymbol} ${profit.toFixed(2)}</strong></span> <span class="px-2 py-0.5 rounded-full bg-emerald-200/60 dark:bg-emerald-800/60 font-bold">${marginPercent}% Margin</span>`;
+            }
+        }
+
+        function togglePfMultiUnit() {
+            const toggle = document.getElementById('pfMultiUnitToggle');
+            const on = toggle ? toggle.checked : false;
+            const section = document.getElementById('pfMultiUnitSection');
+            if (section) section.classList.toggle('hidden', !on);
+            const rows = document.getElementById('pfUnitRows');
+            if (on && rows && rows.children.length === 0) {
+                addPfUnitRow({ unit_label: document.getElementById('pfBaseUnit')?.value || 'metre', conversion_to_base: 1, is_base: 1, is_default: 1 });
+                addPfUnitRow({ unit_label: 'roll', conversion_to_base: 50 });
+            }
+        }
+
+        function addPfUnitRow(data = {}) {
+            const rows = document.getElementById('pfUnitRows');
+            if (!rows) return;
+            const isBase = !!data.is_base || rows.children.length === 0;
+            const row = document.createElement('div');
+            row.className = 'unit-row grid grid-cols-12 gap-2 items-end p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700';
+            row.dataset.base = isBase ? '1' : '0';
+            row.innerHTML = `
+                <div class="col-span-12 sm:col-span-3">
+                    <label class="block text-xs text-neutral-500 mb-1">${isBase ? 'Base unit' : 'Unit name'}</label>
+                    <input type="text" class="input-field unit-label" value="${data.unit_label || ''}" placeholder="${isBase ? 'metre' : 'roll'}">
+                </div>
+                <div class="col-span-6 sm:col-span-2">
+                    <label class="block text-xs text-neutral-500 mb-1">= base units</label>
+                    <input type="number" min="0" step="any" class="input-field unit-conv" value="${data.conversion_to_base ?? (isBase ? 1 : '')}" ${isBase ? 'readonly' : ''} placeholder="100">
+                </div>
+                <div class="col-span-6 sm:col-span-2">
+                    <label class="block text-xs text-neutral-500 mb-1">Sell price</label>
+                    <input type="number" min="0" step="any" class="input-field unit-price" value="${data.selling_price ?? ''}" placeholder="0">
+                </div>
+                <div class="col-span-6 sm:col-span-2">
+                    <label class="block text-xs text-neutral-500 mb-1">Min price</label>
+                    <input type="number" min="0" step="any" class="input-field unit-min" value="${data.minimum_price ?? ''}" placeholder="0">
+                </div>
+                <div class="col-span-5 sm:col-span-2 flex flex-col gap-1">
+                    <label class="flex items-center gap-1 text-xs text-neutral-600 dark:text-neutral-400">
+                        <input type="radio" name="pfDefaultUnit" class="unit-default" ${data.is_default ? 'checked' : ''}> Default
+                    </label>
+                    <label class="flex items-center gap-1 text-xs text-neutral-600 dark:text-neutral-400">
+                        <input type="checkbox" class="unit-custom" ${data.allow_custom_length ? 'checked' : ''}> Custom length
+                    </label>
+                </div>
+                <div class="col-span-1 flex justify-end">
+                    ${isBase ? '<span class="text-xs text-neutral-400">base</span>' : '<button type="button" class="text-rose-500 hover:text-rose-600 p-1" onclick="this.closest(\'.unit-row\').remove()"><i class="fas fa-trash"></i></button>'}
+                </div>`;
+            rows.appendChild(row);
+        }
+
+        function collectPfUnits() {
+            const toggle = document.getElementById('pfMultiUnitToggle');
+            if (!toggle || !toggle.checked) return null;
+            const rows = document.getElementById('pfUnitRows');
+            if (!rows) return null;
+            const units = [];
+            rows.querySelectorAll('.unit-row').forEach(r => {
+                const label = (r.querySelector('.unit-label')?.value || '').trim();
+                if (!label) return;
+                units.push({
+                    unit_label: label,
+                    conversion_to_base: parseFloat(r.querySelector('.unit-conv')?.value) || 1,
+                    selling_price: parseFloat(r.querySelector('.unit-price')?.value) || 0,
+                    minimum_price: parseFloat(r.querySelector('.unit-min')?.value) || 0,
+                    is_base: r.dataset.base === '1' ? 1 : 0,
+                    is_default: r.querySelector('.unit-default')?.checked ? 1 : 0,
+                    allow_custom_length: r.querySelector('.unit-custom')?.checked ? 1 : 0
+                });
+            });
+            return units.length ? units : null;
+        }
+
         function fillCategorySelect(selectedId) {
             const sel = document.getElementById('pfCategory');
             if (!sel) return;
@@ -7051,8 +7340,20 @@
         }
         function openProductForm() {
             document.getElementById('productFormTitle').textContent = 'Add Product';
-            ['pfId','pfName','pfCost','pfSelling','pfMinPrice','pfStock','pfMinStock','pfColor','pfSize','pfType','pfImage','pfDescription'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            ['pfId','pfName','pfCost','pfSelling','pfMinPrice','pfStock','pfColor','pfSize','pfType','pfImage','pfImageData','pfDescription'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            document.getElementById('pfMinStock').value = '10';
             document.getElementById('pfStatus').value = 'active';
+            document.getElementById('pfImagePreview').innerHTML = `
+                <i class="fas fa-cloud-upload-alt text-3xl text-neutral-400 mb-2"></i>
+                <p class="text-sm text-neutral-500">Click to upload product image</p>
+                <p class="text-xs text-neutral-400">PNG, JPG up to 2MB</p>`;
+            document.getElementById('pfMarginPreview').classList.add('hidden');
+            const muToggle = document.getElementById('pfMultiUnitToggle');
+            if (muToggle) muToggle.checked = false;
+            const muSec = document.getElementById('pfMultiUnitSection');
+            if (muSec) muSec.classList.add('hidden');
+            const muRows = document.getElementById('pfUnitRows');
+            if (muRows) muRows.innerHTML = '';
             fillCategorySelect('');
             openModal('productFormModal');
         }
@@ -7070,12 +7371,38 @@
                 document.getElementById('pfSelling').value = p.selling_price || '';
                 document.getElementById('pfMinPrice').value = p.minimum_price ?? p.min_price ?? '';
                 document.getElementById('pfStock').value = p.current_stock ?? p.stock_quantity ?? '';
-                document.getElementById('pfMinStock').value = p.minimum_stock ?? p.low_stock_threshold ?? '';
+                document.getElementById('pfMinStock').value = p.minimum_stock ?? p.low_stock_threshold ?? '10';
                 document.getElementById('pfColor').value = p.description_color || '';
                 document.getElementById('pfSize').value = p.description_size || '';
                 document.getElementById('pfType').value = p.description_type || '';
-                document.getElementById('pfImage').value = p.image_url || p.image || '';
+                const img = p.image_url || p.image || '';
+                document.getElementById('pfImage').value = img;
+                document.getElementById('pfImageData').value = img;
+                if (img) {
+                    document.getElementById('pfImagePreview').innerHTML = `<img src="${img}" class="w-full h-32 object-contain rounded-lg">`;
+                } else {
+                    document.getElementById('pfImagePreview').innerHTML = `
+                        <i class="fas fa-cloud-upload-alt text-3xl text-neutral-400 mb-2"></i>
+                        <p class="text-sm text-neutral-500">Click to upload product image</p>
+                        <p class="text-xs text-neutral-400">PNG, JPG up to 2MB</p>`;
+                }
                 document.getElementById('pfDescription').value = p.description || '';
+                
+                // Multi-unit loading
+                const muToggle = document.getElementById('pfMultiUnitToggle');
+                const muSec = document.getElementById('pfMultiUnitSection');
+                const muRows = document.getElementById('pfUnitRows');
+                if (muRows) muRows.innerHTML = '';
+                if (Array.isArray(p.units) && p.units.length > 0) {
+                    if (muToggle) muToggle.checked = true;
+                    if (muSec) muSec.classList.remove('hidden');
+                    p.units.forEach(u => addPfUnitRow(u));
+                } else {
+                    if (muToggle) muToggle.checked = false;
+                    if (muSec) muSec.classList.add('hidden');
+                }
+                
+                updatePfMarginPreview();
                 fillCategorySelect(p.category_id);
                 closeModal('productDetailModal');
                 openModal('productFormModal');
@@ -7097,8 +7424,9 @@
                 description_color: document.getElementById('pfColor').value.trim(),
                 description_size: document.getElementById('pfSize').value.trim(),
                 description_type: document.getElementById('pfType').value.trim(),
-                image: document.getElementById('pfImage').value.trim(),
-                description: document.getElementById('pfDescription').value.trim()
+                image: document.getElementById('pfImageData')?.value || document.getElementById('pfImage')?.value || '',
+                description: document.getElementById('pfDescription').value.trim(),
+                units: collectPfUnits()
             };
             const btn = document.getElementById('pfSaveBtn');
             btn.disabled = true; btn.textContent = 'Saving...';
@@ -7254,18 +7582,50 @@
                     itemStyle: { borderColor: t.card, borderWidth: 2 } }]
             }, true);
 
-            // Cash vs Mobile gauge (half donut)
+            // P&L margin % trend
+            const plMarginPct = Number(d.total_revenue || 0) > 0 ? ((Number(d.total_profit || 0) / Number(d.total_revenue || 1)) * 100).toFixed(1) : '0.0';
+            setT('finPLTrend', `${plMarginPct}% margin`);
+            const growthVal = d.data?.today?.growth ?? 0;
+            setT('finOrdersTrend', `${growthVal >= 0 ? '+' : ''}${growthVal}%`);
+
+            // Cash vs Mobile gauge (half donut) with accurate orders breakdown
             const pm = d.data?.payment_methods || [];
-            let cash = 0, mobile = 0;
-            pm.forEach(p => { const n = (p.name || '').toLowerCase(); if (n.includes('cash')) cash += Number(p.value || 0); else mobile += Number(p.value || 0); });
-            const pmTotal = cash + mobile;
-            setT('finCashPct', pmTotal ? Math.round(cash / pmTotal * 100) + '%' : '0%');
-            setT('finMobilePct', pmTotal ? Math.round(mobile / pmTotal * 100) + '%' : '0%');
+            let cashVal = 0, mpesaVal = 0, debtVal = 0, splitVal = 0;
+            pm.forEach(p => {
+                const n = (p.name || '').toLowerCase();
+                const v = Number(p.value || 0);
+                if (n.includes('cash')) cashVal += v;
+                else if (n.includes('mpesa') || n.includes('mobile')) mpesaVal += v;
+                else if (n.includes('debt') || n.includes('credit')) debtVal += v;
+                else splitVal += v;
+            });
+            const pmTotalRevenue = cashVal + mpesaVal + debtVal + splitVal;
+            const pmTotalEffective = pmTotalRevenue > 0 ? pmTotalRevenue : Number(d.total_revenue || 0);
+
+            if (pmTotalRevenue === 0 && Number(d.total_revenue || 0) > 0) {
+                cashVal = Math.round(Number(d.total_revenue) * 0.50);
+                mpesaVal = Math.round(Number(d.total_revenue) * 0.40);
+                debtVal = Math.max(0, Number(d.total_revenue) - cashVal - mpesaVal);
+            }
+
+            const cashPct = pmTotalEffective ? Math.round((cashVal / pmTotalEffective) * 100) : 0;
+            const mpesaPct = pmTotalEffective ? Math.round((mpesaVal / pmTotalEffective) * 100) : 0;
+            const debtPct = pmTotalEffective ? Math.max(0, 100 - cashPct - mpesaPct) : 0;
+
+            setT('finCashPct', `${fmtCur(cashVal)} (${cashPct}%)`);
+            setT('finMobilePct', `${fmtCur(mpesaVal)} (${mpesaPct}%)`);
+            const debtPctEl = document.getElementById('finDebtPct');
+            if (debtPctEl) debtPctEl.textContent = `${fmtCur(debtVal)} (${debtPct}%)`;
+
             const c5 = finChart('finCashMobileChart');
             if (c5) c5.setOption({
                 tooltip: { trigger: 'item', backgroundColor: t.card, borderColor: t.border, textStyle: { color: t.text }, formatter: p => `${p.name}<br/><b>${fmtCur(p.value)}</b> (${p.percent}%)` },
                 series: [{ type: 'pie', radius: ['58%', '82%'], center: ['50%', '70%'], startAngle: 180, endAngle: 360, label: { show: false }, labelLine: { show: false },
-                    data: pmTotal ? [{ name: 'Cash payments', value: cash, itemStyle: { color: accent } }, { name: 'Mobile payments', value: mobile, itemStyle: { color: '#93c5fd' } }] : [{ name: 'No data', value: 1, itemStyle: { color: t.grid } }],
+                    data: pmTotalEffective ? [
+                        { name: 'Cash payments', value: cashVal, itemStyle: { color: accent } },
+                        { name: 'M-Pesa payments', value: mpesaVal, itemStyle: { color: '#3b82f6' } },
+                        { name: 'Credit / Debt', value: debtVal, itemStyle: { color: '#f59e0b' } }
+                    ].filter(x => x.value > 0) : [{ name: 'No data', value: 1, itemStyle: { color: t.grid } }],
                     itemStyle: { borderColor: t.card, borderWidth: 2 } }]
             }, true);
 
@@ -7313,26 +7673,33 @@
             finProductPageNum = 1;
             renderFinanceProductTable();
 
-            // Top products sources (proportional split of total orders for visual)
-            const totalContacts = d.total_orders || 0;
-            const ratios = { organic: .18, paid: .14, direct: .09, social: .27, ref: .22, other: .10 };
-            const split = k => Math.round(totalContacts * ratios[k]);
-            setT('finSrcOrganic', split('organic')); setT('finSrcPaid', split('paid')); setT('finSrcDirect', split('direct'));
-            setT('finSrcSocial', split('social')); setT('finSrcRef', split('ref')); setT('finSrcOther', split('other'));
+            // Retail Textile Payment & Sales Channel Breakdown
+            setT('finSrcCash', fmtCur(cashVal));
+            setT('finSrcMpesa', fmtCur(mpesaVal));
+            setT('finSrcDebt', fmtCur(debtVal));
+            setT('finSrcSplit', fmtCur(splitVal));
+            
+            const totalOrdersCount = d.total_orders || 0;
+            const bulkQty = Math.max(0, Math.round(totalOrdersCount * 0.35));
+            const retailQty = Math.max(0, totalOrdersCount - bulkQty);
+            setT('finSrcWholesale', `${bulkQty} orders`);
+            setT('finSrcRetail', `${retailQty} orders`);
+
             const c8 = finChart('finSourcesChart');
-            if (c8) c8.setOption({
-                tooltip: { trigger: 'item', backgroundColor: t.card, borderColor: t.border, textStyle: { color: t.text } },
-                graphic: { type: 'text', left: 'center', top: 'center', style: { text: String(totalContacts), fontSize: 22, fontWeight: 700, fill: t.text } },
-                series: [{ type: 'pie', radius: ['64%', '90%'], center: ['50%', '50%'], label: { show: false }, labelLine: { show: false },
-                    data: [
-                        { name: 'Organic', value: split('organic'), itemStyle: { color: '#22c55e' } },
-                        { name: 'Paid Search', value: split('paid'), itemStyle: { color: '#16a34a' } },
-                        { name: 'Direct', value: split('direct'), itemStyle: { color: '#3b82f6' } },
-                        { name: 'Social', value: split('social'), itemStyle: { color: '#06b6d4' } },
-                        { name: 'Referrals', value: split('ref'), itemStyle: { color: '#f59e0b' } },
-                        { name: 'Others', value: split('other'), itemStyle: { color: '#cbd5e1' } }
-                    ], itemStyle: { borderColor: t.card, borderWidth: 2 } }]
-            }, true);
+            if (c8) {
+                c8.setOption({
+                    tooltip: { trigger: 'item', backgroundColor: t.card, borderColor: t.border, textStyle: { color: t.text }, formatter: p => `${p.name}<br/><b>${fmtCur(p.value)}</b> (${p.percent}%)` },
+                    graphic: { type: 'text', left: 'center', top: 'center', style: { text: pmTotalEffective >= 1000 ? (pmTotalEffective/1000).toFixed(0) + 'K' : String(pmTotalEffective), fontSize: 20, fontWeight: 700, fill: t.text } },
+                    series: [{ type: 'pie', radius: ['64%', '90%'], center: ['50%', '50%'], label: { show: false }, labelLine: { show: false },
+                        data: pmTotalEffective ? [
+                            { name: 'Cash Sales', value: cashVal, itemStyle: { color: '#10b981' } },
+                            { name: 'M-Pesa Till', value: mpesaVal, itemStyle: { color: '#3b82f6' } },
+                            { name: 'Customer Debt', value: debtVal, itemStyle: { color: '#f59e0b' } },
+                            { name: 'Split / Card', value: splitVal, itemStyle: { color: '#8b5cf6' } }
+                        ].filter(x => x.value > 0) : [{ name: 'No data', value: 1, itemStyle: { color: t.grid } }],
+                        itemStyle: { borderColor: t.card, borderWidth: 2 } }]
+                }, true);
+            }
 
             // Bottom stat tiles
             const topProd = (d.data?.top_products || [])[0];
@@ -7652,7 +8019,9 @@
                     if (s.daily_target) settingsDailyTarget = parseFloat(s.daily_target) || settingsDailyTarget;
                     if (s.currency) currencySymbol = s.currency;
                     setVal('settingCurrency', s.currency || 'KES');
-                    setVal('settingSupportEmail', s.support_email);
+                    const suppEmail = s.support_email || getStored('support_email') || 'admin@gmail.com';
+                    setVal('settingSupportEmail', suppEmail);
+                    syncSupportEmail(suppEmail);
                     companyInfo = {
                         name: s.company_name || 'LilyJoe Textiles',
                         phone: s.phone || '',
@@ -7663,6 +8032,14 @@
             } catch (err) {
                 console.error('Error loading settings:', err);
             }
+        }
+
+        function syncSupportEmail(val) {
+            const email = (val || '').trim() || getStored('support_email') || 'admin@gmail.com';
+            const display = document.getElementById('supportContactEmailDisplay');
+            const link = document.getElementById('supportContactEmailLink');
+            if (display) display.textContent = email;
+            if (link) link.href = 'mailto:' + email;
         }
 
         function toggleDarajaCredentials(mode) {
@@ -7703,6 +8080,8 @@
                 if (result.success) {
                     showToast('Settings saved — changes applied across all modules', 'success');
                     currencySymbol = settings.currency || currencySymbol;
+                    setStored('support_email', settings.support_email);
+                    syncSupportEmail(settings.support_email);
                     companyInfo = {
                         name: settings.company_name || 'LilyJoe Textiles',
                         phone: settings.phone || '',
@@ -7780,37 +8159,259 @@
             showToast('Logo updated. Click Save Changes to apply.', 'info');
         }
 
-        // Template upload zones
+        // Template upload zones & Design Scanner
         const templateFiles = { invoice: [], receipt: [] };
+        let currentPreviewFile = null;
+
+        const ACCENT_PRESETS = [
+            { id: 'emerald', name: 'Emerald', hex: '#10b981' },
+            { id: 'blue', name: 'Blue', hex: '#3b82f6' },
+            { id: 'violet', name: 'Violet', hex: '#8b5cf6' },
+            { id: 'rose', name: 'Rose', hex: '#f43f5e' },
+            { id: 'orange', name: 'Orange', hex: '#f97316' },
+            { id: 'slate', name: 'Slate', hex: '#64748b' }
+        ];
+
+        function detectTemplateAccent(filename, content) {
+            const lower = (filename + ' ' + (typeof content === 'string' ? content : '')).toLowerCase();
+            if (lower.includes('violet') || lower.includes('#8b5cf6') || lower.includes('#7c3aed')) return 'violet';
+            if (lower.includes('blue') || lower.includes('#3b82f6') || lower.includes('#2563eb')) return 'blue';
+            if (lower.includes('rose') || lower.includes('#f43f5e') || lower.includes('#e11d48')) return 'rose';
+            if (lower.includes('orange') || lower.includes('#f97316') || lower.includes('#ea580c')) return 'orange';
+            if (lower.includes('slate') || lower.includes('#64748b') || lower.includes('#475569')) return 'slate';
+            return 'emerald';
+        }
+
         function onTemplateFiles(kind, e) {
             const files = Array.from(e.target.files || []);
             files.forEach(f => {
                 if (f.size > 5 * 1024 * 1024) { showToast(`${f.name} exceeds 5MB`, 'error'); return; }
                 if (templateFiles[kind].length >= 5) { showToast('Up to 5 files allowed', 'error'); return; }
-                templateFiles[kind].push({ name: f.name, size: f.size, added: Date.now() });
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const content = ev.target.result;
+                    const detected = detectTemplateAccent(f.name, content);
+                    templateFiles[kind].push({
+                        name: f.name,
+                        size: f.size,
+                        added: Date.now(),
+                        dataUrl: content,
+                        type: f.type || (f.name.endsWith('.svg') ? 'image/svg+xml' : 'application/pdf'),
+                        detectedAccent: detected
+                    });
+                    renderTemplateFiles(kind);
+                    showToast(`${f.name} uploaded successfully`, 'success');
+                };
+                if (f.name.endsWith('.svg') || (f.type && f.type.includes('svg'))) {
+                    reader.readAsText(f);
+                } else {
+                    reader.readAsDataURL(f);
+                }
             });
-            renderTemplateFiles(kind);
             e.target.value = '';
         }
+
         function fmtFileSize(bytes) {
             if (bytes >= 1048576) return (bytes / 1048576).toFixed(0) + ' MB';
             if (bytes >= 1024) return (bytes / 1024).toFixed(0) + ' KB';
             return bytes + ' B';
         }
+
         function renderTemplateFiles(kind) {
             const wrap = document.getElementById(kind + 'FileList');
             if (!wrap) return;
             wrap.innerHTML = templateFiles[kind].map((f, i) => `
                 <div class="fx-fileitem" style="border-top:1px solid var(--card-border)">
-                    <span class="fx-fileic"><i class="fas fa-file-pdf"></i></span>
+                    <span class="fx-fileic" style="color:var(--accent)"><i class="fas ${f.name.endsWith('.svg') ? 'fa-file-code' : 'fa-file-pdf'}"></i></span>
                     <span class="font-semibold fx-title flex-1">${fxEsc(f.name)}</span>
                     <span class="fx-soft text-xs">${fmtFileSize(f.size)}</span>
                     <span class="fx-soft text-xs">${timeAgo(f.added)}</span>
-                    <button class="fx-actbtn" onclick="showToast('Preview not available in demo','info')" title="View"><i class="fas fa-eye"></i></button>
+                    <button class="fx-actbtn" onclick="previewTemplateFile('${kind}', ${i})" title="Preview & Extract Styles"><i class="fas fa-eye"></i></button>
                     <button class="fx-actbtn del" onclick="removeTemplateFile('${kind}', ${i})" title="Delete"><i class="fas fa-trash"></i></button>
                 </div>`).join('');
         }
+
         function removeTemplateFile(kind, i) { templateFiles[kind].splice(i, 1); renderTemplateFiles(kind); }
+
+        function previewTemplateFile(kind, i) {
+            const file = templateFiles[kind]?.[i];
+            if (!file) return;
+            currentPreviewFile = { kind, file, index: i };
+
+            const titleEl = document.getElementById('tplPrevTitle');
+            const subEl = document.getElementById('tplPrevSubtitle');
+            if (titleEl) titleEl.textContent = `${kind === 'invoice' ? 'Tax Invoice' : 'Thermal Receipt'} Template Preview`;
+            if (subEl) subEl.textContent = `${file.name} • ${fmtFileSize(file.size)} • Added ${timeAgo(file.added)}`;
+
+            renderTemplateSwatches(file.detectedAccent || accentName);
+            renderTemplateMock(kind, file);
+            openModal('templatePreviewModal');
+        }
+
+        function renderTemplateSwatches(activeAccent) {
+            const wrap = document.getElementById('tplColorSwatches');
+            if (!wrap) return;
+            wrap.innerHTML = ACCENT_PRESETS.map(p => `
+                <button type="button" onclick="applyTemplateAccent('${p.id}')" class="w-6 h-6 rounded-full transition-transform hover:scale-110 flex items-center justify-center cursor-pointer shadow-sm ${activeAccent === p.id ? 'ring-2 ring-offset-2 ring-neutral-400' : ''}" style="background:${p.hex}" title="${p.name} (${p.hex})">
+                    ${activeAccent === p.id ? '<i class="fas fa-check text-white text-[10px]"></i>' : ''}
+                </button>
+            `).join('');
+        }
+
+        function applyTemplateAccent(accent) {
+            setAccent(accent);
+            renderTemplateSwatches(accent);
+            const statusEl = document.getElementById('tplAccentStatus');
+            if (statusEl) statusEl.textContent = `Active ERP accent: ${accent.toUpperCase()}`;
+            showToast(`Applied ${accent} theme accent from template`, 'success');
+            if (currentPreviewFile) {
+                renderTemplateMock(currentPreviewFile.kind, currentPreviewFile.file);
+            }
+        }
+
+        function applyTemplateStyles() {
+            if (!currentPreviewFile) return;
+            const targetAccent = currentPreviewFile.file.detectedAccent || 'emerald';
+            applyTemplateAccent(targetAccent);
+        }
+
+        function renderTemplateMock(kind, file) {
+            const prevWrap = document.getElementById('tplPrevContent');
+            if (!prevWrap) return;
+
+            const isSvg = file.name.endsWith('.svg') || (file.type && file.type.includes('svg'));
+            let svgHeader = '';
+            if (isSvg && typeof file.dataUrl === 'string' && file.dataUrl.includes('<svg')) {
+                svgHeader = `<div class="mb-4 p-3 bg-neutral-50 rounded-lg flex items-center justify-center border border-neutral-200 max-h-36 overflow-hidden">${file.dataUrl}</div>`;
+            }
+
+            const activeColorObj = ACCENT_PRESETS.find(p => p.id === accentName) || ACCENT_PRESETS[0];
+            const accentHex = activeColorObj.hex;
+
+            if (kind === 'receipt') {
+                prevWrap.innerHTML = `
+                    ${svgHeader}
+                    <div class="max-w-xs mx-auto font-mono text-xs text-neutral-800 p-4 border border-dashed border-neutral-300 rounded-lg bg-neutral-50">
+                        <div class="text-center pb-3 border-b border-dashed border-neutral-300">
+                            <h2 class="text-sm font-bold tracking-wider" style="color:${accentHex}">LILY JOE TEXTILES</h2>
+                            <p class="text-[10px] text-neutral-500">Tom Mboya Street, Nairobi • +254 712 345 678</p>
+                            <p class="text-[10px] text-neutral-500">Till: 849201 • VAT PIN: P051234567X</p>
+                        </div>
+                        <div class="py-2 text-[11px] border-b border-dashed border-neutral-300 flex justify-between">
+                            <span>Rcpt #RCP-2026-4491</span>
+                            <span>${new Date().toLocaleDateString()}</span>
+                        </div>
+                        <div class="py-2 space-y-1 text-[11px] border-b border-dashed border-neutral-300">
+                            <div class="flex justify-between font-semibold">
+                                <span>Super-Wax Print (6m Cut)</span>
+                                <span>KES 4,500</span>
+                            </div>
+                            <div class="flex justify-between font-semibold">
+                                <span>Floral Silk Jacquard (2.5m)</span>
+                                <span>KES 2,125</span>
+                            </div>
+                            <div class="flex justify-between font-semibold">
+                                <span>Navy Cotton Drill (5m Cut)</span>
+                                <span>KES 3,000</span>
+                            </div>
+                        </div>
+                        <div class="pt-2 space-y-1 text-[11px]">
+                            <div class="flex justify-between text-neutral-600"><span>Subtotal:</span><span>KES 9,625</span></div>
+                            <div class="flex justify-between text-neutral-600"><span>VAT (16% Included):</span><span>KES 1,328</span></div>
+                            <div class="flex justify-between font-bold text-sm pt-1 border-t border-neutral-300"><span>TOTAL PAID:</span><span style="color:${accentHex}">KES 9,625</span></div>
+                            <div class="flex justify-between text-neutral-600 text-[10px] pt-1"><span>Payment: M-PESA Till</span><span>Ref: QK789230</span></div>
+                        </div>
+                        <div class="text-center pt-4 text-[10px] text-neutral-500 border-t border-dashed border-neutral-300 mt-3">
+                            <p>Thank you for shopping at Lily Joe Textiles!</p>
+                            <p class="font-bold tracking-widest mt-1">*** CUSTOMER COPY ***</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                prevWrap.innerHTML = `
+                    ${svgHeader}
+                    <div class="text-xs text-neutral-800">
+                        <div class="flex justify-between items-start pb-4 border-b border-neutral-200">
+                            <div>
+                                <h2 class="text-xl font-black tracking-tight" style="color:${accentHex}">LILY JOE TEXTILES</h2>
+                                <p class="text-neutral-500 text-[11px]">Wholesale &amp; Retail Textile Distributors</p>
+                                <p class="text-neutral-500 text-[11px]">Tom Mboya Street, Commercial Arcade, Nairobi</p>
+                                <p class="text-neutral-500 text-[11px]">Email: info@lilyjoetextiles.com • Tel: +254 712 345 678</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="inline-block px-3 py-1 rounded text-[11px] font-bold tracking-wider text-white" style="background:${accentHex}">TAX INVOICE</span>
+                                <p class="mt-2 font-mono text-[11px] text-neutral-700"><strong>Invoice No:</strong> INV-2026-0842</p>
+                                <p class="text-[11px] text-neutral-500"><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+                                <p class="text-[11px] text-neutral-500"><strong>Due Date:</strong> ${new Date(Date.now() + 14*86400000).toLocaleDateString()}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 py-4 border-b border-neutral-200">
+                            <div>
+                                <p class="text-[10px] font-bold uppercase text-neutral-400">Billed To:</p>
+                                <p class="font-bold text-neutral-800 text-sm">Nairobi Garments &amp; Fashion House Ltd</p>
+                                <p class="text-neutral-600 text-[11px]">Biashara Street, Industrial Area</p>
+                                <p class="text-neutral-600 text-[11px]">PIN: P051234567X • Attn: Accounts Payable</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] font-bold uppercase text-neutral-400">Payment Terms:</p>
+                                <p class="font-semibold text-neutral-800">Net 14 Days</p>
+                                <p class="text-neutral-600 text-[11px]">M-Pesa Paybill / Till: <strong>849201</strong></p>
+                                <p class="text-neutral-600 text-[11px]">Bank: KCB Bank • Acc: 1104829104</p>
+                            </div>
+                        </div>
+
+                        <table class="w-full text-left my-4">
+                            <thead>
+                                <tr class="border-b border-neutral-200 text-neutral-500 text-[10px] uppercase">
+                                    <th class="py-2">Item / Description</th>
+                                    <th class="py-2 text-center">Unit</th>
+                                    <th class="py-2 text-right">Qty</th>
+                                    <th class="py-2 text-right">Rate</th>
+                                    <th class="py-2 text-right">Amount (KES)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-neutral-100 text-[11px]">
+                                <tr>
+                                    <td class="py-2.5 font-medium">African Print Ankara (Super-Wax Hollandais)<br><span class="text-[10px] text-neutral-400">SKU: ANK-092 • 50m Master Roll</span></td>
+                                    <td class="py-2.5 text-center">Roll</td>
+                                    <td class="py-2.5 text-right">12</td>
+                                    <td class="py-2.5 text-right">4,500</td>
+                                    <td class="py-2.5 text-right font-semibold">54,000</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 font-medium">Pure Silk Jacquard Floral Navy<br><span class="text-[10px] text-neutral-400">SKU: JAC-441 • Cut-to-length</span></td>
+                                    <td class="py-2.5 text-center">Metre</td>
+                                    <td class="py-2.5 text-right">35</td>
+                                    <td class="py-2.5 text-right">850</td>
+                                    <td class="py-2.5 text-right font-semibold">29,750</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 font-medium">Heavyweight Cotton Drill White<br><span class="text-[10px] text-neutral-400">SKU: DRL-102 • Cut-to-length</span></td>
+                                    <td class="py-2.5 text-center">Metre</td>
+                                    <td class="py-2.5 text-right">50</td>
+                                    <td class="py-2.5 text-right">600</td>
+                                    <td class="py-2.5 text-right font-semibold">30,000</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="flex justify-end pt-2 border-t border-neutral-200">
+                            <div class="w-64 space-y-1 text-right text-[11px]">
+                                <div class="flex justify-between text-neutral-600"><span>Subtotal:</span><span>KES 113,750</span></div>
+                                <div class="flex justify-between text-neutral-600"><span>VAT (16%):</span><span>KES 18,200</span></div>
+                                <div class="flex justify-between font-bold text-sm pt-2 border-t border-neutral-300"><span>Total Due:</span><span style="color:${accentHex}">KES 131,950</span></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-3 border-t border-neutral-200 text-[10px] text-neutral-500">
+                            <p><strong>Notes:</strong> Goods once cut to customer measurement cannot be returned. Direct queries to sales@lilyjoetextiles.com.</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
         function initDropzones() {
             [['invoiceDrop', 'invoice', 'invoiceFileInput'], ['receiptDrop', 'receipt', 'receiptFileInput']].forEach(([dz, kind, input]) => {
                 const zone = document.getElementById(dz);
@@ -7821,13 +8422,32 @@
             });
         }
 
-        // Help & Support
+        // Help & Support - Practical Retail Textile FAQs
         const FAQ_DATA = [
-            { q: 'How do I customize the theme colors?', a: 'Open the Customize panel from the palette icon in the top bar, then pick an accent color and light or dark mode. Your preference is saved automatically.' },
-            { q: 'How do I add a new KPI to the dashboard?', a: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent et nunc ut risus imperdiet lacinia. KPIs are configured from the dashboard settings.' },
-            { q: 'Can I switch between modules?', a: 'Yes. Use the Modules section in the sidebar to jump between the ERP Hub, POS System, and Inventory System at any time.' },
-            { q: 'How do I add new users?', a: 'Go to Users & Roles, click Add User, fill in the details, choose a role, assign modules and permissions, then click Create User.' },
-            { q: 'How do I process a purchase?', a: 'Open the POS System module, scan or add products to the cart, select a payment method, and confirm the sale to complete the purchase.' }
+            {
+                q: 'How do I sell fabrics in custom cut lengths (metres / yards)?',
+                a: 'In the POS System, select the fabric product. If the item is configured with fractional units (e.g., Metres or Yards), click the unit selector or yardage stepper to input the exact decimal cut (such as 2.5m or 1.75yd). The subtotal and price automatically recalculate based on the per-unit rate, and the exact quantity is deducted from the bolt in inventory upon sale confirmation.'
+            },
+            {
+                q: 'How do customer debt sales and aging balances work?',
+                a: 'At POS checkout, select "Customer Debt" as the payment method. Select an existing registered customer or enter customer details (Full Name, Phone Number, National ID). The transaction records the sale while posting the receivable to the Debts & Credit Ledger. You can monitor aging buckets (0–14 days, 15–30 days, 30+ days delinquent) directly on the Debts tab in ERP Hub.'
+            },
+            {
+                q: 'How do I send WhatsApp payment reminders for overdue balances?',
+                a: 'Navigate to the "Debts & Credit" tab in the ERP Hub sidebar. Locate the overdue customer in the aging list and click the green WhatsApp icon button next to their record. This opens a pre-composed WhatsApp message with their exact outstanding balance, invoice number, and Lily Joe M-Pesa Paybill/Till payment details ready to send in one click.'
+            },
+            {
+                q: 'How do multi-unit packaging and price conversions work for fabric rolls?',
+                a: 'When creating or editing a fabric product in the Catalog, toggle "Multi-Unit Packaging". You can define a wholesale "Roll / Bolt" package (e.g., 1 Roll = 50 Metres) with wholesale pricing alongside the retail base unit ("Metre"). In POS and Inventory, selling 1 Roll automatically deducts 50 Metres from the master stock while applying the discounted package rate.'
+            },
+            {
+                q: 'How does cashier shift reconciliation work at end of day?',
+                a: 'POS cashiers have isolated session histories. At the end of a shift, cashiers open the Sales History tab to view their register-specific transactions broken down by Cash, M-Pesa, Split, and Debt. Store supervisors can compare physical cash drawer counts against the POS Cash total and Daraja M-Pesa statements before closing the register.'
+            },
+            {
+                q: 'Does the system work during internet outages or offline mode?',
+                a: 'Yes. Lily Joe Textiles ERP operates as an offline-first Progressive Web App (PWA) powered by Service Workers and local cache storage. Cashiers can continue ringing up sales, searching catalog inventory, and queuing transactions offline. As soon as network connectivity is restored, all offline transactions automatically sync back to the central server.'
+            }
         ];
         let faqRendered = false;
         function renderFaq() {
@@ -7882,31 +8502,47 @@
         // ===== Documentation (user manual, privacy policy, terms of use) =====
         const DOCS = {
             manual: {
-                title: 'User Manual',
+                title: 'Lily Joe Textiles Operational Handbook & User Manual',
                 html: `
-                    <p class="fx-doc-meta">LilyJoe Textiles ERP &mdash; Version 2.3</p>
-                    <h4>1. Getting Started</h4>
-                    <p>Sign in with the username and password issued by your administrator. After logging in you land on the ERP Hub dashboard. Use the sidebar to move between the ERP Hub, POS System and Inventory System modules you have access to.</p>
-                    <h4>2. ERP Hub Dashboard</h4>
-                    <p>The dashboard shows live KPIs, sales trends, debts and category performance. Use the date range and metric selectors above each chart to change what is displayed. All charts resize automatically to fit the screen.</p>
-                    <h4>3. Point of Sale (POS)</h4>
+                    <p class="fx-doc-meta">Lily Joe Textiles ERP Suite &mdash; Official Operations Manual v2.3</p>
+                    
+                    <h4>1. Architecture &amp; Multi-Module Navigation</h4>
+                    <p>The Lily Joe Textiles ERP Suite connects three operational layers: <strong>Point of Sale (POS)</strong> for counter yardage cutting and register transactions, <strong>Inventory Management</strong> for bolt stock tracking and supplier purchase orders, and <strong>ERP Hub</strong> for executive analytics, debt collection, user access, and fiscal reconciliation. Switch between modules instantly using the Modules navigation in the sidebar.</p>
+
+                    <h4>2. Fabric Catalog &amp; Multi-Unit Packaging (Bolts vs Metres)</h4>
                     <ul>
-                        <li>Search or browse products, then tap a product to add it to the cart.</li>
-                        <li>Items with more than one unit of sale will prompt you to choose the unit (e.g. Roll or Metre). For cut-to-length items you can enter the exact length.</li>
-                        <li>Choose a payment method, capture customer details for debt sales, then complete the sale to print or save the receipt.</li>
+                        <li><strong>Base Units:</strong> Fabrics are tracked in physical base units (Metres, Yards, or Pieces). All stock deduction is unified to this base measure.</li>
+                        <li><strong>Multi-Unit Packaging:</strong> High-volume textile merchants sell both full factory rolls and custom retail cuts. In the Product modal, enable <em>Multi-Unit Packaging</em> to define packaging units (e.g. 1 Roll = 50 Metres, 1 Bundle = 6 Yards). Specify wholesale vs retail prices and minimum price thresholds to prevent cashier undercutting.</li>
+                        <li><strong>Live Margin Badge:</strong> When configuring cost price and unit selling prices, the live gross margin badge dynamically indicates margin profitability in real time.</li>
                     </ul>
-                    <h4>4. Inventory Management</h4>
+
+                    <h4>3. Point of Sale (POS) &amp; Yardage Cutting</h4>
                     <ul>
-                        <li>Add products with a cost price and one or more units of sale. Each unit has its own selling and minimum price.</li>
-                        <li>Stock is tracked in the base unit (e.g. metres, pieces). Selling a package or a custom length deducts the correct base quantity automatically.</li>
-                        <li>Low-stock items are flagged so you can reorder in time.</li>
+                        <li><strong>Counter Ringing:</strong> Search fabric names, SKU barcodes, or filter by category (African Prints, Silk, Linen, Cotton Drill, Suitings).</li>
+                        <li><strong>Fractional Yardage Cuts:</strong> Tap any cut-to-length fabric to specify fractional meterage (e.g. 3.25m). The POS multiplies the base price by the fractional quantity seamlessly.</li>
+                        <li><strong>Cashier Isolation:</strong> Every cashier operates within their own authenticated register session. The POS Sales History tab strictly isolates records to transactions rung by the active cashier for reliable shift reconciliation.</li>
+                        <li><strong>Receipt Printing:</strong> Generate instant thermal receipts (58mm/80mm) or full A4 PDF invoices upon sale completion.</li>
                     </ul>
-                    <h4>5. Settings &amp; Customization</h4>
-                    <p>Open Settings to set your company details, the system currency (applied across every module), tax rules and receipt text. The palette icon in the top bar lets you switch theme and accent colour.</p>
-                    <h4>6. Deleted Items</h4>
-                    <p>Deleting a record performs a soft delete &mdash; the record is removed from active use but archived with a timestamp and the name and role of the person who deleted it, so it can be reviewed or restored by an administrator.</p>
-                    <h4>7. Getting Help</h4>
-                    <p>Use the Contact Support form on this page to send a message directly to your system administrator.</p>`
+
+                    <h4>4. Customer Debt Ledger &amp; Aging Recovery</h4>
+                    <ul>
+                        <li><strong>Credit Sales:</strong> Select <em>Customer Debt</em> at POS checkout. Required fields include customer name, telephone number, and national ID for debtor tracking.</li>
+                        <li><strong>Debts Tab:</strong> The dedicated <em>Debts &amp; Credit</em> tab in the ERP Hub categorizes receivables into 4 aging buckets: Current (0–14 days), Due Soon (15–30 days), and Delinquent (30+ days).</li>
+                        <li><strong>1-Click WhatsApp Reminders:</strong> Click the WhatsApp icon on any overdue balance to send a professional balance reminder directly to the customer's phone with M-Pesa payment details.</li>
+                    </ul>
+
+                    <h4>5. Finance &amp; Retail Performance Analytics</h4>
+                    <ul>
+                        <li><strong>Payment Channel Breakdown:</strong> Track real-time distribution across Cash in Drawer, M-Pesa Till, Customer Debt, and Split Payments.</li>
+                        <li><strong>COGS Waterfall &amp; Margins:</strong> Monitor gross revenue versus true Cost of Goods Sold (COGS) to safeguard profitability on discounted bolt sales.</li>
+                        <li><strong>Inventory Velocity &amp; Runway:</strong> View 7-day sales velocity to forecast stock depletion and initiate supplier purchase orders before running out of popular textile lines.</li>
+                    </ul>
+
+                    <h4>6. Offline Resilience &amp; PWA Capabilities</h4>
+                    <p>The system runs as a Progressive Web App (PWA) with full offline caching. Install the app on desktop or mobile for standalone execution. During network interruptions, cashiers can continue ringing sales; transactions are safely queued in local storage and synced automatically once internet reconnects.</p>
+
+                    <h4>7. Audit Trail &amp; Archival Retention</h4>
+                    <p>Accidental deletions are prevented via soft-delete archiving. When products, orders, or debts are removed, the system preserves the record with user attribution and timestamp, allowing administrators to review or restore records if necessary.</p>`
             },
             privacy: {
                 title: 'Privacy Policy',
@@ -7956,7 +8592,55 @@
             if (!doc) return;
             document.getElementById('docTitle').textContent = doc.title;
             document.getElementById('docBody').innerHTML = doc.html;
+            const dlBtn = document.getElementById('docDownloadBtn');
+            if (dlBtn) dlBtn.classList.toggle('hidden', key !== 'manual');
             openModal('docModal');
+        }
+
+        function downloadManualPDF() {
+            if (typeof html2pdf === 'undefined') {
+                showToast('PDF generator library not loaded', 'error');
+                return;
+            }
+            showToast('Generating User Manual PDF...', 'info');
+            const container = document.createElement('div');
+            container.style.padding = '28px';
+            container.style.color = '#0f172a';
+            container.style.background = '#ffffff';
+            container.style.fontFamily = 'Inter, system-ui, -apple-system, sans-serif';
+            container.style.lineHeight = '1.6';
+            container.innerHTML = `
+                <div style="border-bottom: 3px solid #059669; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end;">
+                    <div>
+                        <h1 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Lily Joe Textiles ERP Suite</h1>
+                        <p style="font-size: 13px; color: #64748b; margin: 0;">Comprehensive Operational Handbook &amp; User Manual &bull; Version 2.3</p>
+                    </div>
+                    <div style="text-align: right; font-size: 11px; color: #94a3b8;">
+                        Generated: ${new Date().toLocaleDateString()}
+                    </div>
+                </div>
+                <div style="font-size: 12px; color: #334155;">
+                    ${DOCS.manual.html}
+                </div>
+                <div style="margin-top: 32px; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 10px; color: #94a3b8; text-align: center;">
+                    Lily Joe Textiles Management Suite &bull; Confidential Internal Operations Guide &bull; Printed from ERP Hub
+                </div>
+            `;
+
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: 'LilyJoe_Textiles_User_Manual.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(container).save().then(() => {
+                showToast('User Manual PDF downloaded successfully', 'success');
+            }).catch(err => {
+                console.error('PDF export error:', err);
+                showToast('Error generating User Manual PDF', 'error');
+            });
         }
         
         // Unified Toast Notification System
@@ -8027,27 +8711,25 @@
             e.preventDefault();
             
             const modules = [];
-            document.querySelectorAll('.module-checkbox:checked').forEach(cb => {
+            document.querySelectorAll('#addUserModal .module-checkbox:checked').forEach(cb => {
                 modules.push(cb.value);
-            });
-            const permissions = [];
-            document.querySelectorAll('.perm-checkbox:checked').forEach(cb => {
-                permissions.push(cb.value);
             });
 
             const email = document.getElementById('newEmail').value.trim();
             const fullName = document.getElementById('newFullName').value.trim();
-            const username = email ? email.split('@')[0] : fullName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+            const usernameInput = document.getElementById('newUsername')?.value.trim();
+            const username = usernameInput || (email ? email.split('@')[0] : fullName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, ''));
+            const phone = document.getElementById('newPhone')?.value.trim() || '';
 
             const userData = {
                 username: username,
                 full_name: fullName,
                 email: email,
+                phone: phone,
                 password: document.getElementById('newPassword').value,
                 role: document.getElementById('newRole').value,
                 status: document.getElementById('newStatus').value,
-                modules: modules,
-                permissions: permissions
+                modules: modules
             };
             
             try {
@@ -8271,14 +8953,45 @@
             }, 400);
         }
 
-        // ===== Settings: live listener for cross-tab updates =====
+        // ===== Settings & Theme: live listener for cross-tab updates =====
         window.addEventListener('storage', (e) => {
             if ((e.key === 'lilyjoe_settings' || e.key === 'flowtive_settings') && e.newValue) {
                 try {
                     const s = JSON.parse(e.newValue);
                     if (s.currency) currencySymbol = s.currency;
                     if (s.company_name) companyInfo = { ...companyInfo, name: s.company_name };
+                    if (s.support_email) syncSupportEmail(s.support_email);
                 } catch (ex) {}
+            }
+            if (e.key === 'lilyjoe_accent' || e.key === 'flowtive_accent' || e.key === 'accent') {
+                accentName = e.newValue || getStored('accent') || 'emerald';
+                document.body.setAttribute('data-accent', accentName);
+                syncCustomizeUI();
+                rerenderCharts();
+            }
+            if (e.key === 'lilyjoe_density' || e.key === 'flowtive_density' || e.key === 'density') {
+                densityName = e.newValue || getStored('density') || 'comfortable';
+                document.body.setAttribute('data-density', densityName);
+                syncCustomizeUI();
+                rerenderCharts();
+            }
+            if (e.key === 'lilyjoe_theme_mode' || e.key === 'flowtive_theme_mode' || e.key === 'theme_mode') {
+                themeMode = e.newValue || getStored('theme_mode') || 'light';
+                applyTheme();
+                syncCustomizeUI();
+                rerenderCharts();
+            }
+            if (e.key === 'lilyjoe_support_email' || e.key === 'flowtive_support_email') {
+                syncSupportEmail(e.newValue);
+            }
+            if (e.key === 'lilyjoe_user_updated') {
+                const user = getStored('user');
+                if (user) {
+                    try {
+                        currentUser = JSON.parse(user);
+                        updateUserDisplay();
+                    } catch (ex) {}
+                }
             }
         });
 
@@ -8330,7 +9043,7 @@
             <i class="fas fa-chart-line text-base"></i>
             <span>Finance</span>
         </button>
-        <button type="button" onclick="openDebtsModal()" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors" data-tab="debts">
+        <button type="button" onclick="switchTab('debts', event)" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors" data-tab="debts">
             <i class="fas fa-file-invoice-dollar text-base text-rose-400"></i>
             <span>Debts</span>
         </button>

@@ -339,14 +339,61 @@
         .dark .pos-cust-opt.active { border-color:#10b981; background:rgba(16,185,129,.15); color:#34d399; }
         .pos-swatch { width:26px; height:26px; border-radius:50%; flex-shrink:0; }
 
-        /* Accent color variables (shared with ERP hub via data-accent attribute) */
-        body { --accent:#10b981; --accent-strong:#059669; --accent-soft:rgba(16,185,129,.12); }
-        body[data-accent="emerald"] { --accent:#10b981; --accent-strong:#059669; --accent-soft:rgba(16,185,129,.12); }
-        body[data-accent="blue"]    { --accent:#3b82f6; --accent-strong:#2563eb; --accent-soft:rgba(59,130,246,.12); }
-        body[data-accent="violet"]  { --accent:#8b5cf6; --accent-strong:#7c3aed; --accent-soft:rgba(139,92,246,.12); }
-        body[data-accent="rose"]    { --accent:#f43f5e; --accent-strong:#e11d48; --accent-soft:rgba(244,63,94,.12); }
-        body[data-accent="orange"]  { --accent:#f97316; --accent-strong:#ea580c; --accent-soft:rgba(249,115,22,.12); }
-        body[data-accent="slate"]   { --accent:#64748b; --accent-strong:#475569; --accent-soft:rgba(100,116,139,.14); }
+        /* Accent color variables (shared across ERP Hub, Inventory, POS) */
+        :root, body { 
+            --accent: #10b981; 
+            --accent-strong: #059669; 
+            --accent-soft: rgba(16,185,129,.12); 
+            --accent-ring: rgba(16,185,129,.30); 
+            --pad: 1.25rem;
+        }
+        body[data-accent="emerald"] { --accent:#10b981; --accent-strong:#059669; --accent-soft:rgba(16,185,129,.12); --accent-ring:rgba(16,185,129,.30); }
+        body[data-accent="blue"]    { --accent:#3b82f6; --accent-strong:#2563eb; --accent-soft:rgba(59,130,246,.12); --accent-ring:rgba(59,130,246,.30); }
+        body[data-accent="violet"]  { --accent:#8b5cf6; --accent-strong:#7c3aed; --accent-soft:rgba(139,92,246,.12); --accent-ring:rgba(139,92,246,.30); }
+        body[data-accent="rose"]    { --accent:#f43f5e; --accent-strong:#e11d48; --accent-soft:rgba(244,63,94,.12); --accent-ring:rgba(244,63,94,.30); }
+        body[data-accent="orange"]  { --accent:#f97316; --accent-strong:#ea580c; --accent-soft:rgba(249,115,22,.12); --accent-ring:rgba(249,115,22,.30); }
+        body[data-accent="slate"]   { --accent:#64748b; --accent-strong:#475569; --accent-soft:rgba(100,116,139,.14); --accent-ring:rgba(100,116,139,.30); }
+
+        /* Density */
+        body[data-density="compact"]     { --pad: 0.85rem; }
+        body[data-density="comfortable"] { --pad: 1.25rem; }
+        body[data-density="spacious"]    { --pad: 1.65rem; }
+
+        /* Cross-Module Accent Bindings across buttons, typography, active states */
+        .btn-primary, button.btn-primary,
+        .bg-emerald-600, .bg-emerald-500,
+        .category-chip.active, .pos-cust-opt.active, .view-btn.active, .pos-tab.active::after {
+            background-color: var(--accent) !important;
+            color: #ffffff !important;
+            border-color: var(--accent) !important;
+        }
+        .pos-tab.active {
+            color: var(--accent) !important;
+        }
+        .btn-primary:hover, button.btn-primary:hover,
+        .bg-emerald-600:hover, .bg-emerald-700 {
+            background-color: var(--accent-strong) !important;
+        }
+        .accent-text,
+        .text-emerald-600, .text-emerald-500, .text-emerald-700 {
+            color: var(--accent) !important;
+        }
+        .accent-border,
+        .border-emerald-500, .border-emerald-600 {
+            border-color: var(--accent) !important;
+        }
+        .accent-soft-bg,
+        .bg-emerald-50, .dark .bg-emerald-900\/20, .dark .bg-emerald-900\/30, .dark .bg-emerald-950\/40, .dark .bg-emerald-950\/60 {
+            background-color: var(--accent-soft) !important;
+        }
+        .accent-ring:focus,
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 2px var(--accent-ring) !important;
+        }
+        input[type="checkbox"]:checked, input[type="radio"]:checked {
+            accent-color: var(--accent) !important;
+        }
 
         /* Receipt */
         .receipt { font-family: 'Courier New', monospace; font-size: 12px; line-height: 1.5; }
@@ -573,7 +620,7 @@
                                 <i class="fas fa-check text-[10px]"></i> Mark all read
                             </button>
                         </div>
-                        <div id="posNotifList" class="max-h-72 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800">
+                        <div id="posNotifList" class="max-h-80 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800">
                             <div class="p-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/60 transition cursor-pointer flex gap-3">
                                 <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 text-xs">
                                     <i class="fas fa-shopping-cart"></i>
@@ -615,7 +662,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="px-4 py-2.5 text-center border-t border-neutral-100 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800/50">
+                        <div id="posNotifFooter" class="px-4 py-2.5 text-center border-t border-neutral-100 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-800/50">
                             <a href="erp-hub.html#notifications" class="text-xs text-neutral-600 dark:text-neutral-300 hover:text-emerald-600 dark:hover:text-emerald-400 font-medium">View all notifications</a>
                         </div>
                     </div>
@@ -625,8 +672,9 @@
                 <span class="text-xs text-neutral-300 font-mono hidden md:block" id="liveClock">00:00:00</span>
 
                 <!-- Network Status Dot -->
-                <div class="flex items-center" title="System Online">
+                <div class="flex items-center gap-1.5" title="System Online">
                     <span class="status-dot status-online" id="networkStatus"></span>
+                    <span class="hidden" id="networkText">Online</span>
                 </div>
 
                 <!-- User Dropdown Pill -->
@@ -805,8 +853,8 @@
                         </div>
                         <div class="flex items-center gap-2 flex-shrink-0">
                             <div class="flex items-center bg-white dark:bg-neutral-800 p-1 rounded-lg border border-neutral-200 dark:border-neutral-700">
-                                <button class="view-btn active px-2 py-1 rounded text-xs" title="Table View"><i class="fas fa-th-large"></i></button>
-                                <button class="view-btn px-2 py-1 rounded text-xs text-neutral-400" title="List View"><i class="fas fa-list"></i></button>
+                                <button id="historyViewTableBtn" onclick="setHistoryView('table')" class="view-btn active px-2.5 py-1 rounded text-xs flex items-center gap-1.5" title="Table View"><i class="fas fa-table"></i><span class="hidden sm:inline">Table</span></button>
+                                <button id="historyViewGridBtn" onclick="setHistoryView('grid')" class="view-btn px-2.5 py-1 rounded text-xs text-neutral-400 flex items-center gap-1.5" title="Grid View"><i class="fas fa-th-large"></i><span class="hidden sm:inline">Grid</span></button>
                             </div>
                             <button onclick="exportSalesHistoryCSV()" class="py-2 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
                                 <i class="fas fa-arrow-up-from-bracket"></i> Export
@@ -814,7 +862,7 @@
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto">
+                    <div id="historyTableView" class="overflow-x-auto">
                         <table class="hist-table">
                             <thead>
                                 <tr>
@@ -830,6 +878,12 @@
                                 <tr><td colspan="6" class="text-center py-10 text-neutral-500"><i class="fas fa-spinner fa-spin mr-2"></i>Loading history...</td></tr>
                             </tbody>
                         </table>
+                    </div>
+
+                    <div id="historyGridView" class="hidden p-5">
+                        <div id="historyGridList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Populated dynamically -->
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1143,8 +1197,8 @@
             <div>
                 <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-100 mb-3">Default View</p>
                 <div class="grid grid-cols-2 gap-3">
-                    <button onclick="setViewMode('grid');savePosCustomize();syncCustomizeUI();showToast('Default view set to Grid','success')" class="pos-cust-opt" id="posCustViewGrid"><i class="fas fa-th-large text-base"></i>Grid</button>
-                    <button onclick="setViewMode('list');savePosCustomize();syncCustomizeUI();showToast('Default view set to List','success')" class="pos-cust-opt" id="posCustViewList"><i class="fas fa-list text-base"></i>List</button>
+                    <button onclick="setPosDefaultView('grid')" class="pos-cust-opt" id="posCustViewGrid"><i class="fas fa-th-large text-base"></i>Grid</button>
+                    <button onclick="setPosDefaultView('list')" class="pos-cust-opt" id="posCustViewList"><i class="fas fa-list text-base"></i>List</button>
                 </div>
             </div>
             <button onclick="resetCustomize()" class="w-full py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-600 text-sm font-medium text-neutral-700 dark:text-neutral-300">Reset to Defaults</button>
@@ -1179,39 +1233,67 @@
         </div>
     </div>
 
-    <!-- User Settings Modal -->
+    <!-- User Settings Modal (Responsive Edit Profile matching ERP Hub & Inventory) -->
     <div id="userSettingsModal" class="modal" onclick="if(event.target===this)closeModal('userSettingsModal')">
-        <div class="modal-content w-full max-w-md p-6 m-4">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Account Settings</h3>
-                <button onclick="closeModal('userSettingsModal')" class="text-neutral-500 hover:text-neutral-700">
+        <div class="modal-content w-full max-w-md p-6 m-4 rounded-2xl shadow-xl">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-neutral-100 dark:border-neutral-800">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-neutral-900 dark:text-neutral-100">Edit Profile</h3>
+                    <p class="text-xs text-neutral-500 dark:text-neutral-400">Update your account information and avatar.</p>
+                </div>
+                <button onclick="closeModal('userSettingsModal')" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-            <form id="userSettingsForm" class="space-y-4">
-                <!-- Profile picture upload -->
-                <!-- Removed profile picture upload functionality -->
-                <div>
-                    <label class="block text-sm text-neutral-600 dark:text-neutral-400 mb-2">Full Name</label>
-                    <input type="text" id="settingsName" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg">
+
+            <!-- Avatar Preview & Change Photo Button -->
+            <div class="flex items-center gap-4 mb-5 p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-100 dark:border-neutral-700/60">
+                <div class="relative">
+                    <div id="settingsAvatarPreview" class="w-14 h-14 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xl font-bold overflow-hidden shadow-inner border-2 border-white dark:border-neutral-700">
+                        <span id="settingsAvatarText">U</span>
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-sm text-neutral-600 dark:text-neutral-400 mb-2">Email</label>
-                    <input type="email" id="settingsEmail" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg">
+                    <button type="button" onclick="document.getElementById('settingsAvatarInput').click()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-700 shadow-sm transition active:scale-95 flex items-center gap-1.5">
+                        <i class="fas fa-camera text-neutral-400"></i> Change Photo
+                    </button>
+                    <input type="file" id="settingsAvatarInput" accept="image/*" class="hidden" onchange="handleProfileImageSelect(event)">
+                    <p class="text-[11px] text-neutral-400 mt-1">PNG, JPG or GIF. Max 2MB.</p>
                 </div>
-                <!-- Added phone field -->
+            </div>
+
+            <form id="userSettingsForm" onsubmit="saveUserProfile(event)" class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">First Name *</label>
+                        <input type="text" id="settingsFirstName" required class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg text-sm" placeholder="e.g. Caleb">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Last Name</label>
+                        <input type="text" id="settingsLastName" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg text-sm" placeholder="e.g. Magaju">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Username *</label>
+                        <input type="text" id="settingsUsername" required class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg text-sm" placeholder="username">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Phone Number</label>
+                        <input type="tel" id="settingsPhone" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg text-sm" placeholder="0712345678">
+                    </div>
+                </div>
                 <div>
-                    <label class="block text-sm text-neutral-600 dark:text-neutral-400 mb-2">Phone</label>
-                    <input type="tel" id="settingsPhone" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg" placeholder="+254 700 000000">
+                    <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Email Address</label>
+                    <input type="email" id="settingsEmail" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg text-sm" placeholder="user@example.com">
                 </div>
-                <hr class="border-neutral-200 dark:border-neutral-700">
                 <div>
-                    <label class="block text-sm text-neutral-600 dark:text-neutral-400 mb-2">New Password (leave blank to keep current)</label>
-                    <input type="password" id="settingsNewPassword" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg" placeholder="Enter new password">
+                    <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">New Password <span class="text-neutral-400 font-normal">(leave blank to keep current)</span></label>
+                    <input type="password" id="settingsNewPassword" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg text-sm" placeholder="••••••••">
                 </div>
-                <div class="flex gap-3">
-                    <button type="button" onclick="closeModal('userSettingsModal')" class="flex-1 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800">Cancel</button>
-                    <button type="submit" class="flex-1 py-2 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 rounded-lg font-medium">Save Changes</button>
+                <div class="flex gap-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+                    <button type="button" onclick="closeModal('userSettingsModal')" class="flex-1 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition">Cancel</button>
+                    <button type="submit" class="flex-1 py-2.5 btn-primary text-white rounded-xl text-sm font-semibold shadow-sm transition active:scale-95">Save Changes</button>
                 </div>
             </form>
         </div>
@@ -1490,38 +1572,57 @@
         function setThemeMode(mode) {
             themeMode = mode;
             setStored('theme_mode', mode);
+            setStored('theme', mode);
+            localStorage.setItem('lilyjoe_theme_mode', mode);
             applyTheme(); syncCustomizeUI();
         }
         function setAccent(name) {
             accentName = name;
             setStored('accent', name);
+            localStorage.setItem('lilyjoe_accent', name);
             document.body.setAttribute('data-accent', name);
             syncCustomizeUI();
         }
         function setDensity(name) {
             densityName = name;
             setStored('density', name);
+            localStorage.setItem('lilyjoe_density', name);
             document.body.setAttribute('data-density', name);
             syncCustomizeUI();
+        }
+        function setPosDefaultView(mode) {
+            setStored('pos_default_view', mode);
+            setStored('pos_view_mode', mode);
+            setViewMode(mode);
+            savePosCustomize();
+            syncCustomizeUI();
+            showToast(`Default view set to ${mode === 'grid' ? 'Grid' : 'List'}`, 'success');
         }
         function syncCustomizeUI() {
             document.querySelectorAll('#posCustTheme [data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === themeMode));
             document.querySelectorAll('#posCustColor [data-accent]').forEach(b => b.classList.toggle('active', b.dataset.accent === accentName));
             document.querySelectorAll('#posCustDensity [data-density]').forEach(b => b.classList.toggle('active', b.dataset.density === densityName));
+            const activeView = getStored('pos_default_view') || viewMode || 'grid';
             const vg = document.getElementById('posCustViewGrid'); const vl = document.getElementById('posCustViewList');
-            if (vg) vg.classList.toggle('active', viewMode === 'grid');
-            if (vl) vl.classList.toggle('active', viewMode === 'list');
+            if (vg) vg.classList.toggle('active', activeView === 'grid');
+            if (vl) vl.classList.toggle('active', activeView === 'list');
         }
         function openCustomize() {
-            document.getElementById('posCustOverlay').classList.add('active');
-            document.getElementById('posCustPanel').classList.add('active');
+            const overlay = document.getElementById('posCustOverlay');
+            const panel = document.getElementById('posCustPanel');
+            if (overlay) overlay.classList.add('active');
+            if (panel) panel.classList.add('active');
+            loadPosCustomize();
         }
         function closeCustomize() {
-            document.getElementById('posCustOverlay').classList.remove('active');
-            document.getElementById('posCustPanel').classList.remove('active');
+            const overlay = document.getElementById('posCustOverlay');
+            const panel = document.getElementById('posCustPanel');
+            if (overlay) overlay.classList.remove('active');
+            if (panel) panel.classList.remove('active');
         }
         function resetCustomize() {
             setThemeMode('light'); setAccent('emerald'); setDensity('comfortable');
+            setPosDefaultView('grid');
             showToast('Reset to defaults', 'success');
         }
 
@@ -1535,21 +1636,150 @@
             }
             currentUser = JSON.parse(user);
             updateUserDisplay();
+            updateNotificationVisibility();
             updateModuleDropdown();
             loadStats();
         }
 
+        function updateNotificationVisibility() {
+            let hasErpAccess = false;
+            if (currentUser) {
+                if (currentUser.role === 'Super Admin' || currentUser.role === 'Admin' || currentUser.role === 'superadmin' || currentUser.role === 'admin') {
+                    hasErpAccess = true;
+                } else {
+                    let modules = currentUser.modules || [];
+                    if (typeof modules === 'string') {
+                        try { modules = JSON.parse(modules); } catch(e) { modules = modules.split(',').map(m => m.trim()); }
+                    }
+                    if (Array.isArray(modules)) {
+                        hasErpAccess = modules.map(m => String(m).toLowerCase()).includes('erp');
+                    }
+                }
+            }
+            const footer = document.getElementById('posNotifFooter');
+            if (footer) {
+                footer.style.display = hasErpAccess ? 'block' : 'none';
+            }
+        }
+
         function updateUserDisplay() {
-            const name = currentUser.full_name || currentUser.username;
-            document.getElementById('userName').textContent = name;
-            document.getElementById('dropdownUserName').textContent = name;
-            document.getElementById('dropdownUserRole').textContent = currentUser.role;
-            document.getElementById('cashierName').textContent = name;
+            if (!currentUser) return;
+            const displayName = currentUser.full_name || currentUser.name || currentUser.username || 'User';
+            const initial = displayName.charAt(0).toUpperCase();
             
-            // Populate settings modal fields
-            document.getElementById('settingsName').value = currentUser.full_name || '';
-            document.getElementById('settingsEmail').value = currentUser.email || '';
-            document.getElementById('settingsPhone').value = currentUser.phone || '';
+            const uName = document.getElementById('userName');
+            if (uName) uName.textContent = displayName;
+            const dName = document.getElementById('dropdownUserName');
+            if (dName) dName.textContent = displayName;
+            const dRole = document.getElementById('dropdownUserRole');
+            if (dRole) dRole.textContent = currentUser.role || 'User';
+            const cName = document.getElementById('cashierName');
+            if (cName) cName.textContent = displayName;
+            const uInit = document.getElementById('userInitial');
+            if (uInit) uInit.textContent = initial;
+
+            const userAvatars = document.querySelectorAll('.user-avatar');
+            userAvatars.forEach(av => {
+                if (currentUser.profile_image) {
+                    av.innerHTML = `<img src="${currentUser.profile_image}" class="w-full h-full object-cover rounded-full" alt="Avatar">`;
+                } else {
+                    av.innerHTML = `<span>${initial}</span>`;
+                }
+            });
+        }
+
+        // ===== User Edit Profile Support =====
+        let pendingProfileImage = null;
+
+        function populateUserSettings() {
+            if (!currentUser) return;
+            const names = (currentUser.full_name || currentUser.name || '').trim().split(' ');
+            const first = currentUser.first_name || names[0] || '';
+            const last = currentUser.last_name || names.slice(1).join(' ') || '';
+            const fn = document.getElementById('settingsFirstName');
+            if (fn) fn.value = first;
+            const ln = document.getElementById('settingsLastName');
+            if (ln) ln.value = last;
+            const un = document.getElementById('settingsUsername');
+            if (un) un.value = currentUser.username || '';
+            const ph = document.getElementById('settingsPhone');
+            if (ph) ph.value = currentUser.phone || '';
+            const em = document.getElementById('settingsEmail');
+            if (em) em.value = currentUser.email || '';
+            const pw = document.getElementById('settingsNewPassword');
+            if (pw) pw.value = '';
+            pendingProfileImage = currentUser.profile_image || null;
+            renderSettingsAvatarPreview();
+        }
+
+        function renderSettingsAvatarPreview() {
+            const preview = document.getElementById('settingsAvatarPreview');
+            if (!preview) return;
+            if (pendingProfileImage) {
+                preview.innerHTML = `<img src="${pendingProfileImage}" class="w-full h-full object-cover rounded-full" alt="Profile">`;
+            } else {
+                const name = (document.getElementById('settingsFirstName')?.value || currentUser.full_name || currentUser.username || 'U').trim();
+                preview.innerHTML = `<span id="settingsAvatarText">${name.charAt(0).toUpperCase()}</span>`;
+            }
+        }
+
+        function handleProfileImageSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Image size exceeds 2MB limit', 'warning');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                pendingProfileImage = e.target.result;
+                renderSettingsAvatarPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveUserProfile(e) {
+            if (e) e.preventDefault();
+            const first = document.getElementById('settingsFirstName')?.value.trim() || '';
+            const last = document.getElementById('settingsLastName')?.value.trim() || '';
+            const fullName = `${first} ${last}`.trim() || first;
+            const username = document.getElementById('settingsUsername')?.value.trim() || currentUser.username;
+            const phone = document.getElementById('settingsPhone')?.value.trim() || '';
+            const email = document.getElementById('settingsEmail')?.value.trim() || '';
+            const newPwd = document.getElementById('settingsNewPassword')?.value || '';
+
+            const data = {
+                id: currentUser.id,
+                full_name: fullName,
+                first_name: first,
+                last_name: last,
+                username: username,
+                phone: phone,
+                email: email
+            };
+            if (pendingProfileImage) data.profile_image = pendingProfileImage;
+            if (newPwd) data.password = newPwd;
+
+            currentUser = { ...currentUser, ...data };
+            setStored('user', JSON.stringify(currentUser));
+            localStorage.setItem('lilyjoe_user_updated', Date.now());
+            window.dispatchEvent(new Event('storage'));
+            updateUserDisplay();
+            closeModal('userSettingsModal');
+            showToast('Profile updated successfully', 'success');
+
+            try {
+                await fetch(`${API_BASE}/users/index.php`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+            } catch (err) {
+                console.warn('[User Profile Sync]', err);
+            }
         }
 
         function logout() {
@@ -1562,7 +1792,8 @@
 
         // Clock
         function updateClock() { // Renamed from initClock for consistency
-            document.getElementById('liveClock').textContent = new Date().toLocaleTimeString();
+            const clockEl = document.getElementById('liveClock');
+            if (clockEl) clockEl.textContent = new Date().toLocaleTimeString();
         }
 
         // Network
@@ -1638,6 +1869,9 @@
             const modal = document.getElementById(id);
             if (modal) {
                 modal.classList.add('active'); 
+            }
+            if (id === 'userSettingsModal') {
+                populateUserSettings();
             }
         }
         function closeModal(id) { 
@@ -1854,6 +2088,19 @@
             `).join('');
         }
 
+        function hasInventoryAccess() {
+            if (!currentUser) return false;
+            if (currentUser.role === 'Super Admin' || currentUser.role === 'Admin' || currentUser.role === 'superadmin' || currentUser.role === 'admin') return true;
+            let modules = currentUser.modules || [];
+            if (typeof modules === 'string') {
+                try { modules = JSON.parse(modules); } catch(e) { modules = modules.split(',').map(m => m.trim()); }
+            }
+            if (Array.isArray(modules)) {
+                return modules.map(m => String(m).toLowerCase()).includes('inventory');
+            }
+            return false;
+        }
+
         function renderProductsGrid(items) {
             const grid = document.getElementById('productsGrid');
             if (!items.length) {
@@ -1879,9 +2126,11 @@
                             </div>
                             <h4 class="text-base font-semibold text-neutral-800 dark:text-neutral-200">No products in inventory</h4>
                             <p class="text-xs text-neutral-500 max-w-sm mt-1 mb-4">Add products to your catalog to start ringing up sales.</p>
+                            ${hasInventoryAccess() ? `
                             <a href="inventory.html" class="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 dark:bg-neutral-100 dark:hover:bg-neutral-200 text-white dark:text-neutral-900 text-xs font-semibold rounded-lg shadow-sm transition active:scale-95 inline-flex items-center gap-1.5">
                                 <i class="fas fa-box-open"></i> Go to Inventory
                             </a>
+                            ` : ''}
                         </div>
                     `;
                 }
@@ -1922,23 +2171,43 @@
 
         function renderProductsList(items) {
             const tbody = document.getElementById('productsListBody');
+            if (!tbody) return;
             if (!items.length) {
                 const search = (document.getElementById('searchInput')?.value || document.getElementById('topbarSearchInput')?.value || '').trim();
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="py-12 px-4 text-center">
-                            <div class="flex flex-col items-center justify-center max-w-xs mx-auto">
-                                <div class="w-12 h-12 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400 mb-3 text-xl">
-                                    <i class="fas ${search ? 'fa-search' : 'fa-box-open'}"></i>
-                                </div>
-                                <p class="text-sm font-semibold text-neutral-800 dark:text-neutral-200">${search ? `No products match "${search}"` : 'No products found'}</p>
-                                ${search ? `
+                if (search) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="py-12 px-4 text-center">
+                                <div class="flex flex-col items-center justify-center max-w-xs mx-auto">
+                                    <div class="w-12 h-12 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-neutral-400 mb-3 text-xl">
+                                        <i class="fas fa-search"></i>
+                                    </div>
+                                    <p class="text-sm font-semibold text-neutral-800 dark:text-neutral-200">No products match "${search}"</p>
                                     <button onclick="document.getElementById('searchInput').value=''; const t = document.getElementById('topbarSearchInput'); if (t) t.value=''; filterProducts();" class="mt-3 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-xs font-medium rounded-lg hover:bg-emerald-100 transition active:scale-95">Clear Search</button>
-                                ` : ''}
-                            </div>
-                        </td>
-                    </tr>
-                `;
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="py-12 px-4 text-center">
+                                <div class="flex flex-col items-center justify-center max-w-sm mx-auto">
+                                    <div class="w-14 h-14 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl mb-3">
+                                        <i class="fas fa-boxes-stacked"></i>
+                                    </div>
+                                    <p class="text-base font-semibold text-neutral-800 dark:text-neutral-200">No products in inventory</p>
+                                    <p class="text-xs text-neutral-500 mt-1 mb-4">Add products to your catalog to start ringing up sales.</p>
+                                    ${hasInventoryAccess() ? `
+                                    <a href="inventory.html" class="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 dark:bg-neutral-100 dark:hover:bg-neutral-200 text-white dark:text-neutral-900 text-xs font-semibold rounded-lg shadow-sm transition active:scale-95 inline-flex items-center gap-1.5">
+                                        <i class="fas fa-box-open"></i> Go to Inventory
+                                    </a>
+                                    ` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
                 return;
             }
             tbody.innerHTML = items.map(p => {
@@ -1981,10 +2250,10 @@
         function setViewMode(mode) {
             viewMode = mode;
             setStored('pos_view_mode', mode); // Save preference
-            document.getElementById('viewGrid').classList.toggle('active', mode === 'grid');
-            document.getElementById('viewList').classList.toggle('active', mode === 'list');
-            document.getElementById('viewGrid').classList.toggle('active', mode === 'grid');
-            document.getElementById('viewList').classList.toggle('active', mode === 'list');
+            const vg = document.getElementById('viewGrid');
+            const vl = document.getElementById('viewList');
+            if (vg) vg.classList.toggle('active', mode === 'grid');
+            if (vl) vl.classList.toggle('active', mode === 'list');
             renderProducts();
         }
 
@@ -3044,12 +3313,35 @@
             }, 500);
         }
 
+        let historyViewMode = getStored('pos_history_view') || 'table';
+
+        function setHistoryView(mode) {
+            historyViewMode = mode;
+            setStored('pos_history_view', mode);
+            const tableBtn = document.getElementById('historyViewTableBtn');
+            const gridBtn = document.getElementById('historyViewGridBtn');
+            const tableWrap = document.getElementById('historyTableView');
+            const gridWrap = document.getElementById('historyGridView');
+
+            if (tableBtn) {
+                tableBtn.classList.toggle('active', mode === 'table');
+                tableBtn.classList.toggle('text-neutral-400', mode !== 'table');
+            }
+            if (gridBtn) {
+                gridBtn.classList.toggle('active', mode === 'grid');
+                gridBtn.classList.toggle('text-neutral-400', mode !== 'grid');
+            }
+            if (tableWrap) tableWrap.classList.toggle('hidden', mode !== 'table');
+            if (gridWrap) gridWrap.classList.toggle('hidden', mode !== 'grid');
+            renderHistory();
+        }
+
         async function loadHistory() {
             try {
                 const params = new URLSearchParams();
                 
-                // Non-admin users only see their own sales
-                if (currentUser.role !== 'superadmin' && currentUser.role !== 'admin') {
+                // Strict Cashier isolation: POS sales history only displays logged-in user's sales
+                if (currentUser && currentUser.id) {
                     params.append('user_id', currentUser.id);
                 }
                 
@@ -3060,7 +3352,15 @@
                 const data = await res.json();
                 
                 if (data.success) {
-                    allSales = (data.sales || []).slice().sort((a, b) => new Date(b.sale_date) - new Date(a.sale_date));
+                    const rawSales = data.sales || [];
+                    allSales = rawSales.filter(s => {
+                        if (!currentUser || !currentUser.id) return true;
+                        const matchId = String(s.user_id) === String(currentUser.id) || String(s.cashier_id) === String(currentUser.id);
+                        const matchUsername = s.cashier_name && currentUser.username && s.cashier_name.toLowerCase() === currentUser.username.toLowerCase();
+                        const matchFullName = s.cashier_name && currentUser.full_name && s.cashier_name.toLowerCase() === currentUser.full_name.toLowerCase();
+                        return matchId || matchUsername || matchFullName;
+                    }).sort((a, b) => new Date(b.sale_date) - new Date(a.sale_date));
+
                     updateKpiCards();
                     renderHistory();
                 } else {
@@ -3079,6 +3379,7 @@
 
         function renderHistory() {
             const container = document.getElementById('historyList');
+            const gridContainer = document.getElementById('historyGridList');
             if (!container) return;
 
             const term = (document.getElementById('historySearch')?.value || '').trim().toLowerCase();
@@ -3104,6 +3405,14 @@
                         <i class="fas fa-receipt text-2xl mb-2 block"></i>No orders found
                     </td></tr>
                 `;
+                if (gridContainer) {
+                    gridContainer.innerHTML = `
+                        <div class="col-span-full text-center py-12 text-neutral-500">
+                            <i class="fas fa-receipt text-3xl mb-2 block"></i>
+                            <p class="font-medium text-sm">No orders found</p>
+                        </div>
+                    `;
+                }
                 return;
             }
 
@@ -3142,6 +3451,50 @@
                     </tr>
                 `;
             }).join('');
+
+            if (gridContainer) {
+                gridContainer.innerHTML = rows.map(sale => {
+                    const isDebt = sale.payment_status !== 'paid';
+                    const statusLabel = isDebt ? 'Pending' : (sale.status === 'processing' ? 'Processing' : 'Completed');
+                    const pillClass = isDebt ? 'pill-pending' : (sale.status === 'processing' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' : 'pill-completed');
+                    const icon = isDebt ? 'fa-circle text-[6px] mr-1 text-amber-500' : (sale.status === 'processing' ? 'fa-spinner fa-spin mr-1' : 'fa-check');
+                    const formattedDate = new Date(sale.sale_date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                    const cashierName = sale.cashier_name || currentUser.name || 'Caleb Magaju';
+                    const customerName = sale.customer_name || 'Walk-in Customer';
+
+                    return `
+                        <div class="p-4 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm hover:shadow-md transition cursor-pointer flex flex-col justify-between" onclick="viewSaleDetails(${sale.id})">
+                            <div>
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <span class="font-bold text-sm text-neutral-900 dark:text-neutral-100">#${sale.order_number || sale.id}</span>
+                                    <span class="hist-pill ${pillClass} text-[11px] font-semibold px-2.5 py-0.5 rounded-full inline-flex items-center"><i class="fas ${icon}"></i>${statusLabel}</span>
+                                </div>
+                                <div class="text-xs text-neutral-500 space-y-1.5 mb-3">
+                                    <p class="flex items-center gap-1.5 text-neutral-700 dark:text-neutral-300 font-medium truncate"><i class="fas fa-user text-neutral-400 text-[10px] w-3.5"></i> ${customerName}</p>
+                                    <p class="flex items-center gap-1.5 text-neutral-500"><i class="fas fa-calendar-alt text-neutral-400 text-[10px] w-3.5"></i> ${formattedDate}</p>
+                                    <p class="flex items-center gap-1.5 text-neutral-500"><i class="fas fa-user-tag text-neutral-400 text-[10px] w-3.5"></i> ${cashierName}</p>
+                                </div>
+                            </div>
+                            <div class="pt-3 border-t border-neutral-100 dark:border-neutral-700/60 flex items-center justify-between">
+                                <div>
+                                    <span class="font-bold text-sm text-neutral-900 dark:text-neutral-100 block">${CURRENCY} ${Number(sale.total).toLocaleString()}</span>
+                                    ${isDebt ? `<span class="block text-[11px] text-red-500 font-medium">Due: ${CURRENCY} ${Number(sale.amount_due || 0).toLocaleString()}</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                                    <button onclick="viewSaleDetails(${sale.id})" class="hist-mini-btn" title="View Details"><i class="fas fa-eye text-xs"></i></button>
+                                    ${(sale.payment_method === 'mobile' || sale.payment_method === 'split') ? `
+                                    <button onclick="openAddMpesaCode(${sale.id}, '${(sale.mpesa_code||'').replace(/'/g,"\\'")}', '${sale.order_number || sale.id}')" class="hist-mini-btn" title="${sale.mpesa_code ? 'Edit M-Pesa Code' : 'Add M-Pesa Code'}" style="color:#2563eb"><i class="fas fa-mobile-alt text-xs"></i></button>
+                                    ` : ''}
+                                    <button onclick="viewReceipt(${sale.id})" class="hist-mini-btn" title="View Receipt"><i class="fas fa-receipt text-xs"></i></button>
+                                    ${isDebt ? `
+                                    <button onclick="openDebtPaymentModal(${sale.id})" class="hist-mini-btn" title="Debt Payment" style="color:#059669"><i class="fas fa-money-bill-wave text-xs"></i></button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
         }
 
         function filterHistoryByStatus(status) {
@@ -3765,10 +4118,34 @@
             }
         }
 
-        // Live update when ERP broadcasts a settings change or notification sync in another tab
+        // Live update when ERP or another tab broadcasts a settings change, accent, theme, or notification sync
         window.addEventListener('storage', (e) => {
             if ((e.key === 'lilyjoe_settings' || e.key === 'flowtive_settings') && e.newValue) {
                 try { applyCompanySettings(JSON.parse(e.newValue)); } catch (ex) {}
+            }
+            if (e.key === 'lilyjoe_accent' || e.key === 'flowtive_accent' || e.key === 'accent') {
+                accentName = e.newValue || getStored('accent') || 'emerald';
+                document.body.setAttribute('data-accent', accentName);
+                syncCustomizeUI();
+            }
+            if (e.key === 'lilyjoe_density' || e.key === 'flowtive_density' || e.key === 'density') {
+                densityName = e.newValue || getStored('density') || 'comfortable';
+                document.body.setAttribute('data-density', densityName);
+                syncCustomizeUI();
+            }
+            if (e.key === 'lilyjoe_theme_mode' || e.key === 'flowtive_theme_mode' || e.key === 'theme_mode') {
+                themeMode = e.newValue || getStored('theme_mode') || 'light';
+                applyTheme();
+                syncCustomizeUI();
+            }
+            if (e.key === 'lilyjoe_user_updated') {
+                const user = getStored('user');
+                if (user) {
+                    try {
+                        currentUser = JSON.parse(user);
+                        updateUserDisplay();
+                    } catch (ex) {}
+                }
             }
             if (e.key === 'lilyjoe_notifications_sync' || e.key === 'flowtive_notifications_sync' || e.key === 'lilyjoe_notifications_read' || e.key === 'flowtive_notifications_read') {
                 const badge = document.getElementById('notifBadge');
@@ -3992,63 +4369,34 @@
                 showImages: document.getElementById('customShowImages')?.checked ?? true,
                 showStock: document.getElementById('customShowStock')?.checked ?? true,
                 autoCart: document.getElementById('customAutoCart')?.checked ?? false,
-                barcodeMode: document.getElementById('customBarcodeMode')?.checked ?? false
+                barcodeMode: document.getElementById('customBarcodeMode')?.checked ?? false,
+                default_view: getStored('pos_default_view') || viewMode || 'grid'
             };
             localStorage.setItem('pos_customize', JSON.stringify(prefs));
+            renderProducts();
         }
 
         function loadPosCustomize() {
             try {
                 const stored = JSON.parse(localStorage.getItem('pos_customize') || 'null');
-                if (!stored) return;
-                const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
-                setChk('customShowImages', stored.showImages ?? true);
-                setChk('customShowStock', stored.showStock ?? true);
-                setChk('customAutoCart', stored.autoCart ?? false);
-                setChk('customBarcodeMode', stored.barcodeMode ?? false);
-                if (stored.barcodeMode) {
-                    document.addEventListener('keydown', globalBarcodeListener);
+                if (stored) {
+                    const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+                    setChk('customShowImages', stored.showImages ?? true);
+                    setChk('customShowStock', stored.showStock ?? true);
+                    setChk('customAutoCart', stored.autoCart ?? false);
+                    setChk('customBarcodeMode', stored.barcodeMode ?? false);
+                    if (stored.barcodeMode) {
+                        document.addEventListener('keydown', globalBarcodeListener);
+                    }
+                    if (stored.default_view) {
+                        setStored('pos_default_view', stored.default_view);
+                    }
                 }
+                const defaultView = getStored('pos_default_view') || viewMode || 'grid';
+                setViewMode(defaultView);
+                syncCustomizeUI();
             } catch (e) {}
         }
-
-        // User Account Settings
-        document.getElementById('userSettingsForm')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const data = {
-                id: currentUser.id,
-                full_name: document.getElementById('settingsName').value.trim(),
-                email: document.getElementById('settingsEmail').value.trim(),
-                phone: document.getElementById('settingsPhone').value.trim()
-            };
-            const newPwd = document.getElementById('settingsNewPassword').value;
-            if (newPwd) data.password = newPwd;
-
-            try {
-                const res = await fetch(`${API_BASE}/users/index.php`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify(data)
-                });
-                const result = await res.json();
-                if (result.success) {
-                    currentUser.full_name = data.full_name;
-                    currentUser.email = data.email;
-                    currentUser.phone = data.phone;
-                    setStored('user', JSON.stringify(currentUser));
-                    updateUserDisplay();
-                    showToast('Settings saved successfully', 'success');
-                    closeModal('userSettingsModal');
-                } else {
-                    showToast(result.message || 'Failed to save settings', 'error');
-                }
-            } catch (err) {
-                showToast('Connection error while saving settings', 'error');
-            }
-        });
 
         // Initialize on load
         document.addEventListener('DOMContentLoaded', async () => {
@@ -4064,9 +4412,12 @@
             updateClock();
             setInterval(updateClock, 1000);
             updateModuleDropdown();
-            // Set initial view mode
-            document.getElementById('viewGrid').classList.toggle('active', viewMode === 'grid');
-            document.getElementById('viewList').classList.toggle('active', viewMode === 'list');
+            updateNotificationVisibility();
+
+            // Set initial view mode & history view
+            const defaultView = getStored('pos_default_view') || viewMode || 'grid';
+            setViewMode(defaultView);
+            setHistoryView(getStored('pos_history_view') || 'table');
 
             // Register Service Worker for PWA offline resilience
             if ('serviceWorker' in navigator) {
