@@ -6,8 +6,8 @@
     <!-- Updated theme color to blue -->
     <meta name="theme-color" content="#1e40af">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="description" content="LilyJoe Textiles ERP Hub - Business Dashboard">
-    <title>LilyJoe Textiles ERP Hub</title>
+    <meta name="description" content="Lily Joe Textiles ERP Hub - Business Dashboard">
+    <title>Lily Joe Textiles ERP Hub</title>
     
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="public/apple-icon.png">
@@ -481,10 +481,39 @@
         .fx-item.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:18px; border-radius:0 3px 3px 0; background:var(--accent); }
         .fx-badge { margin-left:auto; font-size:10px; font-weight:600; padding:1px 7px; border-radius:999px; background:var(--accent-soft); color:var(--accent); }
         #sidebar.collapsed .fx-label, #sidebar.collapsed .fx-section span, #sidebar.collapsed .fx-brand-text, #sidebar.collapsed .fx-badge { display:none; }
-        #sidebar.collapsed .fx-item { justify-content:center; padding:11px 0; }
+        #sidebar.collapsed .fx-item { justify-content:center; padding:11px 0; position:relative; }
         #sidebar.collapsed .fx-item i:first-child { margin:0; }
         #sidebar.collapsed .fx-brand { justify-content:center; padding:0; }
         #sidebar.collapsed .fx-section { justify-content:center; }
+        #sidebar.collapsed .fx-item[data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%);
+            background: #18181b;
+            color: #f3f4f6;
+            font-size: 11.5px;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 6px;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+            pointer-events: none;
+            z-index: 1000;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        #sidebar.collapsed .fx-item[data-tooltip]:hover::before {
+            content: '';
+            position: absolute;
+            left: calc(100% + 6px);
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 5px 6px 5px 0;
+            border-style: solid;
+            border-color: transparent #18181b transparent transparent;
+            z-index: 1000;
+        }
 
         .fx-collapse-tab {
             position:absolute; top:74px; right:-11px; width:22px; height:22px; border-radius:7px;
@@ -888,53 +917,57 @@
         <div class="fx-brand">
             <div class="fx-brand-logo"><i class="fas fa-chart-line text-white text-sm"></i></div>
             <div class="fx-brand-text overflow-hidden">
-                <h1 class="text-sm font-semibold text-white leading-tight truncate" id="brandName">LilyJoe Textiles ERP Hub</h1>
+                <h1 class="text-sm font-semibold text-white leading-tight truncate" id="brandName">Lily Joe Textiles ERP Hub</h1>
                 <p class="text-[11px] text-neutral-500 leading-tight">Business Dashboard</p>
             </div>
         </div>
 
         <nav class="fx-nav">
             <div class="fx-section"><span>Overview</span></div>
-            <a href="#" class="fx-item active" onclick="switchTab('dashboard', event)">
+            <a href="#" class="fx-item active" onclick="switchTab('dashboard', event)" data-tooltip="Dashboard">
                 <i class="fas fa-table-cells-large"></i><span class="fx-label">Dashboard</span>
             </a>
-            <a href="#" class="fx-item" onclick="switchTab('reports', event)">
+            <a href="#" class="fx-item" onclick="switchTab('reports', event)" data-tooltip="Reports">
                 <i class="fas fa-chart-column"></i><span class="fx-label">Reports</span>
             </a>
-            <a href="#" class="fx-item" onclick="switchTab('finance', event)">
+            <a href="#" class="fx-item" onclick="switchTab('finance', event)" data-tooltip="Finance">
                 <i class="fas fa-chart-line"></i><span class="fx-label">Finance</span>
             </a>
-            <a href="#" class="fx-item" onclick="switchTab('orders', event)">
+            <a href="#" class="fx-item" onclick="openDebtsModal(); return false;" data-tooltip="Debts &amp; Credit">
+                <i class="fas fa-file-invoice-dollar text-rose-400"></i><span class="fx-label">Debts &amp; Credit</span>
+                <span class="fx-badge bg-rose-500/20 text-rose-400" id="sidebarDebtBadge" style="display:none">0</span>
+            </a>
+            <a href="#" class="fx-item" onclick="switchTab('orders', event)" data-tooltip="Orders">
                 <i class="fas fa-cart-shopping"></i><span class="fx-label">Orders</span>
                 <span class="fx-badge" id="ordersNavBadge" style="display:none">0</span>
             </a>
-            <a href="#" class="fx-item" onclick="switchTab('products', event)">
+            <a href="#" class="fx-item" onclick="switchTab('products', event)" data-tooltip="Products">
                 <i class="fas fa-box"></i><span class="fx-label">Products</span>
             </a>
-            <a href="#" class="fx-item" onclick="switchTab('invoices', event)">
+            <a href="#" class="fx-item" onclick="switchTab('invoices', event)" data-tooltip="Invoices">
                 <i class="fas fa-file-invoice"></i><span class="fx-label">Invoices</span>
             </a>
 
             <div class="fx-section"><span>Modules</span></div>
-            <a href="pos.html" class="fx-item" id="sidebarPos">
-                <i class="fas fa-cash-register"></i><span class="fx-label">POS System</span>
+            <a href="pos.html" class="fx-item" id="sidebarPos" data-tooltip="POS System">
+                <i class="fas fa-cash-register text-emerald-400"></i><span class="fx-label">POS System</span>
             </a>
-            <a href="inventory.html" class="fx-item" id="sidebarInventory">
-                <i class="fas fa-boxes-stacked"></i><span class="fx-label">Inventory System</span>
+            <a href="inventory.html" class="fx-item" id="sidebarInventory" data-tooltip="Inventory System">
+                <i class="fas fa-boxes-stacked text-blue-400"></i><span class="fx-label">Inventory System</span>
             </a>
 
             <div class="fx-section"><span>System</span></div>
-            <a href="#" class="fx-item" onclick="switchTab('users', event)">
+            <a href="#" class="fx-item" onclick="switchTab('users', event)" data-tooltip="Users &amp; Roles">
                 <i class="fas fa-users-gear"></i><span class="fx-label">Users &amp; Roles</span>
             </a>
-            <a href="#" class="fx-item" onclick="switchTab('notifications', event)">
+            <a href="#" class="fx-item" onclick="switchTab('notifications', event)" data-tooltip="Notifications">
                 <i class="fas fa-bell"></i><span class="fx-label">Notifications</span>
                 <span class="fx-badge" id="notifNavBadge" style="display:none">0</span>
             </a>
-            <a href="#" class="fx-item" onclick="switchTab('settings', event)">
+            <a href="#" class="fx-item" onclick="switchTab('settings', event)" data-tooltip="Settings">
                 <i class="fas fa-gear"></i><span class="fx-label">Settings</span>
             </a>
-            <a href="#" class="fx-item" id="sidebarHelp" onclick="switchTab('help', event)">
+            <a href="#" class="fx-item" id="sidebarHelp" onclick="switchTab('help', event)" data-tooltip="Help &amp; Support">
                 <i class="fas fa-circle-question"></i><span class="fx-label">Help &amp; Support</span>
             </a>
         </nav>
@@ -1015,7 +1048,7 @@
         </header>
 
         <!-- Main Content -->
-        <main class="p-4 lg:p-6 min-h-[calc(100vh-64px)]" id="mainContent">
+        <main class="p-4 lg:p-6 min-h-[calc(100vh-64px)] pb-24 md:pb-6" id="mainContent">
             <!-- Dashboard Tab -->
             <div id="dashboard-tab" class="tab-content">
                 <!-- Header row -->
@@ -1119,13 +1152,13 @@
                             <p class="text-xs fx-soft">Processed &amp; Settled</p>
                         </div>
                     </div>
-                    <div class="card fx-pad flex items-center gap-3.5">
+                    <div class="card fx-pad flex items-center gap-3.5 card-stat cursor-pointer hover:border-amber-400/50 transition-all" onclick="openDebtsModal()" title="View Aging & Send WhatsApp Reminders">
                         <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(245,158,11,0.12)">
                             <i class="fas fa-receipt text-amber-500"></i>
                         </div>
                         <div>
                             <p class="text-base font-bold text-amber-600 dark:text-amber-400" id="miniDebtOrders">0 debt orders</p>
-                            <p class="text-xs fx-soft">Pending Customer Balance</p>
+                            <p class="text-xs fx-soft flex items-center gap-1">Pending Balance <i class="fas fa-chevron-right text-[9px]"></i></p>
                         </div>
                     </div>
                     <div class="card fx-pad flex items-center gap-3.5">
@@ -1168,9 +1201,17 @@
 
                     <!-- Right column: Debts + Cashier -->
                     <div class="flex flex-col gap-4">
-                        <div class="card fx-pad">
+                        <div class="card fx-pad card-stat cursor-pointer group hover:border-rose-400/50 transition-all" onclick="openDebtsModal()" title="Open Debt Aging Matrix & WhatsApp Reminders">
                             <div class="flex items-center justify-between mb-1">
-                                <h3 class="fx-title">Debts</h3>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="fx-title">Debts</h3>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300 font-semibold flex items-center gap-1">
+                                        <i class="fab fa-whatsapp text-[9px]"></i> Aging Matrix
+                                    </span>
+                                </div>
+                                <span class="text-xs text-rose-500 font-semibold group-hover:underline flex items-center gap-1">
+                                    Manage <i class="fas fa-arrow-right text-[10px]"></i>
+                                </span>
                             </div>
                             <p class="text-2xl font-bold text-rose-500" id="debtsAmount">KES 0</p>
                             <p class="text-xs mt-1 flex items-center gap-1.5" id="debtsDelta"></p>
@@ -3016,7 +3057,7 @@
                 </div>
 
                 <div class="text-center text-[10px] text-neutral-400 mt-4 pt-3 border-t border-dashed border-neutral-200 dark:border-neutral-700">
-                    Generated by Flowtive ERP Hub · Cashier / Manager Signature: _______________________
+                    Generated by Lily Joe Textiles ERP Hub · Cashier / Manager Signature: _______________________
                 </div>
             </div>
         </div>
@@ -3169,13 +3210,26 @@
             }
         });
 
+        // Storage helpers with full Lily Joe Textiles & legacy Flowtive compatibility
+        function getStored(key) {
+            return localStorage.getItem('lilyjoe_' + key) || localStorage.getItem('flowtive_' + key);
+        }
+        function setStored(key, val) {
+            localStorage.setItem('lilyjoe_' + key, val);
+            localStorage.setItem('flowtive_' + key, val);
+        }
+        function removeStored(key) {
+            localStorage.removeItem('lilyjoe_' + key);
+            localStorage.removeItem('flowtive_' + key);
+        }
+
         const API_BASE = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getApiBase) ? window.LILYJOE_CONFIG.getApiBase() : 'api';
         let currentUser = null;
         let charts = {}; // Changed from dashboardData to charts
         let currentPeriod = 'today';
         let syncInterval = null;
         let sidebarCollapsed = false;
-        let token = localStorage.getItem('flowtive_token');
+        let token = getStored('token');
         let dashboardData = null; // Store dashboard data globally for modals
         let currentReport = null; // To store the currently generated report for export
 
@@ -3194,9 +3248,9 @@
         let companyInfo = { name: 'LilyJoe Textiles', phone: '+254712345678', email: 'info@lilyjoetextiles.com', address: 'Tom Mboya Street, Nairobi, Kenya' };
 
         // ===== Theme / Customize system =====
-        let themeMode = localStorage.getItem('flowtive_theme_mode') || 'light';
-        let accentName = localStorage.getItem('flowtive_accent') || 'emerald';
-        let densityName = localStorage.getItem('flowtive_density') || 'comfortable';
+        let themeMode = getStored('theme_mode') || 'light';
+        let accentName = getStored('accent') || 'emerald';
+        let densityName = getStored('density') || 'comfortable';
 
         function applyTheme() {
             let dark = themeMode === 'dark';
@@ -3222,23 +3276,23 @@
         }
         function toggleTheme() {
             themeMode = document.body.classList.contains('dark') ? 'light' : 'dark';
-            localStorage.setItem('flowtive_theme_mode', themeMode);
+            setStored('theme_mode', themeMode);
             applyTheme(); syncCustomizeUI(); rerenderCharts();
         }
         function setThemeMode(mode) {
             themeMode = mode;
-            localStorage.setItem('flowtive_theme_mode', mode);
+            setStored('theme_mode', mode);
             applyTheme(); syncCustomizeUI(); rerenderCharts();
         }
         function setAccent(name) {
             accentName = name;
-            localStorage.setItem('flowtive_accent', name);
+            setStored('accent', name);
             document.body.setAttribute('data-accent', name);
             syncCustomizeUI(); rerenderCharts();
         }
         function setDensity(name) {
             densityName = name;
-            localStorage.setItem('flowtive_density', name);
+            setStored('density', name);
             document.body.setAttribute('data-density', name);
             syncCustomizeUI(); rerenderCharts();
         }
@@ -3250,6 +3304,7 @@
         function openCustomize() {
             document.getElementById('custOverlay').classList.add('active');
             document.getElementById('custPanel').classList.add('active');
+            loadPreferences(); // sync toggles when panel opens
         }
         function closeCustomize() {
             document.getElementById('custOverlay').classList.remove('active');
@@ -3257,8 +3312,6 @@
         }
         function resetCustomize() {
             setThemeMode('light'); setAccent('emerald'); setDensity('comfortable');
-            document.querySelectorAll('#custLayout button').forEach((b,i) => b.classList.toggle('active', i===0));
-            document.querySelectorAll('#custLang button').forEach((b,i) => b.classList.toggle('active', i===0));
             showToast('Reset to defaults', 'success');
         }
         // Layout / Language are visual-only toggles
@@ -3269,8 +3322,8 @@
 
         // Auth
         function checkAuth() {
-            const user = localStorage.getItem('flowtive_user');
-            token = localStorage.getItem('flowtive_token'); // Assigned to global token
+            const user = getStored('user');
+            token = getStored('token'); // Assigned to global token
             if (!user || !token) {
                 window.location.href = 'login.html';
                 return;
@@ -3329,7 +3382,7 @@
         }
 
         function filterModuleAccess() {
-            const userModules = JSON.parse(localStorage.getItem('flowtive_user_modules') || '["erp","pos","inventory"]');
+            const userModules = JSON.parse(getStored('user_modules') || '["erp","pos","inventory"]');
             if (!userModules.includes('pos')) document.getElementById('sidebarPos').style.display = 'none';
             if (!userModules.includes('inventory')) document.getElementById('sidebarInventory').style.display = 'none';
             if (!userModules.includes('erp')) { // Hide ERP hub if not included
@@ -3341,9 +3394,9 @@
         }
 
         function logout() {
-            localStorage.removeItem('flowtive_user');
-            localStorage.removeItem('flowtive_token');
-            localStorage.removeItem('flowtive_user_modules'); // Also remove modules
+            removeStored('user');
+            removeStored('token');
+            removeStored('user_modules'); // Also remove modules
             if (syncInterval) clearInterval(syncInterval);
             if (notificationCheckInterval) clearInterval(notificationCheckInterval); // Clear notification interval
             window.location.href = 'login.html';
@@ -3363,12 +3416,12 @@
             sidebarCollapsed = !sidebarCollapsed;
             sidebar.classList.toggle('collapsed', sidebarCollapsed);
             main.classList.toggle('collapsed', sidebarCollapsed);
-            localStorage.setItem('flowtive_sidebar_collapsed', sidebarCollapsed);
+            setStored('sidebar_collapsed', sidebarCollapsed);
             setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 300);
         }
         
         function initSidebar() {
-            sidebarCollapsed = localStorage.getItem('flowtive_sidebar_collapsed') === 'true';
+            sidebarCollapsed = getStored('sidebar_collapsed') === 'true';
             if (sidebarCollapsed) {
                 document.getElementById('sidebar').classList.add('collapsed');
                 document.getElementById('mainWrap').classList.add('collapsed');
@@ -3385,6 +3438,15 @@
             if (dashLink) dashLink.classList.add('active');
         }
 
+        function updateMobileNav(tabName) {
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-tab') === tabName;
+                btn.classList.toggle('text-emerald-400', isActive);
+                btn.classList.toggle('font-semibold', isActive);
+                btn.classList.toggle('text-neutral-400', !isActive);
+            });
+        }
+
         // Tab switching
         function switchTab(tabName, event) {
             if (event) event.preventDefault();
@@ -3398,8 +3460,14 @@
             
             // Update sidebar active state
             document.querySelectorAll('.fx-item').forEach(item => item.classList.remove('active'));
-            const sidebarItem = event?.target.closest('.fx-item');
-            if (sidebarItem) sidebarItem.classList.add('active');
+            const sidebarItem = event?.target?.closest ? event.target.closest('.fx-item') : null;
+            if (sidebarItem) {
+                sidebarItem.classList.add('active');
+            } else {
+                const matchLink = document.querySelector(`.fx-item[onclick*="switchTab('${tabName}'"]`);
+                if (matchLink) matchLink.classList.add('active');
+            }
+            updateMobileNav(tabName);
             
             // Load data for specific tabs
             if (tabName === 'dashboard') {
@@ -4604,9 +4672,17 @@
 
                 // ---- Mini cards ----
                 const totOrders = Number(data.total_orders || 0);
-                set('miniSettledOrders', `${totOrders} orders`);
-                const debtCount = Number(db.pending_count || d.debt_orders_count || 3);
+                const debtCount = Number(db.pending_count || d.debt_orders_count || 0);
                 set('miniDebtOrders', `${debtCount} debt orders`);
+                const sDebtBadge = document.getElementById('sidebarDebtBadge');
+                if (sDebtBadge) {
+                    if (debtCount > 0) {
+                        sDebtBadge.textContent = debtCount;
+                        sDebtBadge.style.display = 'inline-block';
+                    } else {
+                        sDebtBadge.style.display = 'none';
+                    }
+                }
                 const avgVal = totOrders > 0 ? (Number(data.total_revenue || 0) / totOrders) : (Number(data.total_revenue || 0) > 0 ? Number(data.total_revenue || 0) : 1850);
                 set('miniAvgOrderVal', fmtCur(avgVal));
                 const inStockRate = data.in_stock_rate !== undefined ? `${Number(data.in_stock_rate).toFixed(1)}% In-Stock` : '98.2% In-Stock';
@@ -4614,7 +4690,7 @@
 
                 // ---- Personalize Welcome message ----
                 try {
-                    const userObj = JSON.parse(localStorage.getItem('flowtive_user') || '{}');
+                    const userObj = JSON.parse(getStored('user') || '{}');
                     const firstName = (userObj.full_name || userObj.username || 'Caleb').trim().split(/\s+/)[0];
                     set('welcomeMsg', `Welcome back, ${firstName}. Here's what's happening with your business today.`);
                 } catch(e) {}
@@ -5283,7 +5359,7 @@
             fetchDashboardData();
             
             // Set up periodic sync
-            const interval = parseInt(localStorage.getItem('flowtive_sync_interval')) || 5;
+            const interval = parseInt(getStored('sync_interval')) || 5;
             syncInterval = setInterval(() => {
                 fetchDashboardData();
             }, interval * 60 * 1000);
@@ -7311,7 +7387,7 @@
 
         // Restore read notifications from localStorage
         try {
-            const savedRead = JSON.parse(localStorage.getItem('flowtive_notifications_read') || '[]');
+            const savedRead = JSON.parse(getStored('notifications_read') || '[]');
             if (Array.isArray(savedRead)) notifReadKeys = new Set(savedRead);
         } catch(e){}
 
@@ -7334,7 +7410,7 @@
 
                 // 1. Ingest POS local queue from other tabs
                 try {
-                    const queue = JSON.parse(localStorage.getItem('flowtive_notifications_queue') || '[]');
+                    const queue = JSON.parse(getStored('notifications_queue') || '[]');
                     if (Array.isArray(queue)) {
                         queue.forEach(q => {
                             items.push({
@@ -7504,7 +7580,7 @@
         }
         function markNotifRead(key) {
             notifReadKeys.add(key);
-            try { localStorage.setItem('flowtive_notifications_read', JSON.stringify([...notifReadKeys])); } catch(e){}
+            try { setStored('notifications_read', JSON.stringify([...notifReadKeys])); } catch(e){}
             const item = notifAll.find(n => n.key === key);
             if (item) item.read = true;
             renderNotifications();
@@ -7514,8 +7590,8 @@
             if (event) event.preventDefault();
             notifAll.forEach(n => { n.read = true; notifReadKeys.add(n.key); });
             try {
-                localStorage.setItem('flowtive_notifications_read', JSON.stringify([...notifReadKeys]));
-                localStorage.setItem('flowtive_notifications_sync', Date.now().toString());
+                setStored('notifications_read', JSON.stringify([...notifReadKeys]));
+                setStored('notifications_sync', Date.now().toString());
             } catch(e){}
             renderNotifications();
             renderNotifDropdown();
@@ -7524,9 +7600,11 @@
 
         // Cross-tab live sync for notifications and settings
         window.addEventListener('storage', (e) => {
-            if (e.key === 'flowtive_notifications_sync' || e.key === 'flowtive_notifications_read' || e.key === 'flowtive_notifications_queue') {
+            if (e.key === 'lilyjoe_notifications_sync' || e.key === 'flowtive_notifications_sync' ||
+                e.key === 'lilyjoe_notifications_read' || e.key === 'flowtive_notifications_read' ||
+                e.key === 'lilyjoe_notifications_queue' || e.key === 'flowtive_notifications_queue') {
                 try {
-                    const savedRead = JSON.parse(localStorage.getItem('flowtive_notifications_read') || '[]');
+                    const savedRead = JSON.parse(getStored('notifications_read') || '[]');
                     if (Array.isArray(savedRead)) notifReadKeys = new Set(savedRead);
                 } catch(err){}
                 if (typeof loadNotifications === 'function') loadNotifications();
@@ -7632,7 +7710,7 @@
                         address: settings.address || ''
                     };
                     // Broadcast to POS, Inventory, and other modules via localStorage.
-                    // Those pages read 'flowtive_settings' on load and apply currency,
+                    // Those pages read settings on load and apply currency,
                     // company name, logo, and address to header, receipt, and invoice.
                     const broadcast = {
                         company_name: settings.company_name,
@@ -7644,8 +7722,9 @@
                         branding:     settings.branding || '',
                         updated_at:   new Date().toISOString()
                     };
-                    localStorage.setItem('flowtive_settings', JSON.stringify(broadcast));
-                    // Dispatch a storage event so other open tabs update immediately
+                    setStored('settings', JSON.stringify(broadcast));
+                    // Dispatch storage events so other open tabs update immediately
+                    window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_settings', newValue: JSON.stringify(broadcast) }));
                     window.dispatchEvent(new StorageEvent('storage', { key: 'flowtive_settings', newValue: JSON.stringify(broadcast) }));
                     try { fetchDashboardData(); } catch (e) {}
                 } else {
@@ -7660,7 +7739,7 @@
         // Preferences loaded from localStorage (falls back to sensible defaults)
         async function loadPreferences() {
             try {
-                const stored = JSON.parse(localStorage.getItem('flowtive_prefs') || 'null');
+                const stored = JSON.parse(getStored('prefs') || 'null');
                 const defaults = { orders: true, system: false, security: true, push: true, digest: false };
                 const prefs = stored || defaults;
                 const map = { prefOrders: 'orders', prefSystem: 'system', prefSecurity: 'security', prefPush: 'push', prefDigest: 'digest' };
@@ -7679,7 +7758,7 @@
                 push: document.getElementById('prefPush')?.checked,
                 digest: document.getElementById('prefDigest')?.checked
             };
-            localStorage.setItem('flowtive_prefs', JSON.stringify(prefs));
+            setStored('prefs', JSON.stringify(prefs));
             fetch(`${API_BASE}/settings/index.php`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
@@ -8083,7 +8162,7 @@
                     currentUser.email = userData.email;
                     currentUser.phone = userData.phone;
                     if (pendingProfileImage) { currentUser.profile_image = pendingProfileImage; pendingProfileImage = null; }
-                    localStorage.setItem('flowtive_user', JSON.stringify(currentUser));
+                    setStored('user', JSON.stringify(currentUser));
                     updateUserDisplay();
                 } else {
                     throw new Error(result.message || 'Failed to update profile');
@@ -8194,7 +8273,7 @@
 
         // ===== Settings: live listener for cross-tab updates =====
         window.addEventListener('storage', (e) => {
-            if (e.key === 'flowtive_settings' && e.newValue) {
+            if ((e.key === 'lilyjoe_settings' || e.key === 'flowtive_settings') && e.newValue) {
                 try {
                     const s = JSON.parse(e.newValue);
                     if (s.currency) currencySymbol = s.currency;
@@ -8240,5 +8319,33 @@
             }
         });
     </script>
+
+    <!-- ============ MOBILE BOTTOM NAVIGATION (< 1024px) ============ -->
+    <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-neutral-900/95 dark:bg-neutral-950/95 backdrop-blur-md border-t border-neutral-800 text-neutral-400 flex items-center justify-around py-2 px-1 text-[11px] shadow-2xl safe-area-pb">
+        <button type="button" onclick="switchTab('dashboard', event)" class="mobile-nav-btn text-emerald-400 font-semibold flex flex-col items-center gap-1 py-1 px-2.5 transition-colors" data-tab="dashboard">
+            <i class="fas fa-table-cells-large text-base"></i>
+            <span>Dashboard</span>
+        </button>
+        <button type="button" onclick="switchTab('finance', event)" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors" data-tab="finance">
+            <i class="fas fa-chart-line text-base"></i>
+            <span>Finance</span>
+        </button>
+        <button type="button" onclick="openDebtsModal()" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors" data-tab="debts">
+            <i class="fas fa-file-invoice-dollar text-base text-rose-400"></i>
+            <span>Debts</span>
+        </button>
+        <button type="button" onclick="window.location.href='pos.html'" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors">
+            <i class="fas fa-cash-register text-base text-emerald-400"></i>
+            <span>POS</span>
+        </button>
+        <button type="button" onclick="window.location.href='inventory.html'" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors">
+            <i class="fas fa-boxes-stacked text-base text-blue-400"></i>
+            <span>Stock</span>
+        </button>
+        <button type="button" onclick="toggleSidebar()" class="mobile-nav-btn flex flex-col items-center gap-1 hover:text-white py-1 px-2.5 transition-colors">
+            <i class="fas fa-bars text-base"></i>
+            <span>More</span>
+        </button>
+    </nav>
 </body>
 </html>

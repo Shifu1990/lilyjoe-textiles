@@ -729,7 +729,7 @@
                         <option value="">All Categories</option>
                     </select>
 
-                    <!-- View Toggles & Add Product Button -->
+                    <!-- View Toggles, Column Visibility & Add Product Button -->
                     <div class="flex items-center gap-2 flex-shrink-0">
                         <div class="flex items-center bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg p-0.5">
                             <button onclick="setView('grid')" id="gridViewBtn" class="p-1.5 rounded-md text-xs transition-colors bg-blue-600 text-white" title="Grid view">
@@ -739,6 +739,23 @@
                                 <i class="fas fa-bars"></i>
                             </button>
                         </div>
+
+                        <!-- Column Visibility Dropdown (for List view) -->
+                        <div class="relative dropdown" id="colVisibilityDropdown">
+                            <button onclick="toggleDropdown('colVisibilityDropdown')" class="p-2 border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 rounded-lg text-xs text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700 flex items-center gap-1.5 transition" title="Customize Columns">
+                                <i class="fas fa-columns text-neutral-400"></i>
+                                <span class="hidden md:inline">Columns</span>
+                            </button>
+                            <div class="dropdown-menu absolute right-0 mt-1 w-44 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-xl shadow-xl p-2 z-30 hidden" id="colVisibilityMenu">
+                                <p class="text-[10px] uppercase font-bold text-neutral-400 px-2 py-1">Toggle Columns</p>
+                                <label class="flex items-center gap-2 px-2 py-1.5 hover:bg-neutral-50 dark:hover:bg-neutral-700/50 rounded-lg text-xs cursor-pointer"><input type="checkbox" id="colChk-category" checked onchange="toggleTableCol('category', this.checked)"> Category</label>
+                                <label class="flex items-center gap-2 px-2 py-1.5 hover:bg-neutral-50 dark:hover:bg-neutral-700/50 rounded-lg text-xs cursor-pointer"><input type="checkbox" id="colChk-cost" checked onchange="toggleTableCol('cost', this.checked)"> Cost Price</label>
+                                <label class="flex items-center gap-2 px-2 py-1.5 hover:bg-neutral-50 dark:hover:bg-neutral-700/50 rounded-lg text-xs cursor-pointer"><input type="checkbox" id="colChk-price" checked onchange="toggleTableCol('price', this.checked)"> Selling Price</label>
+                                <label class="flex items-center gap-2 px-2 py-1.5 hover:bg-neutral-50 dark:hover:bg-neutral-700/50 rounded-lg text-xs cursor-pointer"><input type="checkbox" id="colChk-minPrice" checked onchange="toggleTableCol('minPrice', this.checked)"> Min Price</label>
+                                <label class="flex items-center gap-2 px-2 py-1.5 hover:bg-neutral-50 dark:hover:bg-neutral-700/50 rounded-lg text-xs cursor-pointer"><input type="checkbox" id="colChk-stock" checked onchange="toggleTableCol('stock', this.checked)"> Stock & Status</label>
+                            </div>
+                        </div>
+
                         <button onclick="openModal('addProductModal')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors">
                             <i class="fas fa-plus text-xs"></i>
                             <span>Add Product</span>
@@ -756,12 +773,15 @@
                             <table class="w-full">
                                 <thead class="bg-neutral-50 dark:bg-neutral-800">
                                     <tr>
+                                        <th class="w-10 px-4 py-3 text-center">
+                                            <input type="checkbox" id="selectAllProducts" onchange="toggleSelectAllProducts(this.checked)" class="rounded border-neutral-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" title="Select all visible">
+                                        </th>
                                         <th class="text-left px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Product</th>
-                                        <th class="text-left px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Category</th>
-                                        <th class="text-right px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Cost</th>
-                                        <th class="text-right px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Price</th>
-                                        <th class="text-right px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Min Price</th>
-                                        <th class="text-right px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Stock</th>
+                                        <th class="col-category text-left px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Category</th>
+                                        <th class="col-cost text-right px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Cost</th>
+                                        <th class="col-price text-right px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Price</th>
+                                        <th class="col-minPrice text-right px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Min Price</th>
+                                        <th class="col-stock text-right px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Stock & Health</th>
                                         <th class="text-center px-4 py-3 text-xs font-semibold text-neutral-600 dark:text-neutral-400">Actions</th>
                                     </tr>
                                 </thead>
@@ -1361,14 +1381,27 @@
             }
         });
 
+        // Storage helpers with full Lily Joe Textiles & legacy Flowtive compatibility
+        function getStored(key) {
+            return localStorage.getItem('lilyjoe_' + key) || localStorage.getItem('flowtive_' + key);
+        }
+        function setStored(key, val) {
+            localStorage.setItem('lilyjoe_' + key, val);
+            localStorage.setItem('flowtive_' + key, val);
+        }
+        function removeStored(key) {
+            localStorage.removeItem('lilyjoe_' + key);
+            localStorage.removeItem('flowtive_' + key);
+        }
+
         // State
         let currentUser = null;
         let products = [];
         let categories = [];
         let units = [];
-        let currentView = localStorage.getItem('flowtive_inventory_view') || 'grid';
+        let currentView = getStored('inventory_view') || 'grid';
         let deferredPrompt = null;
-        const token = localStorage.getItem('flowtive_token'); // Moved token to be accessible globally
+        const token = getStored('token'); // Moved token to be accessible globally
 
         const API_BASE = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getApiBase) ? window.LILYJOE_CONFIG.getApiBase() : 'api';
         let CURRENCY = 'KES'; // system currency (KES or USD), loaded from settings
@@ -1383,7 +1416,7 @@
         async function loadCompanySettings() {
             // 1. Apply instantly from localStorage (written by ERP Settings save)
             try {
-                const cached = JSON.parse(localStorage.getItem('flowtive_settings') || 'null');
+                const cached = JSON.parse(getStored('settings') || 'null');
                 if (cached) applyCompanySettings(cached);
             } catch (e) {}
 
@@ -1395,19 +1428,19 @@
                 const data = await res.json();
                 if (data.success && data.settings) {
                     applyCompanySettings(data.settings);
-                    localStorage.setItem('flowtive_settings', JSON.stringify(data.settings));
+                    setStored('settings', JSON.stringify(data.settings));
                 }
             } catch (err) {
-                console.error('Load company settings error:', err);
+                console.error('Load company settings error:', error || err);
             }
         }
 
         // Live update when ERP broadcasts a settings change or notification sync in another tab
         window.addEventListener('storage', (e) => {
-            if (e.key === 'flowtive_settings' && e.newValue) {
+            if ((e.key === 'lilyjoe_settings' || e.key === 'flowtive_settings') && e.newValue) {
                 try { applyCompanySettings(JSON.parse(e.newValue)); } catch (ex) {}
             }
-            if (e.key === 'flowtive_notifications_sync' || e.key === 'flowtive_notifications_read') {
+            if (e.key === 'lilyjoe_notifications_sync' || e.key === 'flowtive_notifications_sync' || e.key === 'lilyjoe_notifications_read' || e.key === 'flowtive_notifications_read') {
                 const badge = document.getElementById('notifBadge');
                 const count = document.getElementById('notifCount');
                 if (badge) badge.style.display = 'none';
@@ -1477,6 +1510,7 @@
             initTheme();
             await loadCompanySettings();
             checkAuth();
+            initColumnVisibility();
             setView(currentView);
             initIconGrids();
             loadInvCustomize();
@@ -1487,9 +1521,9 @@
 
         // Theme
         // ===== Theme / Customize system (mirrors ERP hub — shared localStorage keys) =====
-        let themeMode = localStorage.getItem('flowtive_theme_mode') || (localStorage.getItem('flowtive_theme') || 'light');
-        let accentName = localStorage.getItem('flowtive_accent') || 'emerald';
-        let densityName = localStorage.getItem('flowtive_density') || 'comfortable';
+        let themeMode = getStored('theme_mode') || (getStored('theme') || 'light');
+        let accentName = getStored('accent') || 'emerald';
+        let densityName = getStored('density') || 'comfortable';
 
         function applyTheme() {
             let dark = themeMode === 'dark';
@@ -1507,24 +1541,24 @@
         }
         function toggleTheme() {
             themeMode = document.body.classList.contains('dark') ? 'light' : 'dark';
-            localStorage.setItem('flowtive_theme_mode', themeMode);
-            localStorage.setItem('flowtive_theme', themeMode); // backwards compat
+            setStored('theme_mode', themeMode);
+            setStored('theme', themeMode); // backwards compat
             applyTheme(); syncCustomizeUI();
         }
         function setThemeMode(mode) {
             themeMode = mode;
-            localStorage.setItem('flowtive_theme_mode', mode);
+            setStored('theme_mode', mode);
             applyTheme(); syncCustomizeUI();
         }
         function setAccent(name) {
             accentName = name;
-            localStorage.setItem('flowtive_accent', name);
+            setStored('accent', name);
             document.body.setAttribute('data-accent', name);
             syncCustomizeUI();
         }
         function setDensity(name) {
             densityName = name;
-            localStorage.setItem('flowtive_density', name);
+            setStored('density', name);
             document.body.setAttribute('data-density', name);
             syncCustomizeUI();
         }
@@ -1549,7 +1583,7 @@
 
         // Auth - Using consistent localStorage keys
         function checkAuth() {
-            const user = localStorage.getItem('flowtive_user');
+            const user = getStored('user');
             
             if (!user || !token) {
                 window.location.href = 'login.html';
@@ -1599,7 +1633,7 @@
             }
             if (!modules || (Array.isArray(modules) && modules.length === 0)) {
                 try {
-                    const cached = localStorage.getItem('flowtive_user_modules');
+                    const cached = getStored('user_modules');
                     if (cached) modules = JSON.parse(cached);
                 } catch (e) {}
             }
@@ -1677,11 +1711,11 @@
                 dropdown.innerHTML = `
                     <div class="px-3.5 py-2.5 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
                         <span class="text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">Switch Module</span>
-                        <span class="text-[10px] text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded font-medium">Flowtive</span>
+                        <span class="text-[10px] text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded font-medium">Lily Joe Textiles</span>
                     </div>
                     <div class="p-1.5 space-y-1">
                         ${accessibleModules.map(m => `
-                            <a href="${m.url}" onclick="localStorage.setItem('flowtive_current_module', '${m.key}')" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-colors group">
+                            <a href="${m.url}" onclick="setStored('current_module', '${m.key}')" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-colors group">
                                 <div class="w-8 h-8 rounded-lg flex items-center justify-center ${m.bgClass} flex-shrink-0 transition-transform group-hover:scale-105">
                                     <i class="fas ${m.icon} text-sm"></i>
                                 </div>
@@ -1700,10 +1734,10 @@
         }
 
         function logout() {
-            localStorage.removeItem('flowtive_user');
-            localStorage.removeItem('flowtive_token');
-            localStorage.removeItem('flowtive_user_modules');
-            localStorage.removeItem('flowtive_current_module');
+            removeStored('user');
+            removeStored('token');
+            removeStored('user_modules');
+            removeStored('current_module');
             window.location.href = 'login.html';
         }
 
@@ -1863,7 +1897,7 @@
                 `;
             }
             try {
-                localStorage.setItem('flowtive_notifications_sync', Date.now().toString());
+                setStored('notifications_sync', Date.now().toString());
             } catch(e){}
             showToast('All notifications marked as read', 'success');
         }
@@ -1880,7 +1914,7 @@
         // View Toggle matching media_1789396154126.png
         function setView(view) {
             currentView = view;
-            localStorage.setItem('flowtive_inventory_view', view);
+            setStored('inventory_view', view);
 
             const gridBtn = document.getElementById('gridViewBtn');
             const listBtn = document.getElementById('listViewBtn');
@@ -1936,6 +1970,8 @@
                 renderProductsGrid(filtered);
             } else {
                 renderProductsList(filtered);
+                applyColumnVisibility();
+                updateBatchBar();
             }
         }
 
@@ -1960,10 +1996,12 @@
             container.innerHTML = items.map(p => {
                 const stock = parseFloat(p.stock_quantity || p.current_stock || 0);
                 const threshold = parseFloat(p.low_stock_threshold || p.minimum_stock || 10);
-                const isLow = stock <= threshold;
+                const isLow = stock <= threshold && stock > 0;
+                const isOut = stock <= 0;
                 const category = categories.find(c => c.id == p.category_id);
                 const hasImage = p.image || p.image_url;
                 const colorMeta = [p.description_color || p.color, p.description_size || p.measurement].filter(Boolean).join(' · ');
+                const hasUnits = p.units_of_sale && p.units_of_sale.length > 1;
 
                 // 3-decimal formatted stock matching media_1789396154126.png (e.g. 610.000 in stock)
                 const formattedStock = Number.isInteger(stock) ? `${stock}.000` : stock.toFixed(3);
@@ -1974,16 +2012,28 @@
                         ? `<img src="${p.image || p.image_url}" class="w-full h-full object-cover" alt="${p.name}">`
                         : `<i class="fas fa-box text-3xl text-neutral-300 dark:text-neutral-600"></i>`;
 
-                // Subtle red border if low stock matching media_1789396154126.png
-                const borderClass = (highlightLow && isLow) 
-                    ? 'border-red-200 dark:border-red-900/60 shadow-sm' 
-                    : 'border-neutral-200 dark:border-neutral-800';
+                const borderClass = isOut
+                    ? 'border-rose-200 dark:border-rose-900/60 shadow-sm'
+                    : (highlightLow && isLow) 
+                        ? 'border-amber-200 dark:border-amber-900/60 shadow-sm' 
+                        : 'border-neutral-200 dark:border-neutral-800';
+
+                // Status Pill
+                let statusPill = '';
+                if (isOut) {
+                    statusPill = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/50"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Out of stock</span>`;
+                } else if (isLow) {
+                    statusPill = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>Low (${formattedStock})</span>`;
+                } else {
+                    statusPill = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/50"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${formattedStock} in stock</span>`;
+                }
 
                 return `
                     <div class="product-card bg-white dark:bg-neutral-900 rounded-xl border ${borderClass} p-3 flex flex-col justify-between transition hover:shadow-md">
                         <div>
-                            <div class="aspect-square bg-[#f5f5f5] dark:bg-neutral-800 rounded-lg mb-2.5 flex items-center justify-center overflow-hidden">
+                            <div class="aspect-square bg-[#f5f5f5] dark:bg-neutral-800 rounded-lg mb-2.5 flex items-center justify-center overflow-hidden relative">
                                 ${imageContent}
+                                ${hasUnits ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 text-[9px] font-semibold rounded bg-white/95 dark:bg-neutral-900/95 text-indigo-600 dark:text-indigo-400 shadow-sm border border-indigo-200 dark:border-indigo-800 backdrop-blur"><i class="fas fa-layer-group text-[8px] mr-0.5"></i>${p.units_of_sale.length} units</span>` : ''}
                             </div>
                             <h3 class="font-semibold text-neutral-900 dark:text-neutral-100 truncate text-xs sm:text-sm leading-tight" title="${p.name}">${p.name}</h3>
                             <p class="text-[11px] text-neutral-500 truncate mt-0.5">${category?.name || 'Uncategorized'}</p>
@@ -1991,17 +2041,17 @@
                             <p class="text-[11px] text-neutral-400 truncate mt-0.5">${p.description || ''}</p>
                         </div>
                         <div class="mt-2.5 pt-1">
-                            <div class="flex items-center justify-between text-xs">
+                            <div class="flex items-center justify-between text-xs gap-1 flex-wrap">
                                 <span class="font-bold text-neutral-900 dark:text-white">${CURRENCY} ${parseFloat(p.selling_price).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
-                                ${showStock ? `<span class="text-[11px] ${isLow ? 'text-red-500 font-medium' : 'text-neutral-500 font-medium'}">${formattedStock} in stock</span>` : ''}
+                                ${showStock ? statusPill : ''}
                             </div>
-                            <!-- Colored divider line matching media_1789396154126.png: red if low stock, emerald if healthy -->
-                            <div class="h-[2px] w-full mt-1.5 ${isLow ? 'bg-red-500' : 'bg-emerald-500'} rounded-full"></div>
+                            <!-- Colored divider line: rose if out, amber if low, emerald if healthy -->
+                            <div class="h-[2px] w-full mt-1.5 ${isOut ? 'bg-rose-500' : (isLow ? 'bg-amber-500' : 'bg-emerald-500')} rounded-full"></div>
                             <div class="grid grid-cols-2 gap-2 mt-2.5">
                                 <button type="button" onclick="openEditProduct(${p.id});openModal('editProductModal')" class="py-1.5 px-2 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center justify-center gap-1 transition-colors">
                                     <i class="fas fa-pen text-[10px]"></i><span>Edit</span>
                                 </button>
-                                <button type="button" onclick="openModal('stockModal'); openStockModal(${p.id})" class="py-1.5 px-2 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center justify-center gap-1 transition-colors">
+                                <button type="button" onclick="openModal('stockModal'); openStockModal(${p.id})" class="py-1.5 px-2 text-xs font-medium border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 flex items-center justify-center gap-1 transition-colors" title="Adjust Stock">
                                     <i class="fas fa-download text-[10px]"></i><span>Stock</span>
                                 </button>
                             </div>
@@ -2082,49 +2132,68 @@
             const highlightLow = prefs.highlightLow ?? true;
 
             tbody.innerHTML = items.map(p => {
-                const stock = p.stock_quantity || p.current_stock || 0;
-                const threshold = p.low_stock_threshold || p.minimum_stock || 10;
-                const isLow = stock <= threshold;
+                const stock = parseFloat(p.stock_quantity || p.current_stock || 0);
+                const threshold = parseFloat(p.low_stock_threshold || p.minimum_stock || 10);
+                const isLow = stock <= threshold && stock > 0;
+                const isOut = stock <= 0;
                 const category = categories.find(c => c.id == p.category_id);
                 const hasImage = p.image || p.image_url;
                 const colorMeta = [p.description_color || p.color, p.description_size || p.measurement].filter(Boolean).join(' · ');
+                const hasUnits = p.units_of_sale && p.units_of_sale.length > 1;
+                const isChecked = selectedProductIds.has(p.id);
+
                 const imageContent = !showImages
                     ? `<i class="fas fa-box text-neutral-400"></i>`
                     : hasImage
                         ? `<img src="${p.image || p.image_url}" class="w-full h-full object-cover" alt="">`
                         : `<i class="fas fa-box text-neutral-400"></i>`;
 
+                // Status Pill with quick stock adjuster trigger
+                let statusPill = '';
+                if (isOut) {
+                    statusPill = `<button type="button" onclick="openModal('stockModal'); openStockModal(${p.id})" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/50 hover:border-rose-400 transition" title="Click to adjust stock"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Out of stock</button>`;
+                } else if (isLow) {
+                    statusPill = `<button type="button" onclick="openModal('stockModal'); openStockModal(${p.id})" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50 hover:border-amber-400 transition" title="Click to adjust stock"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping"></span>${stock} (Low)</button>`;
+                } else {
+                    statusPill = `<button type="button" onclick="openModal('stockModal'); openStockModal(${p.id})" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/50 hover:border-emerald-400 transition" title="Click to adjust stock"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${stock} in stock</button>`;
+                }
+
                 return `
-                    <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/50 ${highlightLow && isLow ? 'bg-red-50/30 dark:bg-red-900/10' : ''}">
+                    <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/50 ${isOut ? 'bg-rose-50/20 dark:bg-rose-950/10' : (highlightLow && isLow ? 'bg-amber-50/20 dark:bg-amber-950/10' : '')}">
+                        <td class="w-10 px-4 py-3 text-center">
+                            <input type="checkbox" data-prod-check="${p.id}" ${isChecked ? 'checked' : ''} onchange="onProductSelectChange(${p.id}, this.checked)" class="rounded border-neutral-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                        </td>
                         <td class="px-4 py-3">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center overflow-hidden flex-shrink-0">
                                     ${imageContent}
                                 </div>
                                 <div>
-                                    <p class="font-medium text-neutral-900 dark:text-neutral-100 text-sm">${p.name}</p>
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="font-medium text-neutral-900 dark:text-neutral-100 text-sm">${p.name}</p>
+                                        ${hasUnits ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900/50" title="${p.units_of_sale.map(u => u.unit_label).join(', ')}"><i class="fas fa-layer-group text-[8px] mr-1"></i>${p.units_of_sale.length} units</span>` : ''}
+                                    </div>
                                     ${showColorMeta && colorMeta ? `<p class="text-xs font-medium" style="color:#059669">${colorMeta}</p>` : ''}
                                     ${p.description ? `<p class="text-xs text-neutral-500">${p.description}</p>` : ''}
                                 </div>
                             </div>
                         </td>
-                        <td class="px-4 py-3 text-sm text-neutral-600 dark:text-neutral-400">${category?.name || '-'}</td>
-                        <td class="px-4 py-3 text-right text-sm text-neutral-600 dark:text-neutral-400">${CURRENCY} ${parseFloat(p.cost_price||0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
-                        <td class="px-4 py-3 text-right text-sm font-medium text-neutral-900 dark:text-neutral-100">${CURRENCY} ${parseFloat(p.selling_price||0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
-                        <td class="px-4 py-3 text-right text-sm text-neutral-600 dark:text-neutral-400">${(p.min_price||p.minimum_price) ? `${CURRENCY} ${parseFloat(p.min_price||p.minimum_price).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}` : '-'}</td>
-                        <td class="px-4 py-3 text-right">
-                            <span class="text-sm ${highlightLow && isLow ? 'text-red-500 font-medium' : 'text-neutral-600 dark:text-neutral-400'}">${stock}</span>
-                            ${highlightLow && isLow ? `<span class="text-xs text-red-400 block">Low</span>` : ''}
+                        <td class="col-category px-4 py-3 text-sm text-neutral-600 dark:text-neutral-400">${category?.name || '-'}</td>
+                        <td class="col-cost px-4 py-3 text-right text-sm text-neutral-600 dark:text-neutral-400">${CURRENCY} ${parseFloat(p.cost_price||0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                        <td class="col-price px-4 py-3 text-right text-sm font-medium text-neutral-900 dark:text-neutral-100">${CURRENCY} ${parseFloat(p.selling_price||0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</td>
+                        <td class="col-minPrice px-4 py-3 text-right text-sm text-neutral-600 dark:text-neutral-400">${(p.min_price||p.minimum_price) ? `${CURRENCY} ${parseFloat(p.min_price||p.minimum_price).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}` : '-'}</td>
+                        <td class="col-stock px-4 py-3 text-right">
+                            ${statusPill}
                         </td>
                         <td class="px-4 py-3 text-center">
                             <div class="flex items-center justify-center gap-1">
-                                <button onclick="openEditProduct(${p.id});openModal('editProductModal')" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
+                                <button onclick="openEditProduct(${p.id});openModal('editProductModal')" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400" title="Edit">
                                     <i class="fas fa-pen text-xs"></i>
                                 </button>
-                                <button onclick="openModal('stockModal'); openStockModal(${p.id})" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
+                                <button onclick="openModal('stockModal'); openStockModal(${p.id})" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400" title="Adjust Stock">
                                     <i class="fas fa-boxes text-xs"></i>
                                 </button>
-                                <button onclick="deleteProduct(${p.id})" class="w-8 h-8 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500">
+                                <button onclick="deleteProduct(${p.id})" class="w-8 h-8 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500" title="Delete">
                                     <i class="fas fa-trash text-xs"></i>
                                 </button>
                             </div>
@@ -2986,7 +3055,7 @@
                 const result = await res.json();
                 if (result.success) {
                     currentUser.full_name = data.full_name;
-                    localStorage.setItem('flowtive_user', JSON.stringify(currentUser));
+                    setStored('user', JSON.stringify(currentUser));
                     updateUserDisplay();
                     showToast('Settings saved', 'success');
                     closeModal('userSettingsModal');
@@ -3256,6 +3325,357 @@
             if (document.getElementById('dropdownUserName')) document.getElementById('dropdownUserName').textContent = displayName;
             if (document.getElementById('dropdownUserRole')) document.getElementById('dropdownUserRole').textContent = currentUser.role || 'User';
         }
+
+        // ===== Column Visibility & Batch Operations =====
+        let selectedProductIds = new Set();
+        let columnVisibility = {
+            category: true,
+            cost: true,
+            price: true,
+            minPrice: true,
+            stock: true
+        };
+
+        function initColumnVisibility() {
+            try {
+                const stored = JSON.parse(getStored('inv_column_visibility') || 'null');
+                if (stored) columnVisibility = { ...columnVisibility, ...stored };
+            } catch (e) {}
+            applyColumnVisibility();
+        }
+
+        function toggleTableCol(col, isVisible) {
+            columnVisibility[col] = isVisible;
+            setStored('inv_column_visibility', JSON.stringify(columnVisibility));
+            applyColumnVisibility();
+        }
+
+        function applyColumnVisibility() {
+            Object.keys(columnVisibility).forEach(col => {
+                const show = columnVisibility[col];
+                const chk = document.getElementById(`colChk-${col}`);
+                if (chk) chk.checked = show;
+                document.querySelectorAll(`.col-${col}`).forEach(el => {
+                    el.style.display = show ? '' : 'none';
+                });
+            });
+        }
+
+        function toggleSelectAllProducts(checked) {
+            const checkboxes = document.querySelectorAll('input[data-prod-check]');
+            checkboxes.forEach(cb => {
+                cb.checked = checked;
+                const id = parseInt(cb.dataset.prodCheck);
+                if (checked) {
+                    selectedProductIds.add(id);
+                } else {
+                    selectedProductIds.delete(id);
+                }
+            });
+            updateBatchBar();
+        }
+
+        function onProductSelectChange(id, checked) {
+            if (checked) {
+                selectedProductIds.add(id);
+            } else {
+                selectedProductIds.delete(id);
+            }
+            const allCheckboxes = document.querySelectorAll('input[data-prod-check]');
+            const master = document.getElementById('selectAllProducts');
+            if (master && allCheckboxes.length > 0) {
+                master.checked = selectedProductIds.size === allCheckboxes.length;
+            }
+            updateBatchBar();
+        }
+
+        function updateBatchBar() {
+            const bar = document.getElementById('batchActionBar');
+            const countEl = document.getElementById('batchSelectedCount');
+            if (!bar || !countEl) return;
+            const count = selectedProductIds.size;
+            countEl.textContent = count;
+            if (count > 0) {
+                bar.classList.remove('hidden');
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        function clearProductSelection() {
+            selectedProductIds.clear();
+            document.querySelectorAll('input[data-prod-check]').forEach(cb => cb.checked = false);
+            const master = document.getElementById('selectAllProducts');
+            if (master) master.checked = false;
+            updateBatchBar();
+        }
+
+        function openBatchStockModal() {
+            if (selectedProductIds.size === 0) {
+                showToast('Please select at least one product first', 'warning');
+                return;
+            }
+            document.getElementById('batchStockSubtitle').textContent = `Applying adjustment to ${selectedProductIds.size} selected products`;
+            document.getElementById('batchStockQty').value = '';
+            openModal('batchStockModal');
+        }
+
+        async function handleBatchStockSubmit(e) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="batchStockType"]:checked')?.value || 'add';
+            const qty = parseFloat(document.getElementById('batchStockQty').value) || 0;
+            const reason = document.getElementById('batchStockReason').value || 'Batch adjustment';
+            if (qty <= 0) {
+                showToast('Please enter a quantity greater than zero', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('batchStockSubmitBtn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Updating...';
+
+            let updatedCount = 0;
+            const ids = Array.from(selectedProductIds);
+
+            try {
+                for (const id of ids) {
+                    const prod = products.find(p => p.id === id);
+                    if (!prod) continue;
+                    const current = parseFloat(prod.stock_quantity || prod.current_stock || 0);
+                    const newStock = type === 'add' ? (current + qty) : Math.max(0, current - qty);
+
+                    const res = await fetch(`${API_BASE}/inventory/index.php`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            id: id,
+                            stock_quantity: newStock,
+                            adjustment_type: type,
+                            adjustment_qty: qty,
+                            reason: reason
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        prod.stock_quantity = newStock;
+                        prod.current_stock = newStock;
+                        updatedCount++;
+                    }
+                }
+
+                showToast(`Successfully updated stock for ${updatedCount} products!`, 'success');
+                try { setStored('products_updated', Date.now().toString()); } catch (e) {}
+                closeModal('batchStockModal');
+                clearProductSelection();
+                renderProducts();
+                updateStats();
+            } catch (err) {
+                console.error('Batch stock error:', err);
+                showToast('Error during batch stock update: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        function openBatchPriceModal() {
+            if (selectedProductIds.size === 0) {
+                showToast('Please select at least one product first', 'warning');
+                return;
+            }
+            document.getElementById('batchPriceSubtitle').textContent = `Applying price update to ${selectedProductIds.size} selected products`;
+            document.getElementById('batchPricePercent').value = '';
+            document.getElementById('batchPriceFixed').value = '';
+            toggleBatchPriceInputs();
+            openModal('batchPriceModal');
+        }
+
+        function toggleBatchPriceInputs() {
+            const mode = document.querySelector('input[name="batchPriceMode"]:checked')?.value || 'percent';
+            document.getElementById('batchPricePercentBox').classList.toggle('hidden', mode !== 'percent');
+            document.getElementById('batchPriceFixedBox').classList.toggle('hidden', mode !== 'fixed');
+        }
+
+        async function handleBatchPriceSubmit(e) {
+            e.preventDefault();
+            const mode = document.querySelector('input[name="batchPriceMode"]:checked')?.value || 'percent';
+            const percent = parseFloat(document.getElementById('batchPricePercent').value);
+            const fixedPrice = parseFloat(document.getElementById('batchPriceFixed').value);
+
+            if (mode === 'percent' && (isNaN(percent) || percent === 0)) {
+                showToast('Please enter a valid non-zero percentage', 'warning');
+                return;
+            }
+            if (mode === 'fixed' && (isNaN(fixedPrice) || fixedPrice <= 0)) {
+                showToast('Please enter a valid price greater than zero', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('batchPriceSubmitBtn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Updating...';
+
+            let updatedCount = 0;
+            const ids = Array.from(selectedProductIds);
+
+            try {
+                for (const id of ids) {
+                    const prod = products.find(p => p.id === id);
+                    if (!prod) continue;
+                    let newPrice = prod.selling_price;
+                    if (mode === 'percent') {
+                        newPrice = Math.round(prod.selling_price * (1 + percent / 100));
+                    } else {
+                        newPrice = fixedPrice;
+                    }
+
+                    const res = await fetch(`${API_BASE}/inventory/index.php`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({
+                            id: id,
+                            selling_price: newPrice
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        prod.selling_price = newPrice;
+                        updatedCount++;
+                    }
+                }
+
+                showToast(`Successfully updated price for ${updatedCount} products!`, 'success');
+                try { setStored('products_updated', Date.now().toString()); } catch (e) {}
+                closeModal('batchPriceModal');
+                clearProductSelection();
+                renderProducts();
+            } catch (err) {
+                console.error('Batch price error:', err);
+                showToast('Error during batch price update: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
     </script>
+
+    <!-- Batch Floating Toolbar -->
+    <div id="batchActionBar" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-neutral-900/95 dark:bg-neutral-800/95 backdrop-blur text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-4 border border-neutral-700 transition-all duration-300 hidden">
+        <span class="text-xs font-medium"><span id="batchSelectedCount" class="font-bold text-emerald-400">0</span> selected</span>
+        <div class="h-4 w-[1px] bg-neutral-700"></div>
+        <button type="button" onclick="openBatchStockModal()" class="px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition active:scale-95 flex items-center gap-1.5 shadow-sm">
+            <i class="fas fa-cubes"></i> Bulk Restock
+        </button>
+        <button type="button" onclick="openBatchPriceModal()" class="px-3 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition active:scale-95 flex items-center gap-1.5 shadow-sm">
+            <i class="fas fa-tags"></i> Bulk Price Update
+        </button>
+        <button type="button" onclick="clearProductSelection()" class="px-2 py-1 text-xs text-neutral-400 hover:text-white transition">
+            Deselect
+        </button>
+    </div>
+
+    <!-- Batch Restock Modal -->
+    <div id="batchStockModal" class="modal">
+        <div class="modal-overlay" onclick="closeModal('batchStockModal')"></div>
+        <div class="modal-container max-w-md">
+            <div class="modal-header">
+                <div>
+                    <h3 class="font-bold text-neutral-900 dark:text-neutral-100 text-base">Bulk Restock Products</h3>
+                    <p class="text-xs text-neutral-500" id="batchStockSubtitle">Apply stock adjustment to selected products</p>
+                </div>
+                <button type="button" onclick="closeModal('batchStockModal')" class="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+            <form id="batchStockForm" onsubmit="handleBatchStockSubmit(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Adjustment Type</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-center gap-2 p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 cursor-pointer hover:border-emerald-500 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50 dark:has-[:checked]:bg-emerald-950/30 text-xs font-medium">
+                            <input type="radio" name="batchStockType" value="add" checked class="text-emerald-600 focus:ring-emerald-500">
+                            <span><i class="fas fa-plus text-emerald-600 mr-1"></i>Add Stock</span>
+                        </label>
+                        <label class="flex items-center justify-center gap-2 p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 cursor-pointer hover:border-emerald-500 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50 dark:has-[:checked]:bg-emerald-950/30 text-xs font-medium">
+                            <input type="radio" name="batchStockType" value="subtract" class="text-emerald-600 focus:ring-emerald-500">
+                            <span><i class="fas fa-minus text-rose-600 mr-1"></i>Reduce Stock</span>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Quantity Per Product</label>
+                    <input type="number" id="batchStockQty" step="0.01" min="0.01" required placeholder="e.g. 50" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg text-sm bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Reason / Note</label>
+                    <select id="batchStockReason" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg text-sm bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-2 focus:ring-emerald-500">
+                        <option value="Supplier Delivery Restock">Supplier Delivery Restock</option>
+                        <option value="Physical Inventory Reconciliation">Physical Inventory Reconciliation</option>
+                        <option value="Damaged / Fabric Flaws Removal">Damaged / Fabric Flaws Removal</option>
+                        <option value="Returned Stock Returned to Shelf">Returned Stock Returned to Shelf</option>
+                        <option value="General Stock Correction">General Stock Correction</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('batchStockModal')" class="px-4 py-2 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-800">Cancel</button>
+                    <button type="submit" id="batchStockSubmitBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fas fa-check"></i> Apply to All Selected
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Batch Price Update Modal -->
+    <div id="batchPriceModal" class="modal">
+        <div class="modal-overlay" onclick="closeModal('batchPriceModal')"></div>
+        <div class="modal-container max-w-md">
+            <div class="modal-header">
+                <div>
+                    <h3 class="font-bold text-neutral-900 dark:text-neutral-100 text-base">Bulk Price Adjustment</h3>
+                    <p class="text-xs text-neutral-500" id="batchPriceSubtitle">Update selling prices across selected products</p>
+                </div>
+                <button type="button" onclick="closeModal('batchPriceModal')" class="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+            <form id="batchPriceForm" onsubmit="handleBatchPriceSubmit(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Adjustment Mode</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-center gap-2 p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 cursor-pointer hover:border-blue-500 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50 dark:has-[:checked]:bg-blue-950/30 text-xs font-medium">
+                            <input type="radio" name="batchPriceMode" value="percent" checked onchange="toggleBatchPriceInputs()" class="text-blue-600 focus:ring-blue-500">
+                            <span>Percentage (%)</span>
+                        </label>
+                        <label class="flex items-center justify-center gap-2 p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 cursor-pointer hover:border-blue-500 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50 dark:has-[:checked]:bg-blue-950/30 text-xs font-medium">
+                            <input type="radio" name="batchPriceMode" value="fixed" onchange="toggleBatchPriceInputs()" class="text-blue-600 focus:ring-blue-500">
+                            <span>Fixed Amount</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="batchPricePercentBox">
+                    <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Percentage Change</label>
+                    <input type="number" id="batchPricePercent" step="0.1" placeholder="e.g. 10 for +10% increase, -5 for 5% discount" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg text-sm bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div id="batchPriceFixedBox" class="hidden">
+                    <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">New Selling Price</label>
+                    <input type="number" id="batchPriceFixed" step="1" min="0" placeholder="e.g. 850" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 rounded-lg text-sm bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('batchPriceModal')" class="px-4 py-2 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 rounded-lg text-xs font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-800">Cancel</button>
+                    <button type="submit" id="batchPriceSubmitBtn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fas fa-check"></i> Apply Price Update
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
 </html>

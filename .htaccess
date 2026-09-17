@@ -1,4 +1,4 @@
-# Flowtive Central ERP - Apache Configuration for XAMPP
+# Lily Joe Textiles ERP - Apache Configuration for XAMPP
 # Enable mod_rewrite
 <IfModule mod_rewrite.c>
     RewriteEngine On

@@ -524,7 +524,7 @@
                     <i class="fas fa-cash-register text-white text-sm"></i>
                 </div>
                 <div class="ml-3 hidden sm:block">
-                    <h1 class="text-sm font-semibold text-white">Flowtive POS</h1>
+                    <h1 class="text-sm font-semibold text-white">Lily Joe Textiles POS</h1>
                     <p class="text-xs text-neutral-400">Point of Sale</p>
                 </div>
             </div>
@@ -532,11 +532,16 @@
             <!-- Topbar Search Bar matching media_1789396062546.png -->
             <div class="relative hidden md:flex items-center w-72 lg:w-96">
                 <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs pointer-events-none"></i>
-                <input type="text" id="topbarSearchInput" placeholder="Search ..." class="w-full pl-8 pr-10 py-1.5 bg-white/10 dark:bg-neutral-800/80 border border-white/10 dark:border-neutral-700/60 rounded-lg text-xs text-white placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-colors" oninput="syncTopbarSearch(this.value)">
-                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-neutral-400 font-mono bg-white/10 dark:bg-neutral-700 px-1.5 py-0.5 rounded pointer-events-none">⌘K</span>
+                <input type="text" id="topbarSearchInput" placeholder="Search products... [F2]" class="w-full pl-8 pr-10 py-1.5 bg-white/10 dark:bg-neutral-800/80 border border-white/10 dark:border-neutral-700/60 rounded-lg text-xs text-white placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-colors" oninput="syncTopbarSearch(this.value)">
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-neutral-400 font-mono bg-white/10 dark:bg-neutral-700 px-1.5 py-0.5 rounded pointer-events-none">F2</span>
             </div>
 
             <div class="flex items-center gap-2">
+                <!-- Sound Effects Toggle -->
+                <button onclick="togglePosSound()" class="theme-btn" title="Toggle Audio Chimes">
+                    <i id="posSoundIcon" class="fas fa-volume-up text-sm"></i>
+                </button>
+
                 <!-- Module Switcher -->
                 <div class="relative module-dropdown">
                     <button onclick="toggleDropdown('moduleDropdown')" class="theme-btn" title="Apps">
@@ -1339,10 +1344,23 @@
             }
         });
 
+        // Storage helpers with full Lily Joe Textiles & legacy Flowtive compatibility
+        function getStored(key) {
+            return localStorage.getItem('lilyjoe_' + key) || localStorage.getItem('flowtive_' + key);
+        }
+        function setStored(key, val) {
+            localStorage.setItem('lilyjoe_' + key, val);
+            localStorage.setItem('flowtive_' + key, val);
+        }
+        function removeStored(key) {
+            localStorage.removeItem('lilyjoe_' + key);
+            localStorage.removeItem('flowtive_' + key);
+        }
+
         // Global variables
         const API_BASE = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getApiBase) ? window.LILYJOE_CONFIG.getApiBase() : 'api';
-        let token = localStorage.getItem('flowtive_token');
-        let currentUser = JSON.parse(localStorage.getItem('flowtive_user') || '{}');
+        let token = getStored('token');
+        let currentUser = JSON.parse(getStored('user') || '{}');
         let companySettings = {};
         let CURRENCY = 'KES'; // system currency (KES or USD), set from settings
         let products = [];
@@ -1355,14 +1373,99 @@
         let lastProductsEtag = null;
         let lastProductsLoadTime = Date.now();
         let cartOpen = false; // Moved from original position
-        let viewMode = localStorage.getItem('flowtive_pos_view_mode') || 'grid'; // Default to grid
+        let viewMode = getStored('pos_view_mode') || 'grid'; // Default to grid
         let currentCategory = 'all'; // Track current category filter
+
+        // Audio Chimes via Web Audio API (zero external sound file latency)
+        let posAudioContext = null;
+        let posSoundEnabled = getStored('pos_sound') !== 'false';
+
+        function playPosBeep(type = 'scan') {
+            if (!posSoundEnabled) return;
+            try {
+                if (!posAudioContext) {
+                    posAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (posAudioContext.state === 'suspended') {
+                    posAudioContext.resume();
+                }
+                const now = posAudioContext.currentTime;
+                const osc = posAudioContext.createOscillator();
+                const gain = posAudioContext.createGain();
+                osc.connect(gain);
+                gain.connect(posAudioContext.destination);
+
+                if (type === 'scan') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now); // Crisp 880Hz beep
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                }
+            } catch (e) {
+                console.warn('[POS Audio]', e);
+            }
+        }
+
+        function togglePosSound() {
+            posSoundEnabled = !posSoundEnabled;
+            setStored('pos_sound', posSoundEnabled);
+            const icon = document.getElementById('posSoundIcon');
+            if (icon) {
+                icon.className = posSoundEnabled ? 'fas fa-volume-up text-sm' : 'fas fa-volume-mute text-sm text-neutral-400';
+            }
+            showToast(posSoundEnabled ? 'Audio chimes enabled' : 'Audio chimes muted', 'info');
+            if (posSoundEnabled) playPosBeep('scan');
+        }
+
+        // Retail POS Hardware Hotkeys: F2 (Search), F4 (Cart), F8 (Cash), F9 (M-Pesa)
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'F2') {
+                e.preventDefault();
+                const search = document.getElementById('searchInput') || document.getElementById('topbarSearchInput');
+                if (search) { search.focus(); search.select(); }
+            } else if (e.key === 'F4') {
+                e.preventDefault();
+                toggleCart();
+            } else if (e.key === 'F8') {
+                e.preventDefault();
+                if (cart.length > 0) {
+                    openPayment('cash');
+                    setExactCash();
+                } else {
+                    showToast('Cart is empty. Add products first.', 'warning');
+                }
+            } else if (e.key === 'F9') {
+                e.preventDefault();
+                if (cart.length > 0) {
+                    openPayment('mobile');
+                } else {
+                    showToast('Cart is empty. Add products first.', 'warning');
+                }
+            }
+        });
 
         // Theme
         // ===== Theme / Customize system (mirrors ERP hub — shared localStorage keys) =====
-        let themeMode = localStorage.getItem('flowtive_theme_mode') || (localStorage.getItem('flowtive_theme') || 'light');
-        let accentName = localStorage.getItem('flowtive_accent') || 'emerald';
-        let densityName = localStorage.getItem('flowtive_density') || 'comfortable';
+        let themeMode = getStored('theme_mode') || (getStored('theme') || 'light');
+        let accentName = getStored('accent') || 'emerald';
+        let densityName = getStored('density') || 'comfortable';
 
         function applyTheme() {
             let dark = themeMode === 'dark';
@@ -1380,24 +1483,24 @@
         }
         function toggleTheme() {
             themeMode = document.body.classList.contains('dark') ? 'light' : 'dark';
-            localStorage.setItem('flowtive_theme_mode', themeMode);
-            localStorage.setItem('flowtive_theme', themeMode); // backwards compat
+            setStored('theme_mode', themeMode);
+            setStored('theme', themeMode); // backwards compat
             applyTheme(); syncCustomizeUI();
         }
         function setThemeMode(mode) {
             themeMode = mode;
-            localStorage.setItem('flowtive_theme_mode', mode);
+            setStored('theme_mode', mode);
             applyTheme(); syncCustomizeUI();
         }
         function setAccent(name) {
             accentName = name;
-            localStorage.setItem('flowtive_accent', name);
+            setStored('accent', name);
             document.body.setAttribute('data-accent', name);
             syncCustomizeUI();
         }
         function setDensity(name) {
             densityName = name;
-            localStorage.setItem('flowtive_density', name);
+            setStored('density', name);
             document.body.setAttribute('data-density', name);
             syncCustomizeUI();
         }
@@ -1424,8 +1527,8 @@
 
         // Auth
         function checkAuth() {
-            const user = localStorage.getItem('flowtive_user');
-            token = localStorage.getItem('flowtive_token'); // Ensure token is also retrieved
+            const user = getStored('user');
+            token = getStored('token'); // Ensure token is also retrieved
             if (!user || !token) {
                 window.location.href = 'login.html';
                 return;
@@ -1450,10 +1553,10 @@
         }
 
         function logout() {
-            localStorage.removeItem('flowtive_user');
-            localStorage.removeItem('flowtive_token');
-            localStorage.removeItem('flowtive_user_modules');
-            localStorage.removeItem('flowtive_current_module');
+            removeStored('user');
+            removeStored('token');
+            removeStored('user_modules');
+            removeStored('current_module');
             window.location.href = 'login.html';
         }
 
@@ -1510,7 +1613,7 @@
 
         // Cross-tab sync via Storage API broadcast
         window.addEventListener('storage', (e) => {
-            if (e.key === 'flowtive_products_updated' && navigator.onLine) {
+            if ((e.key === 'lilyjoe_products_updated' || e.key === 'flowtive_products_updated') && navigator.onLine) {
                 loadProducts(true);
             }
         });
@@ -1794,8 +1897,15 @@
                     ? `<img src="${p.image || p.image_url}" alt="${p.name}" class="product-img">`
                     : `<div class="product-img flex items-center justify-center bg-neutral-100 dark:bg-neutral-800"><i class="fas fa-box text-2xl text-neutral-400"></i></div>`;
                 const colorMeta = [p.description_color || p.color, p.description_size || p.measurement].filter(Boolean).join(' · ');
+                const inCartItems = cart.filter(c => c.id === p.id);
+                const inCartQty = inCartItems.reduce((s, c) => s + c.qty, 0);
+                const inCartRing = inCartQty > 0 ? 'ring-2 ring-emerald-500 shadow-md bg-emerald-50/20 dark:bg-emerald-950/20' : '';
+                const inCartBadge = inCartQty > 0 
+                    ? `<span class="absolute top-2 right-2 px-2 py-0.5 bg-emerald-600 text-white font-bold text-[11px] rounded-full shadow-md z-10 flex items-center gap-1"><i class="fas fa-check text-[9px]"></i> ${inCartQty}</span>` 
+                    : '';
                 return `
-                    <div class="product-card ${stockClass}" onclick="addToCart(${p.id})">
+                    <div class="product-card relative ${stockClass} ${inCartRing}" onclick="addToCart(${p.id})">
+                        ${inCartBadge}
                         ${imageContent}
                         <div class="p-3">
                             <h3 class="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate leading-tight">${p.name}</h3>
@@ -1839,13 +1949,21 @@
                     ? `<img src="${p.image || p.image_url}" class="w-10 h-10 rounded-lg object-cover mr-3">`
                     : `<div class="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mr-3"><i class="fas fa-box text-neutral-400"></i></div>`;
                 const listColorMeta = [p.description_color || p.color, p.description_size || p.measurement].filter(Boolean).join(' · ');
+                const inCartItems = cart.filter(c => c.id === p.id);
+                const inCartQty = inCartItems.reduce((s, c) => s + c.qty, 0);
+                const inCartBadge = inCartQty > 0 
+                    ? `<span class="ml-2 px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold rounded-full"><i class="fas fa-check text-[8px] mr-1"></i>${inCartQty} in cart</span>` 
+                    : '';
                 return `
                     <tr class="border-b border-neutral-100 dark:border-neutral-800">
                         <td class="py-3 px-4">
                             <div class="flex items-center">
                                 ${imageContent}
                                 <div>
-                                    <p class="text-sm font-medium text-neutral-900 dark:text-neutral-100">${p.name}</p>
+                                    <div class="flex items-center">
+                                        <p class="text-sm font-medium text-neutral-900 dark:text-neutral-100">${p.name}</p>
+                                        ${inCartBadge}
+                                    </div>
                                     ${listColorMeta ? `<p class="text-xs font-medium" style="color:#059669">${listColorMeta}</p>` : ''}
                                 </div>
                             </div>
@@ -1862,7 +1980,9 @@
 
         function setViewMode(mode) {
             viewMode = mode;
-            localStorage.setItem('flowtive_pos_view_mode', mode); // Save preference
+            setStored('pos_view_mode', mode); // Save preference
+            document.getElementById('viewGrid').classList.toggle('active', mode === 'grid');
+            document.getElementById('viewList').classList.toggle('active', mode === 'list');
             document.getElementById('viewGrid').classList.toggle('active', mode === 'grid');
             document.getElementById('viewList').classList.toggle('active', mode === 'list');
             renderProducts();
@@ -1908,8 +2028,10 @@
             if (existing) {
                 if (existing.qty < stock) {
                     existing.qty++;
+                    playPosBeep('scan');
                     showToast('Quantity updated', 'success');
                 } else {
+                    playPosBeep('error');
                     showToast('Max stock reached', 'warning');
                     return;
                 }
@@ -1926,9 +2048,11 @@
                     unitLabel: null,
                     basePerUnit: 1
                 });
+                playPosBeep('scan');
                 showToast(`${product.name} added`, 'success');
             }
             renderCart();
+            renderProducts();
             openCart(); // Open cart when item added
         }
 
@@ -2032,22 +2156,31 @@
                 basePerUnit: conv
             });
             showToast(`${unitModalProduct.name} (${u.unit_label}) added`, 'success');
+            playPosBeep('scan');
             closeModal('unitModal');
             renderCart();
+            renderProducts();
             openCart();
         }
 
         function removeFromCart(index) {
+            playPosBeep('error');
             cart.splice(index, 1);
             renderCart();
+            renderProducts();
             if (cart.length === 0) {
                 toggleCart();
             }
         }
 
+        function stepCartQty(index, delta) {
+            updateQty(index, delta);
+            playPosBeep('scan');
+        }
+
         function updateQty(index, delta) {
             const item = cart[index];
-            const newQty = item.qty + delta;
+            const newQty = Math.round((item.qty + delta) * 100) / 100;
             if (newQty <= 0) {
                 removeFromCart(index);
                 return;
@@ -2059,7 +2192,9 @@
             if (newQty * basePerUnit <= available) {
                 item.qty = newQty;
                 renderCart();
+                renderProducts();
             } else {
+                playPosBeep('error');
                 showToast('Max stock reached', 'warning');
             }
         }
@@ -2098,12 +2233,13 @@
         function clearCart() {
             cart = [];
             renderCart();
+            renderProducts();
         }
 
         function renderCart() {
             const container = document.getElementById('cartItems');
             const count = cart.reduce((sum, i) => sum + i.qty, 0);
-            document.getElementById('cartCount').textContent = count;
+            document.getElementById('cartCount').textContent = Math.round(count * 100) / 100;
             
             // Update floating button
             const fab = document.getElementById('cartFab');
@@ -2111,7 +2247,7 @@
             if (count > 0) {
                 fab.classList.add('has-items');
                 badge.classList.remove('hidden');
-                badge.textContent = count;
+                badge.textContent = Math.round(count * 100) / 100;
             } else {
                 fab.classList.remove('has-items');
                 badge.classList.add('hidden');
@@ -2135,7 +2271,7 @@
                 const priceDiff = item.price - item.originalPrice;
                 const priceClass = priceDiff > 0 ? 'profit' : (priceDiff < 0 ? 'loss' : '');
                 return `
-                <div class="cart-item py-3 px-1">
+                <div class="cart-item py-3 px-1 border-b border-neutral-100 dark:border-neutral-800 last:border-0">
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex-1 min-w-0">
                             <p class="text-sm font-medium text-neutral-900 dark:text-neutral-100 truncate">${item.name}</p>
@@ -2151,6 +2287,14 @@
                                     onchange="updatePrice(${i}, this.value)" 
                                     min="${item.minPrice}"
                                     title="Min: ${CURRENCY} ${item.minPrice.toLocaleString()}">
+                            </div>
+                            <div class="flex items-center gap-1 mt-2 flex-wrap">
+                                <span class="text-[10px] text-neutral-400 font-medium">Quick step:</span>
+                                <button type="button" onclick="stepCartQty(${i}, 0.5)" class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-neutral-100 dark:bg-neutral-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 transition-colors">+0.5</button>
+                                <button type="button" onclick="stepCartQty(${i}, 1)" class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-neutral-100 dark:bg-neutral-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 transition-colors">+1</button>
+                                <button type="button" onclick="stepCartQty(${i}, 2)" class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-neutral-100 dark:bg-neutral-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 transition-colors">+2</button>
+                                <button type="button" onclick="stepCartQty(${i}, 5)" class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-neutral-100 dark:bg-neutral-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 transition-colors">+5</button>
+                                <button type="button" onclick="stepCartQty(${i}, 10)" class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-neutral-100 dark:bg-neutral-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 transition-colors">+10</button>
                             </div>
                             ${item.minPrice > 0 && item.minPrice !== item.originalPrice ? `<p class="text-xs text-neutral-400 mt-1">Min: ${CURRENCY} ${item.minPrice.toLocaleString()}</p>` : ''}
                         </div>
@@ -2320,7 +2464,7 @@
 
         function broadcastPosNotification(sale, isDebt, total, amountDue, customerName) {
             try {
-                const queue = JSON.parse(localStorage.getItem('flowtive_notifications_queue') || '[]');
+                const queue = JSON.parse(getStored('notifications_queue') || '[]');
                 const num = sale?.order_number || sale?.id || generateOrderNumber();
                 const who = currentUser?.full_name || 'Cashier';
                 const formattedTotal = Number(total || 0).toLocaleString();
@@ -2344,8 +2488,8 @@
                     });
                 }
 
-                localStorage.setItem('flowtive_notifications_queue', JSON.stringify(queue.slice(0, 30)));
-                localStorage.setItem('flowtive_notifications_sync', Date.now().toString());
+                setStored('notifications_queue', JSON.stringify(queue.slice(0, 30)));
+                setStored('notifications_sync', Date.now().toString());
             } catch (err) {
                 console.warn('Failed to broadcast POS notification:', err);
             }
@@ -2529,6 +2673,7 @@
                     closeModal('paymentModal');
                     
                     if (isDebt) {
+                        playPosBeep('success');
                         showToast('Order recorded as Debt', 'warning');
                         // Generate and show invoice for debt
                         if (result.sale) {
@@ -2536,6 +2681,7 @@
                         }
                         broadcastPosNotification(result.sale, true, total, total - received, customerName);
                     } else {
+                        playPosBeep('success');
                         showToast('Sale completed successfully!', 'success');
                         // Generate and show receipt for paid orders
                         if (result.sale) {
@@ -2547,17 +2693,19 @@
                     // Clear cart
                     cart = [];
                     renderCart();
-                    try { localStorage.setItem('flowtive_products_updated', Date.now().toString()); } catch (e) {}
+                    try { setStored('products_updated', Date.now().toString()); } catch (e) {}
                     await loadProducts();
                     await loadStats();
                     await loadHistory();
                 } else {
+                    playPosBeep('error');
                     throw new Error(result.message || 'Failed to complete sale');
                 }
             } catch (err) {
                 console.error('Complete sale error:', err);
                 if (isDebt) {
                     closeModal('paymentModal');
+                    playPosBeep('success');
                     showToast('Order recorded as Debt', 'warning');
                     
                     // Generate invoice for debt order even on error
@@ -2589,6 +2737,7 @@
                     loadProducts();
                     loadStats();
                 } else {
+                    playPosBeep('error');
                     showToast('Error: ' + err.message, 'error');
                 }
             }
@@ -3245,7 +3394,7 @@
             if (badge) badge.classList.add('hidden');
             if (count) count.textContent = '0';
             try {
-                localStorage.setItem('flowtive_notifications_sync', Date.now().toString());
+                setStored('notifications_sync', Date.now().toString());
             } catch(e){}
             showToast('All notifications marked as read', 'success');
         }
@@ -3412,10 +3561,10 @@
             }
             if (!modules) {
                 try {
-                    const cached = localStorage.getItem('flowtive_user_modules');
+                    const cached = getStored('user_modules');
                     if (cached) modules = JSON.parse(cached);
                 } catch (e) {
-                    console.warn('Failed to parse flowtive_user_modules:', e);
+                    console.warn('Failed to parse user_modules:', e);
                 }
             }
             const role = (currentUser?.role || '').trim().toLowerCase().replace(/[\s_-]/g, '');
@@ -3500,11 +3649,11 @@
                 dropdown.innerHTML = `
                     <div class="px-3.5 py-2.5 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
                         <span class="text-[11px] font-semibold tracking-wider text-neutral-400 uppercase">Switch Module</span>
-                        <span class="text-[10px] text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded font-medium">Flowtive</span>
+                        <span class="text-[10px] text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 rounded font-medium">Lily Joe Textiles</span>
                     </div>
                     <div class="p-1.5 space-y-1">
                         ${accessibleModules.map(m => `
-                            <a href="${m.url}" onclick="localStorage.setItem('flowtive_current_module', '${m.key}')" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-colors group">
+                            <a href="${m.url}" onclick="setStored('current_module', '${m.key}')" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition-colors group">
                                 <div class="w-8 h-8 rounded-lg flex items-center justify-center ${m.bgClass} flex-shrink-0 transition-transform group-hover:scale-105">
                                     <i class="fas ${m.icon} text-sm"></i>
                                 </div>
@@ -3596,7 +3745,7 @@
         async function loadCompanySettings() {
             // 1. Apply instantly from localStorage (written by ERP Settings save)
             try {
-                const cached = JSON.parse(localStorage.getItem('flowtive_settings') || 'null');
+                const cached = JSON.parse(getStored('settings') || 'null');
                 if (cached) applyCompanySettings(cached);
             } catch (e) {}
 
@@ -3609,7 +3758,7 @@
                 if (data.success && data.settings) {
                     applyCompanySettings(data.settings);
                     // Keep localStorage in sync with the authoritative API response
-                    localStorage.setItem('flowtive_settings', JSON.stringify(data.settings));
+                    setStored('settings', JSON.stringify(data.settings));
                 }
             } catch (error) {
                 console.error('Load company settings error:', error);
@@ -3618,10 +3767,10 @@
 
         // Live update when ERP broadcasts a settings change or notification sync in another tab
         window.addEventListener('storage', (e) => {
-            if (e.key === 'flowtive_settings' && e.newValue) {
+            if ((e.key === 'lilyjoe_settings' || e.key === 'flowtive_settings') && e.newValue) {
                 try { applyCompanySettings(JSON.parse(e.newValue)); } catch (ex) {}
             }
-            if (e.key === 'flowtive_notifications_sync' || e.key === 'flowtive_notifications_read') {
+            if (e.key === 'lilyjoe_notifications_sync' || e.key === 'flowtive_notifications_sync' || e.key === 'lilyjoe_notifications_read' || e.key === 'flowtive_notifications_read') {
                 const badge = document.getElementById('notifBadge');
                 const count = document.getElementById('notifCount');
                 if (badge) badge.classList.add('hidden');
@@ -3889,7 +4038,7 @@
                     currentUser.full_name = data.full_name;
                     currentUser.email = data.email;
                     currentUser.phone = data.phone;
-                    localStorage.setItem('flowtive_user', JSON.stringify(currentUser));
+                    setStored('user', JSON.stringify(currentUser));
                     updateUserDisplay();
                     showToast('Settings saved successfully', 'success');
                     closeModal('userSettingsModal');

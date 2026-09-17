@@ -245,99 +245,175 @@
             <i class="fas fa-download text-blue-600 dark:text-blue-400"></i>
         </div>
         <div>
-            <p class="font-semibold text-slate-800 dark:text-slate-100">Install LilyJoe Textiles</p>
+            <p class="font-semibold text-slate-800 dark:text-slate-100">Install Lily Joe Textiles</p>
             <p class="text-sm text-slate-500">Add to home screen</p>
         </div>
         <button onclick="installPWA()" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium">Install</button>
         <button onclick="dismissInstall()" class="p-2 text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
     </div>
 
-    <div class="login-container w-full max-w-md">
-        <!-- Logo -->
-        <div class="text-center mb-10">
-            <div class="logo-container inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4">
-                <i class="fas fa-cube text-2xl text-white"></i>
-            </div>
-            <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">LilyJoe Textiles</h1>
-            <p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Enterprise Resource Planning</p>
-        </div>
-
-        <!-- Login Form -->
-        <div id="loginSection" class="glass rounded-2xl p-8 fade-in">
-            <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-6">Sign in to continue</h2>
+    <div class="w-full max-w-6xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             
-            <form id="loginForm" class="space-y-5">
+            <!-- Left Column: Modern Textile Hero Showcase (Desktop) -->
+            <div class="hidden lg:flex flex-col justify-between lg:col-span-7 pr-4 xl:pr-8 text-slate-800 dark:text-slate-100">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Username</label>
-                    <div class="relative">
-                        <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="text" id="username" 
-                            class="input-modern w-full pl-11 pr-4 py-3 rounded-xl focus:outline-none"
-                            placeholder="Enter username" required autocomplete="username">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 mb-6 backdrop-blur-sm">
+                        <i class="fas fa-layer-group text-blue-500"></i> Lily Joe Textiles ERP Suite
+                    </div>
+                    <h1 class="text-3xl xl:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight mb-4">
+                        Intelligent Retail &amp; Inventory Management for Fabric Merchants
+                    </h1>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm xl:text-base leading-relaxed mb-8">
+                        Streamline multi-unit bolt sales, automated stock health tracking, real-time gross margin safeguards, and customer credit recovery across your entire enterprise.
+                    </p>
+
+                    <!-- Feature Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                        <div class="glass p-4 rounded-xl border border-slate-200/60 dark:border-slate-800/80">
+                            <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base mb-3">
+                                <i class="fas fa-cash-register"></i>
+                            </div>
+                            <h3 class="text-xs font-bold text-slate-900 dark:text-white mb-1">High-Speed POS</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">Yard/meter steppers, instant split pay &amp; hardware barcode scanning.</p>
+                        </div>
+                        <div class="glass p-4 rounded-xl border border-slate-200/60 dark:border-slate-800/80">
+                            <div class="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base mb-3">
+                                <i class="fas fa-boxes-stacked"></i>
+                            </div>
+                            <h3 class="text-xs font-bold text-slate-900 dark:text-white mb-1">Atomic Inventory</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">Multi-unit packaging, stock health pills &amp; batch bulk adjustments.</p>
+                        </div>
+                        <div class="glass p-4 rounded-xl border border-slate-200/60 dark:border-slate-800/80">
+                            <div class="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center text-base mb-3">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                            <h3 class="text-xs font-bold text-slate-900 dark:text-white mb-1">Debt Matrix</h3>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">Aging breakdown with 1-click WhatsApp payment reminders.</p>
+                        </div>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Password</label>
-                    <div class="relative">
-                        <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                        <input type="password" id="password" 
-                            class="input-modern w-full pl-11 pr-12 py-3 rounded-xl focus:outline-none"
-                            placeholder="Enter password" required autocomplete="current-password">
-                        <button type="button" onclick="togglePassword()" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600">
-                            <i class="fas fa-eye" id="eyeIcon"></i>
+                <!-- Footer Assurance Badges -->
+                <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-4 border-t border-slate-200/60 dark:border-slate-800/60">
+                    <span class="flex items-center gap-1.5 font-medium"><span class="status-dot status-online"></span> System Operational</span>
+                    <span>•</span>
+                    <span>Bcrypt &amp; Session Guard</span>
+                    <span>•</span>
+                    <span>PWA Offline Ready</span>
+                </div>
+            </div>
+
+            <!-- Right Column: Login & Module Container -->
+            <div class="lg:col-span-5 w-full max-w-md mx-auto">
+                <!-- Mobile Brand Header -->
+                <div class="text-center mb-8 lg:hidden">
+                    <div class="logo-container inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-3 shadow-md">
+                        <i class="fas fa-cube text-xl text-white"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Lily Joe Textiles</h1>
+                    <p class="text-slate-500 dark:text-slate-400 mt-1 text-xs">Enterprise Resource Planning</p>
+                </div>
+
+                <!-- Login Form Card -->
+                <div id="loginSection" class="glass rounded-2xl p-7 sm:p-8 fade-in shadow-xl">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Sign In</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Access your Lily Joe Textiles terminal</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-sm font-bold">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                    </div>
+                    
+                    <form id="loginForm" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Username</label>
+                            <div class="relative">
+                                <i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                <input type="text" id="username" 
+                                    class="input-modern w-full pl-11 pr-4 py-2.5 rounded-xl text-sm focus:outline-none"
+                                    placeholder="Enter username" required autocomplete="username">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+                            <div class="relative">
+                                <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                <input type="password" id="password" 
+                                    class="input-modern w-full pl-11 pr-12 py-2.5 rounded-xl text-sm focus:outline-none"
+                                    placeholder="Enter password" required autocomplete="current-password">
+                                <button type="button" onclick="togglePassword()" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600">
+                                    <i class="fas fa-eye" id="eyeIcon"></i>
+                                </button>
+                            </div>
+                            <!-- Caps Lock Warning -->
+                            <div id="capsLockWarning" class="hidden mt-1.5 text-[11px] text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>Caps Lock is ON</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs pt-1">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" id="remember" class="w-4 h-4 rounded border-neutral-300 text-blue-600 focus:ring-blue-500">
+                                <span class="ml-2 text-slate-600 dark:text-slate-400">Remember me</span>
+                            </label>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-slate-400 text-[11px]">Quick:</span>
+                                <button type="button" onclick="quickFill('superadmin', 'super123')" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition active:scale-95">Admin</button>
+                                <button type="button" onclick="quickFill('cashier', 'cashier123')" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium transition active:scale-95">Cashier</button>
+                            </div>
+                        </div>
+
+                        <!-- Info/Notice Message -->
+                        <div id="infoMsg" class="hidden bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 px-4 py-2.5 rounded-xl text-xs flex items-center">
+                            <i class="fas fa-info-circle mr-2 text-amber-600 dark:text-amber-400"></i>
+                            <span id="infoText"></span>
+                        </div>
+
+                        <!-- Error Message -->
+                        <div id="errorMsg" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-2.5 rounded-xl text-xs">
+                            <i class="fas fa-exclamation-circle mr-2"></i>
+                            <span id="errorText"></span>
+                        </div>
+
+                        <button type="submit" id="loginBtn" class="btn-primary w-full py-3 rounded-xl font-semibold text-sm flex items-center justify-center shadow-lg active:scale-95 transition-transform">
+                            <span id="loginBtnText">Sign In to Terminal</span>
+                            <div id="loginSpinner" class="spinner ml-2 hidden"></div>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Module Selection -->
+                <div id="moduleSection" class="glass rounded-2xl p-7 sm:p-8 hidden fade-in shadow-xl">
+                    <div class="text-center mb-6">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-3">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Welcome, <span id="welcomeName"></span></h2>
+                        <p class="text-slate-500 text-xs mt-1">Select a Lily Joe Textiles module to launch</p>
+                    </div>
+
+                    <div id="moduleList" class="space-y-3 mb-6"></div>
+
+                    <div class="flex gap-3">
+                        <button onclick="handleLogout()" class="flex-1 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl text-neutral-700 dark:text-neutral-300 font-medium text-xs hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                        <button id="continueBtn" onclick="continueToModule()" disabled
+                            class="flex-1 btn-primary py-2.5 rounded-xl font-semibold text-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
+                            Launch Module <i class="fas fa-arrow-right ml-2"></i>
                         </button>
                     </div>
                 </div>
 
-                <div class="flex items-center">
-                    <label class="flex items-center cursor-pointer">
-                        <input type="checkbox" id="remember" class="w-4 h-4 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-500">
-                        <span class="ml-2 text-sm text-slate-600 dark:text-slate-400">Remember me</span>
-                    </label>
-                </div>
-
-                <!-- Info/Notice Message -->
-                <div id="infoMsg" class="hidden bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 px-4 py-3 rounded-xl text-sm flex items-center">
-                    <i class="fas fa-info-circle mr-2 text-amber-600 dark:text-amber-400"></i>
-                    <span id="infoText"></span>
-                </div>
-
-                <!-- Error Message -->
-                <div id="errorMsg" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-xl text-sm">
-                    <i class="fas fa-exclamation-circle mr-2"></i>
-                    <span id="errorText"></span>
-                </div>
-
-                <button type="submit" id="loginBtn" class="btn-primary w-full py-3 rounded-xl font-semibold flex items-center justify-center">
-                    <span id="loginBtnText">Sign In</span>
-                    <div id="loginSpinner" class="spinner ml-2 hidden"></div>
-                </button>
-            </form>
-        </div>
-
-        <!-- Module Selection -->
-        <div id="moduleSection" class="glass rounded-2xl p-8 hidden fade-in">
-            <div class="text-center mb-6">
-                <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Welcome, <span id="welcomeName"></span></h2>
-                <p class="text-slate-500 text-sm mt-1">Select a module to continue</p>
-            </div>
-
-            <div id="moduleList" class="space-y-3 mb-6"></div>
-
-            <div class="flex gap-3">
-                <button onclick="handleLogout()" class="flex-1 py-3 border border-neutral-300 dark:border-neutral-700 rounded-xl text-neutral-700 dark:text-neutral-300 font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors">
-                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
-                </button>
-                <button id="continueBtn" onclick="continueToModule()" disabled
-                    class="flex-1 btn-primary py-3 rounded-xl font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
-                    Continue <i class="fas fa-arrow-right ml-2"></i>
-                </button>
+                <!-- Footer -->
+                <p class="text-center text-slate-400 text-xs mt-6">&copy; 2026 Lily Joe Textiles. All rights reserved.</p>
             </div>
         </div>
-
-        <!-- Footer -->
-        <p class="text-center text-slate-400 text-sm mt-8">&copy; 2026 LilyJoe Textiles. All rights reserved.</p>
     </div>
 
     <script>
@@ -352,15 +428,40 @@
             inventory: { name: 'Inventory', icon: 'fas fa-boxes', desc: 'Stock Management', page: 'inventory.html' }
         };
 
+        // Storage helpers with full Lily Joe Textiles & legacy Flowtive compatibility
+        function getStored(key) {
+            return localStorage.getItem('lilyjoe_' + key) || localStorage.getItem('flowtive_' + key);
+        }
+        function setStored(key, val) {
+            localStorage.setItem('lilyjoe_' + key, val);
+            localStorage.setItem('flowtive_' + key, val);
+        }
+        function removeStored(key) {
+            localStorage.removeItem('lilyjoe_' + key);
+            localStorage.removeItem('flowtive_' + key);
+        }
+
+        // Quick demo fill helper
+        function quickFill(u, p) {
+            const uInput = document.getElementById('username');
+            const pInput = document.getElementById('password');
+            if (uInput) uInput.value = u;
+            if (pInput) pInput.value = p;
+            hideError();
+            hideInfo();
+        }
+
         // Theme handling
         function toggleTheme() {
             document.body.classList.toggle('dark');
-            localStorage.setItem('flowtive_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+            const mode = document.body.classList.contains('dark') ? 'dark' : 'light';
+            setStored('theme', mode);
+            setStored('theme_mode', mode);
         }
 
         // Initialize theme
         (function() {
-            const savedTheme = localStorage.getItem('flowtive_theme');
+            const savedTheme = getStored('theme_mode') || getStored('theme');
             if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.body.classList.add('dark');
             }
@@ -400,36 +501,50 @@
             const isOnline = navigator.onLine;
             const dot = document.getElementById('statusDot');
             const text = document.getElementById('statusText');
-            dot.className = isOnline ? 'status-dot status-online' : 'status-dot status-offline';
-            text.textContent = isOnline ? 'Online' : 'Offline';
+            if (dot) dot.className = isOnline ? 'status-dot status-online' : 'status-dot status-offline';
+            if (text) text.textContent = isOnline ? 'Online' : 'Offline';
         }
 
         window.addEventListener('online', updateNetworkStatus);
         window.addEventListener('offline', updateNetworkStatus);
         updateNetworkStatus();
 
+        // Caps Lock detection on password field
+        const pwdField = document.getElementById('password');
+        if (pwdField) {
+            const checkCaps = (e) => {
+                const warning = document.getElementById('capsLockWarning');
+                if (warning && e.getModifierState) {
+                    warning.classList.toggle('hidden', !e.getModifierState('CapsLock'));
+                }
+            };
+            pwdField.addEventListener('keyup', checkCaps);
+            pwdField.addEventListener('keydown', checkCaps);
+        }
+
         // Check existing session
         document.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
             if (params.get('expired') === '1') {
-                localStorage.removeItem('flowtive_user');
-                localStorage.removeItem('flowtive_token');
-                localStorage.removeItem('flowtive_current_module');
-                localStorage.removeItem('flowtive_user_modules');
+                removeStored('user');
+                removeStored('token');
+                removeStored('current_module');
+                removeStored('user_modules');
                 showInfo('Your session has expired. Please sign in again.');
                 if (window.history && window.history.replaceState) {
                     window.history.replaceState({}, document.title, window.location.pathname);
                 }
             } else {
-                const user = localStorage.getItem('flowtive_user');
-                const token = localStorage.getItem('flowtive_token');
+                const user = getStored('user');
+                const token = getStored('token');
                 if (user && token) {
                     currentUser = JSON.parse(user);
                     handlePostLogin();
                     return;
                 }
             }
-            document.getElementById('username').focus();
+            const userInput = document.getElementById('username');
+            if (userInput) userInput.focus();
         });
 
         function togglePassword() {
@@ -499,8 +614,8 @@
 
                 if (data.success) {
                     currentUser = data.user;
-                    localStorage.setItem('flowtive_user', JSON.stringify(data.user));
-                    localStorage.setItem('flowtive_token', data.token);
+                    setStored('user', JSON.stringify(data.user));
+                    setStored('token', data.token);
                     handlePostLogin();
                 } else {
                     showError(data.message || 'Invalid credentials');
@@ -513,7 +628,7 @@
                 showError(msg);
             } finally {
                 btn.disabled = false;
-                btnText.textContent = 'Sign In';
+                btnText.textContent = 'Sign In to Terminal';
                 spinner.classList.add('hidden');
             }
         });
@@ -532,10 +647,10 @@
                 return;
             }
 
-            localStorage.setItem('flowtive_user_modules', JSON.stringify(validModules));
+            setStored('user_modules', JSON.stringify(validModules));
 
             if (validModules.length === 1) {
-                localStorage.setItem('flowtive_current_module', validModules[0]);
+                setStored('current_module', validModules[0]);
                 window.location.href = moduleConfig[validModules[0]].page;
                 return;
             }
@@ -554,12 +669,12 @@
                 return `
                     <div class="module-card bg-white dark:bg-neutral-900 rounded-xl p-4 cursor-pointer" data-module="${mod}" onclick="selectModule('${mod}')">
                         <div class="flex items-center">
-                            <div class="w-11 h-11 bg-neutral-100 dark:bg-neutral-800 rounded-xl flex items-center justify-center flex-shrink-0">
-                                <i class="${cfg.icon} text-neutral-700 dark:text-neutral-300"></i>
+                            <div class="w-11 h-11 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="${cfg.icon}"></i>
                             </div>
                             <div class="ml-4 flex-1">
-                                <h3 class="font-medium text-neutral-900 dark:text-neutral-100">${cfg.name}</h3>
-                                <p class="text-sm text-neutral-500">${cfg.desc}</p>
+                                <h3 class="font-semibold text-neutral-900 dark:text-neutral-100">${cfg.name}</h3>
+                                <p class="text-xs text-neutral-500">${cfg.desc}</p>
                             </div>
                             <i class="fas fa-chevron-right text-neutral-400"></i>
                         </div>
@@ -577,15 +692,15 @@
 
         function continueToModule() {
             if (!selectedModule) return;
-            localStorage.setItem('flowtive_current_module', selectedModule);
+            setStored('current_module', selectedModule);
             window.location.href = moduleConfig[selectedModule].page;
         }
 
         function handleLogout() {
-            localStorage.removeItem('flowtive_user');
-            localStorage.removeItem('flowtive_token');
-            localStorage.removeItem('flowtive_current_module');
-            localStorage.removeItem('flowtive_user_modules');
+            removeStored('user');
+            removeStored('token');
+            removeStored('current_module');
+            removeStored('user_modules');
             currentUser = null;
             selectedModule = null;
             document.getElementById('loginSection').classList.remove('hidden');
