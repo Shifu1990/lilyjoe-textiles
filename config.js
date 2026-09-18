@@ -207,6 +207,9 @@ window.dismissPwaPopup = function(permanent) {
     }
 };
 
+// Safe backward-compatible no-op for any legacy or cached checkPWA callers
+window.checkPWA = function() {};
+
 // Global installPWA function for normal popup trigger
 window.installPWA = async function() {
     if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.isStandalone()) {
