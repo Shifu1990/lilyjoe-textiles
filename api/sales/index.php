@@ -332,6 +332,11 @@ try {
                 $cashier = $db->fetchOne("SELECT full_name FROM users WHERE id = ?", [$input['user_id']]);
                 $sale['cashier_name'] = $cashier ? $cashier['full_name'] : 'Unknown';
                 
+                $actionType = ($paymentStatus === 'debt') ? 'debt_payment' : 'sale_created';
+                $formattedTotal = 'KES ' . number_format($total, 2);
+                $logDesc = "Processed order #{$orderNumber} ({$paymentStatus}) — {$formattedTotal}";
+                logActivity($input['user_id'] ?: $currentAuthUserId, $actionType, $logDesc);
+                
                 jsonResponse([
                     'success' => true, 
                     'message' => 'Sale completed successfully', 
@@ -377,6 +382,9 @@ try {
             $db->query("UPDATE sales SET " . implode(', ', $updateFields) . " WHERE id = ?", $params);
             
             $updatedSale = $db->fetchOne("SELECT * FROM sales WHERE id = ?", [$saleId]);
+            $orderNum = $updatedSale['order_number'] ?? ('#' . $saleId);
+            logActivity($currentAuthUserId, 'sale_updated', "Updated sale {$orderNum}");
+            
             jsonResponse(['success' => true, 'message' => 'Sale updated successfully', 'sale' => $updatedSale]);
             break;
             
@@ -435,6 +443,9 @@ try {
                 $db->query("DELETE FROM sales WHERE id = ?", [$saleId]);
                 
                 $db->commit();
+                $orderNum = $sale['order_number'] ?? ('#' . $saleId);
+                $saleTotal = isset($sale['total']) ? 'KES ' . number_format($sale['total'], 2) : '';
+                logActivity($currentAuthUserId, 'sale_deleted', "Deleted/voided order {$orderNum}" . ($saleTotal ? " ({$saleTotal})" : ""));
                 jsonResponse(['success' => true, 'message' => 'Order deleted successfully']);
             } catch (Exception $e) {
                 $db->rollback();
@@ -514,6 +525,10 @@ function handleDebtPayment($db, $input, $currentAuthUserId = null) {
         $db->commit();
         
         $updatedSale = $db->fetchOne("SELECT * FROM sales WHERE id = ?", [$input['sale_id']]);
+        
+        $logUser = $input['user_id'] ?? $currentAuthUserId;
+        $orderNum = $updatedSale['order_number'] ?? ('#' . $input['sale_id']);
+        logActivity($logUser, 'debt_payment', "Recorded debt payment of KES " . number_format($paymentAmount, 2) . " for order {$orderNum}");
         
         jsonResponse([
             'success' => true,

@@ -146,7 +146,7 @@ try {
     }
     
     // Log activity
-    logActivity($currentAuthUserId, 'update_settings', 'Company logo uploaded and app icon updated');
+    logActivity($currentAuthUserId, 'document_uploaded', 'Company logo uploaded and app icon updated');
     
     jsonResponse([
         'success' => true,

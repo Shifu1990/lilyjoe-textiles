@@ -79,7 +79,8 @@ try {
     );
     
     // Log the login activity
-    logActivity($user['id'], 'login', 'User logged in successfully');
+    $displayName = !empty($user['full_name']) ? $user['full_name'] : $user['username'];
+    logActivity($user['id'], 'login', "{$displayName} signed in to terminal");
     
     // Remove sensitive data
     unset($user['password']);

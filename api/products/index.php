@@ -217,6 +217,9 @@ try {
             $product['min_price'] = $product['minimum_price'];
             $product['image_url'] = $product['image'];
             
+            // Log product creation activity
+            logActivity($currentAuthUserId, 'product_created', "Added product: {$product['name']} (SKU: {$product['sku']}, Stock: {$product['stock_quantity']})");
+            
             jsonResponse(['success' => true, 'message' => 'Product created successfully', 'product' => $product, 'data' => $product], 201);
             break;
             
@@ -345,6 +348,13 @@ try {
             $product['min_price'] = $product['minimum_price'];
             $product['image_url'] = $product['image'];
             
+            // Log product update and stock adjustment activity
+            if ($newStock !== null && $newStock != $currentProduct['current_stock']) {
+                logActivity($currentAuthUserId, 'stock_updated', "Adjusted stock for {$product['name']} from {$currentProduct['current_stock']} to {$newStock}");
+            } else {
+                logActivity($currentAuthUserId, 'product_updated', "Updated product: {$product['name']} (SKU: {$product['sku']})");
+            }
+            
             jsonResponse(['success' => true, 'message' => 'Product updated successfully', 'product' => $product, 'data' => $product]);
             break;
             
@@ -396,6 +406,9 @@ try {
                 $db->rollBack();
                 throw $e;
             }
+            
+            // Log product deletion activity
+            logActivity($currentAuthUserId, 'product_deleted', "Deleted product: {$product['name']} (SKU: {$product['sku']})");
             
             jsonResponse(['success' => true, 'message' => 'Product deleted successfully']);
             break;

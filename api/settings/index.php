@@ -186,6 +186,8 @@ try {
                 }
             }
 
+            logActivity($currentAuthUserId, 'settings_updated', 'Updated company settings and preferences');
+
             jsonResponse([
                 'success' => true,
                 'message' => 'Settings saved successfully',

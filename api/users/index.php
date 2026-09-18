@@ -85,6 +85,9 @@ try {
             $user = $db->fetchOne("SELECT id, username, full_name, email, mobile, role, modules, status, created_at FROM users WHERE id = ?", [$userId]);
             $user['modules'] = json_decode($user['modules'], true);
             
+            // Log user creation activity
+            logActivity($currentAuthUserId, 'user_created', "Created user account: {$user['full_name']} (@{$user['username']}, {$user['role']})");
+            
             jsonResponse(['success' => true, 'message' => 'User created successfully', 'user' => $user, 'data' => $user], 201);
             break;
             
@@ -122,9 +125,11 @@ try {
                 $params[] = json_encode(array_values(array_filter($modules)));
             }
             
+            $passwordChanged = false;
             if (isset($input['password']) && !empty($input['password'])) {
                 $updateFields[] = "password = ?";
                 $params[] = password_hash($input['password'], PASSWORD_BCRYPT);
+                $passwordChanged = true;
             }
             
             if (empty($updateFields)) {
@@ -136,6 +141,17 @@ try {
             
             $user = $db->fetchOne("SELECT id, username, full_name, email, mobile, role, modules, status, created_at FROM users WHERE id = ?", [$userId]);
             $user['modules'] = json_decode($user['modules'], true);
+            
+            // Log specific user update activities
+            if ($passwordChanged) {
+                logActivity($currentAuthUserId, 'password_changed', "Changed password for user: {$user['full_name']} (@{$user['username']})");
+            }
+            if (isset($input['profile_image'])) {
+                logActivity($currentAuthUserId, 'profile_picture_updated', "Updated profile photo for user: {$user['full_name']} (@{$user['username']})");
+            }
+            if (!$passwordChanged && !isset($input['profile_image'])) {
+                logActivity($currentAuthUserId, 'user_updated', "Updated user details for: {$user['full_name']} (@{$user['username']})");
+            }
             
             jsonResponse(['success' => true, 'message' => 'User updated successfully', 'user' => $user, 'data' => $user]);
             break;
@@ -178,6 +194,9 @@ try {
                 $db->rollBack();
                 throw $e;
             }
+            
+            // Log user deletion activity
+            logActivity($currentAuthUserId, 'user_deleted', "Deleted user account: {$user['full_name']} (@{$user['username']}, {$user['role']})");
             
             jsonResponse(['success' => true, 'message' => 'User deleted successfully']);
             break;

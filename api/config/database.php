@@ -392,13 +392,35 @@ function getPerformer($input = [], $db = null, $fallbackUserId = null) {
  * Log user activity
  */
 function logActivity($userId, $action, $description = '') {
-    $db = getDB();
-    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-    $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
-    
-    $db->query(
-        "INSERT INTO user_activity (user_id, action, description, ip_address, user_agent) VALUES (?, ?, ?, ?, ?)",
-        [$userId, $action, $description, $ip, $userAgent]
-    );
+    try {
+        $db = getDB();
+        $uid = (int)$userId;
+        if ($uid <= 0) {
+            // Attempt to resolve from active token
+            $token = getBearerToken();
+            if ($token) {
+                $sess = $db->fetchOne("SELECT user_id FROM sessions WHERE session_token = ?", [$token]);
+                if ($sess) $uid = (int)$sess['user_id'];
+            }
+        }
+        if ($uid <= 0) {
+            // Fallback to first superadmin or admin
+            $admin = $db->fetchOne("SELECT id FROM users ORDER BY id ASC LIMIT 1");
+            if ($admin) $uid = (int)$admin['id'];
+        }
+        if ($uid <= 0) return;
+
+        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $userAgent = substr($_SERVER['HTTP_USER_AGENT'] ?? 'unknown', 0, 500);
+        $action = substr(trim($action ?: 'system_event'), 0, 100);
+        $description = trim($description ?: '');
+
+        $db->query(
+            "INSERT INTO user_activity (user_id, action, description, ip_address, user_agent, created_at) VALUES (?, ?, ?, ?, ?, NOW())",
+            [$uid, $action, $description, $ip, $userAgent]
+        );
+    } catch (Throwable $e) {
+        error_log('[logActivity] Warning: ' . $e->getMessage());
+    }
 }
 ?>

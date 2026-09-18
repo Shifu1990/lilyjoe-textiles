@@ -2011,11 +2011,22 @@
         }
 
         function logout() {
-            removeStored('user');
-            removeStored('token');
-            removeStored('user_modules');
-            removeStored('current_module');
-            window.location.href = 'login.html';
+            const currentToken = getStored('token');
+            const doRedirect = () => {
+                removeStored('user');
+                removeStored('token');
+                removeStored('user_modules');
+                removeStored('current_module');
+                window.location.href = 'login.html';
+            };
+            if (currentToken) {
+                fetch(`${API_BASE}/auth/logout.php`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                }).catch(() => {}).finally(doRedirect);
+            } else {
+                doRedirect();
+            }
         }
 
         // Network status

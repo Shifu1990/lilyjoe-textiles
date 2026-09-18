@@ -3838,12 +3838,23 @@
         }
 
         function logout() {
-            removeStored('user');
-            removeStored('token');
-            removeStored('user_modules'); // Also remove modules
-            if (syncInterval) clearInterval(syncInterval);
-            if (notificationCheckInterval) clearInterval(notificationCheckInterval); // Clear notification interval
-            window.location.href = 'login.html';
+            const currentToken = getStored('token');
+            const doRedirect = () => {
+                removeStored('user');
+                removeStored('token');
+                removeStored('user_modules'); // Also remove modules
+                if (syncInterval) clearInterval(syncInterval);
+                if (notificationCheckInterval) clearInterval(notificationCheckInterval); // Clear notification interval
+                window.location.href = 'login.html';
+            };
+            if (currentToken) {
+                fetch(`${API_BASE}/auth/logout.php`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                }).catch(() => {}).finally(doRedirect);
+            } else {
+                doRedirect();
+            }
         }
 
         // Sidebar
@@ -5302,13 +5313,81 @@
             }
         }
 
+        // ===== Activity Log State & Meta =====
+        let activityAll = [];          // full unfiltered list loaded from API
+        let activityFiltered = [];     // after search/type filter
+        let activityPage = 1;
+        const ACTIVITY_PER_PAGE = 20;
+
+        const ACTIVITY_META = {
+            login:                   { icon: 'fa-right-to-bracket',    color: '#2563eb', label: 'Signed In' },
+            logout:                  { icon: 'fa-right-from-bracket',   color: '#6366f1', label: 'Signed Out' },
+            sale_created:            { icon: 'fa-cart-shopping',       color: '#059669', label: 'Sale Processed' },
+            sale_updated:            { icon: 'fa-file-pen',            color: '#d97706', label: 'Sale Updated' },
+            sale_deleted:            { icon: 'fa-trash',               color: '#dc2626', label: 'Sale Deleted' },
+            debt_payment:            { icon: 'fa-hand-holding-dollar', color: '#d97706', label: 'Debt Payment' },
+            product_created:         { icon: 'fa-box-open',            color: '#059669', label: 'Product Added' },
+            product_updated:         { icon: 'fa-pen-to-square',       color: '#d97706', label: 'Product Updated' },
+            product_deleted:         { icon: 'fa-box-archive',         color: '#dc2626', label: 'Product Deleted' },
+            stock_updated:           { icon: 'fa-warehouse',           color: '#0891b2', label: 'Stock Updated' },
+            customer_created:        { icon: 'fa-user-plus',           color: '#059669', label: 'Customer Added' },
+            customer_updated:        { icon: 'fa-user-pen',            color: '#d97706', label: 'Customer Updated' },
+            customer_deleted:        { icon: 'fa-user-minus',          color: '#dc2626', label: 'Customer Removed' },
+            user_created:            { icon: 'fa-user-plus',           color: '#059669', label: 'User Created' },
+            user_updated:            { icon: 'fa-id-card',             color: '#d97706', label: 'User Updated' },
+            user_deleted:            { icon: 'fa-user-slash',          color: '#dc2626', label: 'User Deleted' },
+            password_changed:        { icon: 'fa-key',                 color: '#8b5cf6', label: 'Password Changed' },
+            profile_picture_updated: { icon: 'fa-camera',              color: '#06b6d4', label: 'Profile Photo Changed' },
+            document_uploaded:       { icon: 'fa-file-arrow-up',       color: '#10b981', label: 'Document Uploaded' },
+            data_imported:           { icon: 'fa-file-import',         color: '#0ea5e9', label: 'Data Imported' },
+            settings_updated:        { icon: 'fa-sliders',             color: '#6366f1', label: 'Settings Updated' },
+            update_settings:         { icon: 'fa-sliders',             color: '#6366f1', label: 'Settings Updated' },
+            category_created:        { icon: 'fa-tag',                 color: '#059669', label: 'Category Added' },
+            category_updated:        { icon: 'fa-tag',                 color: '#d97706', label: 'Category Updated' },
+            category_deleted:        { icon: 'fa-tag',                 color: '#dc2626', label: 'Category Deleted' },
+            unit_created:            { icon: 'fa-ruler',               color: '#059669', label: 'Unit Added' },
+            unit_deleted:            { icon: 'fa-ruler',               color: '#dc2626', label: 'Unit Deleted' }
+        };
+
+        function activityMeta(action) {
+            return ACTIVITY_META[action] || { icon: 'fa-circle-info', color: '#6b7280', label: (action || 'System Event').replace(/_/g, ' ') };
+        }
+
+        function renderActivityItem(a) {
+            const meta  = activityMeta(a.action);
+            const name  = a.full_name || a.username || a.cashier_name || 'System';
+            const role  = a.user_role || a.role || '';
+            const ts    = a.created_at || a.sale_date || a.timestamp || a.action_time;
+            const dtStr = ts ? new Date(ts).toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+            const ago   = ts ? timeAgo(new Date(ts)) : '';
+            const desc  = a.description || a.action_description || '';
+            return `<div class="flex items-start gap-3 p-3 rounded-xl hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:${meta.color}18;border:1px solid ${meta.color}30">
+                    <i class="fas ${meta.icon} text-xs" style="color:${meta.color}"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <p class="text-sm font-semibold fx-title">${fxEsc(name)}</p>
+                        ${role ? `<span class="text-xs px-1.5 py-0.5 rounded fx-soft" style="background:var(--card-border)">${fxEsc(role)}</span>` : ''}
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-full" style="background:${meta.color}15;color:${meta.color}">${meta.label}</span>
+                    </div>
+                    ${desc ? `<p class="text-xs fx-muted mt-0.5 truncate" title="${fxEsc(desc)}">${fxEsc(desc)}</p>` : ''}
+                    <div class="flex items-center gap-2 mt-1">
+                        <p class="text-xs fx-soft">${dtStr}</p>
+                        ${ago ? `<span class="text-xs fx-soft">&middot; ${ago}</span>` : ''}
+                        ${a.ip_address ? `<span class="text-xs fx-soft">&middot; ${a.ip_address}</span>` : ''}
+                    </div>
+                </div>
+            </div>`;
+        }
+
         async function loadDashboardRecentActivity() {
             const activityFeed = document.getElementById('activityFeed');
             if (!activityFeed) return;
 
             let loaded = [];
             try {
-                const res = await fetch(`${API_BASE}/user_activity/index.php?limit=8`, {
+                const res = await fetch(`${API_BASE}/user_activity/index.php?limit=25`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.ok) {
@@ -5330,11 +5409,145 @@
                 }
             } catch(e) {}
 
+            // Strictly sort descending by timestamp so newest activities always appear first
+            loaded.sort((a, b) => new Date(b.created_at || b.timestamp || 0) - new Date(a.created_at || a.timestamp || 0));
+
             if (!loaded.length) {
                 activityFeed.innerHTML = '<div class="py-8 text-center text-xs fx-soft"><i class="fas fa-clock-rotate-left text-2xl mb-2 block text-neutral-300 dark:text-neutral-600"></i>No recent activity recorded yet</div>';
             } else {
                 activityFeed.innerHTML = loaded.slice(0, 8).map(a => renderActivityItem(a)).join('');
             }
+        }
+
+        function populateActivityDropdowns() {
+            const typeSelect = document.getElementById('activityTypeFilter');
+            const userSelect = document.getElementById('activityUserFilter');
+            if (typeSelect) {
+                const currentVal = typeSelect.value;
+                const distinctActions = Array.from(new Set(activityAll.map(a => a.action).filter(Boolean)));
+                typeSelect.innerHTML = '<option value="">All Actions</option>' + distinctActions.map(act => {
+                    const meta = activityMeta(act);
+                    return `<option value="${act}" ${currentVal === act ? 'selected' : ''}>${meta.label}</option>`;
+                }).join('');
+            }
+            if (userSelect) {
+                const currentVal = userSelect.value;
+                const distinctUsers = Array.from(new Set(activityAll.map(a => a.full_name || a.username).filter(Boolean)));
+                userSelect.innerHTML = '<option value="">All Users</option>' + distinctUsers.map(u => {
+                    return `<option value="${fxEsc(u)}" ${currentVal === u ? 'selected' : ''}>${fxEsc(u)}</option>`;
+                }).join('');
+            }
+        }
+
+        function filterActivityLog() {
+            const search = (document.getElementById('activitySearch')?.value || '').toLowerCase().trim();
+            const type = document.getElementById('activityTypeFilter')?.value || '';
+            const user = (document.getElementById('activityUserFilter')?.value || '').toLowerCase().trim();
+            const timeFilter = document.getElementById('activityTimeFilter')?.value || '';
+
+            const now = Date.now();
+            activityFiltered = activityAll.filter(a => {
+                const text = [a.full_name, a.username, a.action, a.description, a.user_role].join(' ').toLowerCase();
+                const matchSearch = !search || text.includes(search);
+                const matchType = !type || a.action === type;
+                const matchUser = !user || (a.full_name || a.username || '').toLowerCase() === user;
+                
+                let matchTime = true;
+                if (timeFilter && a.created_at) {
+                    const itemTime = new Date(a.created_at).getTime();
+                    const ageHours = (now - itemTime) / (1000 * 60 * 60);
+                    if (timeFilter === 'today') matchTime = ageHours <= 24;
+                    else if (timeFilter === '7days') matchTime = ageHours <= (7 * 24);
+                    else if (timeFilter === '30days') matchTime = ageHours <= (30 * 24);
+                }
+
+                return matchSearch && matchType && matchUser && matchTime;
+            });
+
+            activityPage = 1;
+            renderActivityPage();
+        }
+
+        function renderActivityPage() {
+            const container = document.getElementById('recentActivityModalContent');
+            const countEl = document.getElementById('activityLogCount');
+            const pageEl = document.getElementById('activityPageLabel');
+            const prevBtn = document.getElementById('activityPrevBtn');
+            const nextBtn = document.getElementById('activityNextBtn');
+            if (!container) return;
+
+            const total = activityFiltered.length;
+            const pages = Math.max(1, Math.ceil(total / ACTIVITY_PER_PAGE));
+            if (activityPage > pages) activityPage = pages;
+
+            const start = (activityPage - 1) * ACTIVITY_PER_PAGE;
+            const slice = activityFiltered.slice(start, start + ACTIVITY_PER_PAGE);
+
+            if (countEl) countEl.textContent = `${total.toLocaleString()} ${total === 1 ? 'entry' : 'entries'}`;
+            if (pageEl) pageEl.textContent = `Page ${activityPage} of ${pages}`;
+            if (prevBtn) prevBtn.disabled = activityPage <= 1;
+            if (nextBtn) nextBtn.disabled = activityPage >= pages;
+
+            if (!slice.length) {
+                container.innerHTML = `<div class="text-center py-10 fx-soft"><i class="fas fa-clock-rotate-left text-3xl mb-2 block text-neutral-300 dark:text-neutral-600"></i><p>No activity found matching filters</p></div>`;
+                return;
+            }
+            container.innerHTML = slice.map(a => renderActivityItem(a)).join('');
+        }
+
+        function activityPageNav(dir) {
+            activityPage += dir;
+            renderActivityPage();
+        }
+
+        async function openRecentActivityModal() {
+            openModal('recentActivityModal');
+            const container = document.getElementById('recentActivityModalContent');
+            if (container) container.innerHTML = `<div class="text-center py-10 fx-soft"><i class="fas fa-spinner fa-spin text-2xl mb-2 block"></i>Loading activity log...</div>`;
+
+            // Reset filters
+            const searchEl = document.getElementById('activitySearch');
+            const typeEl = document.getElementById('activityTypeFilter');
+            const userEl = document.getElementById('activityUserFilter');
+            const timeEl = document.getElementById('activityTimeFilter');
+            if (searchEl) searchEl.value = '';
+            if (typeEl) typeEl.value = '';
+            if (userEl) userEl.value = '';
+            if (timeEl) timeEl.value = '';
+            activityPage = 1;
+
+            let loaded = [];
+            try {
+                const res = await fetch(`${API_BASE}/user_activity/index.php?limit=200`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const result = await res.json();
+                    if (result.success && Array.isArray(result.activity)) {
+                        loaded = result.activity;
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                const localLogs = JSON.parse(getStored('activity_log') || '[]');
+                if (Array.isArray(localLogs)) {
+                    localLogs.forEach(ll => {
+                        if (!loaded.some(item => (item.created_at === ll.created_at && item.description === ll.description))) {
+                            loaded.unshift(ll);
+                        }
+                    });
+                }
+            } catch(e) {}
+
+            loaded.sort((a, b) => new Date(b.created_at || b.timestamp || 0) - new Date(a.created_at || a.timestamp || 0));
+            activityAll = loaded;
+            activityFiltered = activityAll.slice();
+            populateActivityDropdowns();
+            renderActivityPage();
+
+            const lbl = document.getElementById('activityPeriodLabel');
+            if (lbl) lbl.textContent = `${activityAll.length} actions recorded across system`;
         }
 
         function recordActivityEvent(item) {
@@ -6429,6 +6642,7 @@
                 const result = await res.json();
                 if (!result.success) throw new Error(result.message || 'Failed to delete user');
                 showToast('User deleted successfully', 'success');
+                recordActivityEvent({ action: 'user_deleted', description: 'Deleted user account' });
                 closeModal('deleteUserModal');
                 pendingDeleteUserId = null;
                 loadUsers();
@@ -7791,6 +8005,7 @@
                     ok++;
                 }
                 showToast(`Deleted ${ok} product(s)`, 'success');
+                recordActivityEvent({ action: 'product_deleted', description: `Deleted ${ok} product(s)` });
                 pendingDeleteProductIds.forEach(id => productsSelected.delete(id));
                 pendingDeleteProductIds = [];
                 closeModal('deleteProductModal');
@@ -8078,6 +8293,7 @@
                 const result = await res.json();
                 if (!result.success) throw new Error(result.message || 'Save failed');
                 showToast(id ? 'Product updated' : 'Product created', 'success');
+                recordActivityEvent({ action: id ? 'product_updated' : 'product_created', description: (id ? 'Updated' : 'Created') + ' product ' + name });
                 closeModal('productFormModal');
                 loadProducts();
             } catch (err) { showToast('Error: ' + err.message, 'error'); }
@@ -9138,6 +9354,7 @@
                                 window.LILYJOE_CONFIG.syncAppIcons(newLogoUrl);
                             }
 
+                            recordActivityEvent({ action: 'document_uploaded', description: 'Uploaded company logo and synchronized app icons' });
                             showToast('Company logo saved & set as app icon on device!', 'success');
                         } else {
                             throw new Error(result.message || 'Upload failed');
@@ -9193,6 +9410,7 @@
                         detectedAccent: detected
                     });
                     renderTemplateFiles(kind);
+                    recordActivityEvent({ action: 'document_uploaded', description: 'Uploaded ' + (kind === 'invoice' ? 'tax invoice' : 'thermal receipt') + ' template: ' + f.name });
                     showToast(`${f.name} uploaded successfully`, 'success');
                 };
                 if (f.name.endsWith('.svg') || (f.type && f.type.includes('svg'))) {
@@ -9739,6 +9957,7 @@
                 
                 if (result.success) {
                     showToast('User created successfully', 'success');
+                    recordActivityEvent({ action: 'user_created', description: 'Created user account: ' + (userData.full_name || userData.username) });
                     closeModal('addUserModal');
                     this.reset();
                     loadUsers();
@@ -9788,6 +10007,7 @@
                 
                 if (result.success) {
                     showToast('User updated successfully', 'success');
+                    recordActivityEvent({ action: 'user_updated', description: 'Updated user: ' + (userData.full_name || userData.username) + (userData.password ? ' (with password)' : '') });
                     closeModal('editUserModal');
                     loadUsers();
                 } else {
@@ -9832,6 +10052,14 @@
                     showToast('Profile updated successfully', 'success');
                     closeModal('userSettingsModal');
                     
+                    if (newPassword) {
+                        recordActivityEvent({ action: 'password_changed', description: 'Changed account password' });
+                    }
+                    if (pendingProfileImage) {
+                        recordActivityEvent({ action: 'profile_picture_updated', description: 'Updated profile photo' });
+                    }
+                    recordActivityEvent({ action: 'user_updated', description: 'Updated profile information' });
+                    
                     // Update local storage and display
                     currentUser.full_name = userData.full_name;
                     currentUser.email = userData.email;
@@ -9841,6 +10069,48 @@
                     updateUserDisplay();
                 } else {
                     throw new Error(result.message || 'Failed to update profile');
+                }
+            } catch (err) {
+                showToast('Error: ' + err.message, 'error');
+            }
+        });
+
+        document.getElementById('changePasswordForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const currentPass = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPasswordChange').value;
+            const confirmPass = document.getElementById('confirmNewPasswordChange').value;
+
+            if (newPass !== confirmPass) {
+                showToast('New passwords do not match', 'error');
+                return;
+            }
+            if (newPass.length < 6) {
+                showToast('Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/users/index.php?id=${currentUser.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        id: currentUser.id,
+                        password: newPass,
+                        current_password: currentPass
+                    })
+                });
+                const result = await res.json();
+                if (result.success) {
+                    showToast('Password changed successfully', 'success');
+                    closeModal('changePasswordModal');
+                    document.getElementById('changePasswordForm').reset();
+                    recordActivityEvent({ action: 'password_changed', description: 'Changed account password' });
+                } else {
+                    throw new Error(result.message || 'Failed to change password');
                 }
             } catch (err) {
                 showToast('Error: ' + err.message, 'error');

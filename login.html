@@ -219,11 +219,17 @@
     </style>
 </head>
 <body class="flex items-center justify-center p-4 bg-grid">
-    <!-- Theme Toggle - Top Right -->
-    <button onclick="toggleTheme()" class="theme-toggle fixed top-4 right-4 z-50">
-        <i class="fas fa-sun dark:hidden"></i>
-        <i class="fas fa-moon hidden dark:block"></i>
-    </button>
+    <!-- Theme Toggle & Install App - Top Right -->
+    <div class="fixed top-4 right-4 z-50 flex items-center gap-2">
+        <button id="loginInstallBtn" onclick="installPWA()" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-white/90 dark:bg-slate-800/90 border border-emerald-300 dark:border-emerald-700/60 hover:bg-emerald-50 dark:hover:bg-slate-700 shadow-sm transition-all cursor-pointer" title="Install LilyJoe ERP to your device">
+            <i class="fas fa-download text-emerald-600 dark:text-emerald-400"></i>
+            <span class="hidden sm:inline">Install App</span>
+        </button>
+        <button onclick="toggleTheme()" class="theme-toggle" title="Toggle color theme">
+            <i class="fas fa-sun dark:hidden"></i>
+            <i class="fas fa-moon hidden dark:block"></i>
+        </button>
+    </div>
 
     <!-- Network Status -->
     <div id="networkStatus" class="fixed top-4 left-4 flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-full text-xs font-medium shadow-sm z-50">
@@ -312,6 +318,17 @@
                     <div id="loginSpinner" class="spinner ml-2 hidden"></div>
                 </button>
             </form>
+
+            <!-- PWA Install Banner inside Login Section -->
+            <div id="loginPwaCard" class="mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2 text-slate-600 dark:text-slate-400 min-w-0">
+                    <i class="fas fa-mobile-screen-button text-emerald-600 dark:text-emerald-400 text-base flex-shrink-0"></i>
+                    <span class="truncate">Install app for standalone & offline access</span>
+                </div>
+                <button type="button" onclick="installPWA()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-medium rounded-lg text-xs flex items-center gap-1.5 shadow-sm transition shrink-0 cursor-pointer">
+                    <i class="fas fa-download text-[11px]"></i> Install
+                </button>
+            </div>
         </div>
 
         <!-- Module Selection -->
@@ -345,7 +362,36 @@
         const API_BASE = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getApiBase) ? window.LILYJOE_CONFIG.getApiBase() : 'api';
         let currentUser = null;
         let selectedModule = null;
-        let deferredPrompt = null;
+        function updatePwaUi() {
+            const isInstalled = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.isStandalone && window.LILYJOE_CONFIG.isStandalone()) || localStorage.getItem('lilyjoe_pwa_installed') === 'true';
+            const topBtn = document.getElementById('loginInstallBtn');
+            const card = document.getElementById('loginPwaCard');
+            if (isInstalled) {
+                if (topBtn) topBtn.style.display = 'none';
+                if (card) card.style.display = 'none';
+            } else {
+                if (topBtn) topBtn.style.display = 'inline-flex';
+                if (card) card.style.display = 'flex';
+            }
+        }
+
+        function installPWA() {
+            if (typeof window.installPWA === 'function') {
+                window.installPWA();
+            } else if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.showPwaInstallPopup) {
+                window.LILYJOE_CONFIG.showPwaInstallPopup();
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            window.deferredPrompt = e;
+            updatePwaUi();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            localStorage.setItem('lilyjoe_pwa_installed', 'true');
+            updatePwaUi();
+        });
 
         const moduleConfig = {
             erp: { name: 'ERP Hub', icon: 'fas fa-chart-line', desc: 'Dashboard & Reports', page: 'erp-hub.html' },
@@ -506,6 +552,14 @@
             }
             const userInput = document.getElementById('username');
             if (userInput) userInput.focus();
+
+            // Initialize PWA installation UI
+            updatePwaUi();
+            if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.showPwaInstallPopup) {
+                setTimeout(() => {
+                    window.LILYJOE_CONFIG.showPwaInstallPopup();
+                }, 1000);
+            }
         });
 
         function togglePassword() {
