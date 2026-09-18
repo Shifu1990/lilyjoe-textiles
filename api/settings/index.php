@@ -34,6 +34,32 @@ try {
             if (isset($result['company_phone']) && !isset($result['company_mobile'])) {
                 $result['company_mobile'] = $result['company_phone'];
             }
+            if (isset($result['company_phone']) && !isset($result['phone'])) {
+                $result['phone'] = $result['company_phone'];
+            }
+            if (isset($result['company_email']) && !isset($result['email'])) {
+                $result['email'] = $result['company_email'];
+            }
+            if (isset($result['company_address']) && !isset($result['address'])) {
+                $result['address'] = $result['company_address'];
+            }
+            if (isset($result['receipt_footer']) && !isset($result['branding'])) {
+                $result['branding'] = $result['receipt_footer'];
+            }
+            if (isset($result['branding']) && !isset($result['receipt_footer'])) {
+                $result['receipt_footer'] = $result['branding'];
+            }
+            if (isset($result['twitter']) && !isset($result['x_url'])) {
+                $result['x_url'] = $result['twitter'];
+            }
+
+            // Decode preferences if stored as json
+            if (isset($result['preferences']) && is_string($result['preferences'])) {
+                $decoded = json_decode($result['preferences'], true);
+                if (is_array($decoded)) {
+                    $result['preferences_data'] = $decoded;
+                }
+            }
             
             $posUsers = $db->fetchOne("SELECT COUNT(*) as count FROM users WHERE status = 'active' AND JSON_CONTAINS(modules, '\"pos\"')");
             $result['pos_user_count'] = $posUsers ? $posUsers['count'] : 1;
@@ -50,6 +76,30 @@ try {
             }
             
             $companyPhone = $input['phone'] ?? $input['company_phone'] ?? $input['company_mobile'] ?? null;
+            $companyEmail = $input['email'] ?? $input['company_email'] ?? null;
+            $companyAddress = $input['address'] ?? $input['company_address'] ?? null;
+            $companyName = $input['companyName'] ?? $input['company_name'] ?? null;
+            $phoneCode = $input['phoneCode'] ?? $input['phone_code'] ?? null;
+            $branding = $input['branding'] ?? $input['receipt_footer'] ?? null;
+            $mpesaMode = $input['mpesa_mode'] ?? $input['mpesaMode'] ?? null;
+            $darajaShortcode = $input['daraja_shortcode'] ?? $input['darajaShortcode'] ?? null;
+            $darajaPasskey = $input['daraja_passkey'] ?? $input['darajaPasskey'] ?? null;
+            $darajaConsumerKey = $input['daraja_consumer_key'] ?? $input['darajaConsumerKey'] ?? null;
+            $darajaConsumerSecret = $input['daraja_consumer_secret'] ?? $input['darajaConsumerSecret'] ?? null;
+            $facebook = $input['facebook'] ?? null;
+            $xUrl = $input['x_url'] ?? $input['twitter'] ?? null;
+            $linkedin = $input['linkedin'] ?? null;
+            $instagram = $input['instagram'] ?? null;
+            $supportEmail = $input['supportEmail'] ?? $input['support_email'] ?? null;
+            $currency = $input['currency'] ?? null;
+            $notificationFreq = $input['notification_frequency'] ?? $input['notificationFrequency'] ?? null;
+            $receiptDelivery = $input['receipt_delivery_mode'] ?? $input['receiptDeliveryMode'] ?? null;
+
+            // Handle preferences if passed
+            $preferencesJson = null;
+            if (isset($input['preferences'])) {
+                $preferencesJson = is_array($input['preferences']) ? json_encode($input['preferences']) : (string)$input['preferences'];
+            }
             
             $rawLogo = $input['logo_url'] ?? $input['logoUrl'] ?? null;
             if ($rawLogo !== null && (strpos($rawLogo, 'data:') === 0 || strlen($rawLogo) > 500)) {
@@ -61,27 +111,41 @@ try {
             }
 
             $settingsMap = [
-                'company_name' => $input['companyName'] ?? $input['company_name'] ?? null,
+                'company_name' => $companyName,
                 'company_phone' => $companyPhone,
                 'company_mobile' => $companyPhone,
-                'company_email' => $input['email'] ?? $input['company_email'] ?? null,
-                'company_address' => $input['address'] ?? $input['company_address'] ?? null,
-                'currency' => $input['currency'] ?? null,
-                'support_email' => $input['supportEmail'] ?? $input['support_email'] ?? null,
+                'phone_code' => $phoneCode,
+                'company_email' => $companyEmail,
+                'company_address' => $companyAddress,
+                'currency' => $currency,
+                'support_email' => $supportEmail,
                 'timezone' => $input['timezone'] ?? null,
                 'daily_target' => $input['dailyTarget'] ?? $input['daily_target'] ?? null,
                 'sync_interval' => $input['syncInterval'] ?? $input['sync_interval'] ?? null,
-                'tax_enabled' => isset($input['taxEnabled']) ? ($input['taxEnabled'] ? 'true' : 'false') : null,
+                'tax_enabled' => isset($input['taxEnabled']) ? ($input['taxEnabled'] ? 'true' : 'false') : (isset($input['tax_enabled']) ? ($input['tax_enabled'] ? 'true' : 'false') : null),
                 'tax_rate' => $input['taxRate'] ?? $input['tax_rate'] ?? null,
                 'receipt_header' => $input['receiptHeader'] ?? $input['receipt_header'] ?? null,
-                'receipt_footer' => $input['receiptFooter'] ?? $input['receipt_footer'] ?? null,
+                'receipt_footer' => $branding,
+                'branding' => $branding,
+                'facebook' => $facebook,
+                'twitter' => $xUrl,
+                'x_url' => $xUrl,
+                'linkedin' => $linkedin,
+                'instagram' => $instagram,
+                'mpesa_mode' => $mpesaMode,
+                'daraja_shortcode' => $darajaShortcode,
+                'daraja_passkey' => $darajaPasskey,
+                'daraja_consumer_key' => $darajaConsumerKey,
+                'daraja_consumer_secret' => $darajaConsumerSecret,
+                'preferences' => $preferencesJson,
+                'notification_frequency' => $notificationFreq,
+                'receipt_delivery_mode' => $receiptDelivery,
                 'logo_url' => $rawLogo,
                 'company_logo' => $rawCompanyLogo
             ];
             
             foreach ($settingsMap as $key => $value) {
                 if ($value !== null) {
-                    // Check if setting exists
                     $existing = $db->fetchOne("SELECT id FROM company_settings WHERE setting_key = ?", [$key]);
                     
                     if ($existing) {
@@ -103,10 +167,30 @@ try {
             foreach ($allSettings as $row) {
                 $savedSettings[$row['setting_key']] = $row['setting_value'];
             }
+            if (isset($savedSettings['company_phone']) && !isset($savedSettings['phone'])) {
+                $savedSettings['phone'] = $savedSettings['company_phone'];
+            }
+            if (isset($savedSettings['company_email']) && !isset($savedSettings['email'])) {
+                $savedSettings['email'] = $savedSettings['company_email'];
+            }
+            if (isset($savedSettings['company_address']) && !isset($savedSettings['address'])) {
+                $savedSettings['address'] = $savedSettings['company_address'];
+            }
+            if (isset($savedSettings['receipt_footer']) && !isset($savedSettings['branding'])) {
+                $savedSettings['branding'] = $savedSettings['receipt_footer'];
+            }
+            if (isset($savedSettings['preferences']) && is_string($savedSettings['preferences'])) {
+                $decoded = json_decode($savedSettings['preferences'], true);
+                if (is_array($decoded)) {
+                    $savedSettings['preferences_data'] = $decoded;
+                }
+            }
+
             jsonResponse([
                 'success' => true,
                 'message' => 'Settings saved successfully',
-                'settings' => $savedSettings
+                'settings' => $savedSettings,
+                'data' => $savedSettings
             ]);
             break;
             

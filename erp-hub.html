@@ -2022,34 +2022,111 @@
                     </div>
 
                     <div class="flex justify-end mt-8">
-                        <button class="fx-export" onclick="saveSettings()">Save Changes</button>
+                        <button class="fx-export" onclick="saveSettings(this)"><i class="fas fa-check mr-1.5"></i> Save Changes</button>
                     </div>
                 </div>
 
                 <!-- Preferences -->
                 <div class="card fx-pad settings-pane hidden" id="settings-preferences">
-                    <h3 class="text-lg font-bold fx-title">Preferences</h3>
-                    <p class="fx-muted text-sm mt-1 mb-3">Manage your notification and communication preferences</p>
-                    <div id="prefsList">
-                        <div class="fx-prefrow">
-                            <div><p class="font-semibold fx-title text-sm">Order notifications</p><p class="text-xs fx-soft mt-0.5">Get notified about new orders and status changes</p></div>
-                            <label class="fx-toggle"><input type="checkbox" id="prefOrders" checked onchange="savePreferences()"><span class="fx-slider"></span></label>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold fx-title">Preferences</h3>
+                            <p class="fx-muted text-sm mt-1">Manage your notification channels, delivery schedules, and receipt preferences</p>
                         </div>
-                        <div class="fx-prefrow">
-                            <div><p class="font-semibold fx-title text-sm">System notifications</p><p class="text-xs fx-soft mt-0.5">Get notified about system changes and updates</p></div>
-                            <label class="fx-toggle"><input type="checkbox" id="prefSystem" onchange="savePreferences()"><span class="fx-slider"></span></label>
+                        <button class="fx-export self-start sm:self-auto" onclick="savePreferences(this)"><i class="fas fa-check mr-1.5"></i> Save Preferences</button>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Toggle Channels Section -->
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider fx-muted mb-3">Notification Channels</p>
+                            <div id="prefsList">
+                                <div class="fx-prefrow">
+                                    <div><p class="font-semibold fx-title text-sm">Order notifications</p><p class="text-xs fx-soft mt-0.5">Get notified about new orders and status changes</p></div>
+                                    <label class="fx-toggle"><input type="checkbox" id="prefOrders" checked onchange="savePreferences()"><span class="fx-slider"></span></label>
+                                </div>
+                                <div class="fx-prefrow">
+                                    <div><p class="font-semibold fx-title text-sm">System notifications</p><p class="text-xs fx-soft mt-0.5">Get notified about system changes and updates</p></div>
+                                    <label class="fx-toggle"><input type="checkbox" id="prefSystem" onchange="savePreferences()"><span class="fx-slider"></span></label>
+                                </div>
+                                <div class="fx-prefrow">
+                                    <div><p class="font-semibold fx-title text-sm">Security alerts</p><p class="text-xs fx-soft mt-0.5">Receive emails for suspicious account activity</p></div>
+                                    <label class="fx-toggle"><input type="checkbox" id="prefSecurity" checked onchange="savePreferences()"><span class="fx-slider"></span></label>
+                                </div>
+                                <div class="fx-prefrow">
+                                    <div><p class="font-semibold fx-title text-sm">Push notifications</p><p class="text-xs fx-soft mt-0.5">Receive push notifications for real-time order updates</p></div>
+                                    <label class="fx-toggle"><input type="checkbox" id="prefPush" checked onchange="savePreferences()"><span class="fx-slider"></span></label>
+                                </div>
+                                <div class="fx-prefrow">
+                                    <div><p class="font-semibold fx-title text-sm">Weekly digest</p><p class="text-xs fx-soft mt-0.5">Get a summary of your weekly performance</p></div>
+                                    <label class="fx-toggle"><input type="checkbox" id="prefDigest" onchange="savePreferences()"><span class="fx-slider"></span></label>
+                                </div>
+                            </div>
                         </div>
-                        <div class="fx-prefrow">
-                            <div><p class="font-semibold fx-title text-sm">Security alerts</p><p class="text-xs fx-soft mt-0.5">Receive emails for suspicious account activity</p></div>
-                            <label class="fx-toggle"><input type="checkbox" id="prefSecurity" checked onchange="savePreferences()"><span class="fx-slider"></span></label>
+
+                        <!-- Radio Groups Section -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5 border-t border-neutral-200/80 dark:border-neutral-800">
+                            <!-- Notification Frequency Radio Group -->
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider fx-muted mb-2"><i class="fas fa-clock mr-1.5 text-emerald-500"></i> Notification Frequency</p>
+                                <p class="text-xs fx-soft mb-3">Choose how often notifications and alerts are delivered</p>
+                                <div class="space-y-2.5" id="prefNotificationFreqGroup">
+                                    <label class="flex items-center gap-3 p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-emerald-500/60 cursor-pointer transition bg-neutral-50/50 dark:bg-neutral-900/40">
+                                        <input type="radio" name="notification_frequency" value="instant" checked onchange="savePreferences()" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                        <div>
+                                            <p class="text-sm font-semibold fx-title">Instant Alerts</p>
+                                            <p class="text-xs fx-soft">Immediate push and in-app notice for every order and alert</p>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-emerald-500/60 cursor-pointer transition bg-neutral-50/50 dark:bg-neutral-900/40">
+                                        <input type="radio" name="notification_frequency" value="hourly" onchange="savePreferences()" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                        <div>
+                                            <p class="text-sm font-semibold fx-title">Hourly Digest</p>
+                                            <p class="text-xs fx-soft">Batch non-urgent updates into a single hourly notice</p>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-emerald-500/60 cursor-pointer transition bg-neutral-50/50 dark:bg-neutral-900/40">
+                                        <input type="radio" name="notification_frequency" value="daily" onchange="savePreferences()" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                        <div>
+                                            <p class="text-sm font-semibold fx-title">Daily Summary</p>
+                                            <p class="text-xs fx-soft">Receive one comprehensive summary report at close of day</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Receipt Delivery Mode Radio Group -->
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider fx-muted mb-2"><i class="fas fa-receipt mr-1.5 text-emerald-500"></i> Receipt Delivery Mode</p>
+                                <p class="text-xs fx-soft mb-3">Default checkout behavior for customer sales receipts</p>
+                                <div class="space-y-2.5" id="prefReceiptDeliveryGroup">
+                                    <label class="flex items-center gap-3 p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-emerald-500/60 cursor-pointer transition bg-neutral-50/50 dark:bg-neutral-900/40">
+                                        <input type="radio" name="receipt_delivery_mode" value="print" checked onchange="savePreferences()" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                        <div>
+                                            <p class="text-sm font-semibold fx-title">Auto Thermal Print</p>
+                                            <p class="text-xs fx-soft">Directly send receipt to printer upon sale completion</p>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-emerald-500/60 cursor-pointer transition bg-neutral-50/50 dark:bg-neutral-900/40">
+                                        <input type="radio" name="receipt_delivery_mode" value="digital" onchange="savePreferences()" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                        <div>
+                                            <p class="text-sm font-semibold fx-title">Digital E-Receipt</p>
+                                            <p class="text-xs fx-soft">Send customer receipt via SMS/Email without physical paper</p>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-emerald-500/60 cursor-pointer transition bg-neutral-50/50 dark:bg-neutral-900/40">
+                                        <input type="radio" name="receipt_delivery_mode" value="prompt" onchange="savePreferences()" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                        <div>
+                                            <p class="text-sm font-semibold fx-title">Ask Cashier</p>
+                                            <p class="text-xs fx-soft">Display prompt at checkout allowing cashier to choose action</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
                         </div>
-                        <div class="fx-prefrow">
-                            <div><p class="font-semibold fx-title text-sm">Push notifications</p><p class="text-xs fx-soft mt-0.5">Receive push notifications for real-time order updates</p></div>
-                            <label class="fx-toggle"><input type="checkbox" id="prefPush" checked onchange="savePreferences()"><span class="fx-slider"></span></label>
-                        </div>
-                        <div class="fx-prefrow">
-                            <div><p class="font-semibold fx-title text-sm">Weekly digest</p><p class="text-xs fx-soft mt-0.5">Get a summary of your weekly performance</p></div>
-                            <label class="fx-toggle"><input type="checkbox" id="prefDigest" onchange="savePreferences()"><span class="fx-slider"></span></label>
+
+                        <div class="flex justify-end pt-4 border-t border-neutral-200/80 dark:border-neutral-800">
+                            <button class="fx-export" onclick="savePreferences(this)"><i class="fas fa-check mr-1.5"></i> Save Preferences</button>
                         </div>
                     </div>
                 </div>
@@ -2090,7 +2167,7 @@
                                 <div><p class="settings-dark-label">Upload Invoice Template</p><div class="settings-upload" id="invoiceDrop" onclick="document.getElementById('invoiceFileInput').click()"><i class="fas fa-cloud-arrow-up"></i><strong>Drop file or browse</strong><span>PDF or SVG · Max 5MB</span></div><input type="file" id="invoiceFileInput" class="hidden" accept=".pdf,.svg" multiple onchange="onTemplateFiles('invoice', event)"><div id="invoiceFileList"></div></div>
                                 <div><p class="settings-dark-label">Upload Receipt Template</p><div class="settings-upload" id="receiptDrop" onclick="document.getElementById('receiptFileInput').click()"><i class="fas fa-cloud-arrow-up"></i><strong>Drop file or browse</strong><span>PDF or SVG · Max 5MB</span></div><input type="file" id="receiptFileInput" class="hidden" accept=".pdf,.svg" multiple onchange="onTemplateFiles('receipt', event)"><div id="receiptFileList"></div></div>
                             </div>
-                            <div class="flex justify-end mt-6"><button class="settings-save-button" onclick="saveSettings()">Save Changes <i class="fas fa-arrow-right"></i></button></div>
+                            <div class="flex justify-end mt-6"><button class="settings-save-button" onclick="saveSettings(this)">Save Changes <i class="fas fa-arrow-right ml-1"></i></button></div>
                         </section>
 
                         <section class="settings-integrations-card" aria-labelledby="mpesa-integrations-title">
@@ -2185,7 +2262,7 @@
                                 </div>
                             </div>
                             <div class="settings-integrations-footer">
-                                <button class="settings-save-button" onclick="saveSettings()">Save Settings <i class="fas fa-arrow-right"></i></button>
+                                <button class="settings-save-button" onclick="saveSettings(this)">Save Settings <i class="fas fa-arrow-right ml-1"></i></button>
                             </div>
                         </section>
                     </div>
@@ -3649,10 +3726,15 @@
             document.querySelectorAll('#custTheme [data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === themeMode));
             document.querySelectorAll('#custColor [data-accent]').forEach(b => b.classList.toggle('active', b.dataset.accent === accentName));
             document.querySelectorAll('#custDensity [data-density]').forEach(b => b.classList.toggle('active', b.dataset.density === densityName));
+            const layout = getStored('cust_layout') || 'sidebar';
+            document.querySelectorAll('#custLayout [data-layout]').forEach(b => b.classList.toggle('active', b.dataset.layout === layout));
+            const lang = getStored('cust_lang') || 'en';
+            document.querySelectorAll('#custLang [data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
         }
         function openCustomize() {
             document.getElementById('custOverlay').classList.add('active');
             document.getElementById('custPanel').classList.add('active');
+            syncCustomizeUI();
             loadPreferences(); // sync toggles when panel opens
         }
         function closeCustomize() {
@@ -3661,12 +3743,25 @@
         }
         function resetCustomize() {
             setThemeMode('light'); setAccent('emerald'); setDensity('comfortable');
+            setStored('cust_layout', 'sidebar');
+            setStored('cust_lang', 'en');
+            syncCustomizeUI();
             showToast('Reset to defaults', 'success');
         }
-        // Layout / Language are visual-only toggles
+        // Layout / Language toggles with persistent localStorage state
         document.addEventListener('click', (e) => {
-            const lb = e.target.closest('#custLayout button'); if (lb) { document.querySelectorAll('#custLayout button').forEach(b=>b.classList.remove('active')); lb.classList.add('active'); }
-            const la = e.target.closest('#custLang button'); if (la) { document.querySelectorAll('#custLang button').forEach(b=>b.classList.remove('active')); la.classList.add('active'); }
+            const lb = e.target.closest('#custLayout button');
+            if (lb && lb.dataset.layout) {
+                document.querySelectorAll('#custLayout button').forEach(b => b.classList.remove('active'));
+                lb.classList.add('active');
+                setStored('cust_layout', lb.dataset.layout);
+            }
+            const la = e.target.closest('#custLang button');
+            if (la && la.dataset.lang) {
+                document.querySelectorAll('#custLang button').forEach(b => b.classList.remove('active'));
+                la.classList.add('active');
+                setStored('cust_lang', la.dataset.lang);
+            }
         });
 
         // Auth
@@ -8544,52 +8639,112 @@
             document.querySelectorAll('.settings-pane').forEach(p => p.classList.add('hidden'));
             const pane = document.getElementById('settings-' + name);
             if (pane) pane.classList.remove('hidden');
+            if (name === 'preferences') {
+                loadPreferences();
+            } else if (name === 'company' || name === 'customize') {
+                loadSettings();
+            }
+        }
+
+        function applySettingsToUI(s) {
+            if (!s || typeof s !== 'object') return;
+            const setVal = (id, v) => {
+                const el = document.getElementById(id);
+                if (el && v !== undefined && v !== null) el.value = v;
+            };
+
+            setVal('settingCompanyName', s.company_name ?? s.companyName);
+            if (s.phone_code || s.phoneCode) {
+                const pc = document.getElementById('settingPhoneCode');
+                if (pc) pc.value = s.phone_code || s.phoneCode;
+            }
+            setVal('settingPhone', s.phone ?? s.company_phone ?? s.company_mobile);
+            setVal('settingEmail', s.email ?? s.company_email);
+            setVal('settingAddress', s.address ?? s.company_address);
+            setVal('settingFacebook', s.facebook);
+            setVal('settingX', s.x_url || s.twitter);
+            setVal('settingLinkedin', s.linkedin);
+            setVal('settingInstagram', s.instagram);
+            setVal('settingBranding', s.branding ?? s.receipt_footer);
+            setVal('settingCurrency', s.currency || 'KES');
+
+            const suppEmail = s.support_email || s.supportEmail || getStored('support_email') || 'admin@gmail.com';
+            setVal('settingSupportEmail', suppEmail);
+            syncSupportEmail(suppEmail);
+
+            // M-Pesa / Daraja Integration fields
+            const mode = s.mpesa_mode || s.mpesaMode || 'manual';
+            const modeEl = document.getElementById('mpesaMode');
+            if (modeEl) {
+                modeEl.value = mode;
+                toggleDarajaCredentials(mode);
+            }
+            setVal('darajaShortcode', s.daraja_shortcode ?? s.darajaShortcode);
+            setVal('darajaPasskey', s.daraja_passkey ?? s.darajaPasskey);
+            setVal('darajaConsumerKey', s.daraja_consumer_key ?? s.darajaConsumerKey);
+            setVal('darajaConsumerSecret', s.daraja_consumer_secret ?? s.darajaConsumerSecret);
+
+            // Logo preview
+            const logoPrev = document.getElementById('settingsLogoPreview');
+            if (logoPrev) {
+                const rawUrl = s.logo_url || s.company_logo || localStorage.getItem('lilyjoe_company_logo') || 'public/company-logo.png';
+                const cleanUrl = (rawUrl && !rawUrl.startsWith('data:') && rawUrl.length < 1000) ? rawUrl : 'public/company-logo.png';
+                logoPrev.innerHTML = `<img src="${fxEsc(cleanUrl)}" alt="Company logo" style="width:100%;height:100%;object-fit:cover">`;
+            }
+
+            if (s.daily_target || s.dailyTarget) settingsDailyTarget = parseFloat(s.daily_target || s.dailyTarget) || settingsDailyTarget;
+            if (s.currency) currencySymbol = s.currency;
+            companyInfo = {
+                name: s.company_name || s.companyName || 'LilyJoe Textiles',
+                phone: s.phone || s.company_phone || '',
+                email: s.email || s.company_email || '',
+                address: s.address || s.company_address || ''
+            };
         }
 
         async function loadSettings() {
+            // 1. Immediately apply cached settings synchronously to guarantee zero flicker and prevent resets
+            try {
+                const cachedRaw = getStored('company_settings') || getStored('settings');
+                if (cachedRaw) {
+                    const cached = typeof cachedRaw === 'string' ? JSON.parse(cachedRaw) : cachedRaw;
+                    applySettingsToUI(cached);
+                }
+            } catch (e) {
+                console.warn('Error reading cached settings:', e);
+            }
+
+            // 2. Fetch fresh values from backend and merge
             try {
                 const res = await fetch(`${API_BASE}/settings/index.php`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (!res.ok) return;
                 const result = await res.json();
-                if (result.success && result.settings) {
-                    const s = result.settings;
-                    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
-                    setVal('settingCompanyName', s.company_name);
-                    if (s.phone_code) { const pc = document.getElementById('settingPhoneCode'); if (pc) pc.value = s.phone_code; }
-                    setVal('settingPhone', s.phone);
-                    setVal('settingEmail', s.email);
-                    setVal('settingAddress', s.address);
-                    setVal('settingFacebook', s.facebook);
-                    setVal('settingX', s.x_url || s.twitter);
-                    setVal('settingLinkedin', s.linkedin);
-                    setVal('settingInstagram', s.instagram);
-                    setVal('settingBranding', s.branding);
+                if (result.success && (result.settings || result.data)) {
+                    const s = result.settings || result.data;
+                    applySettingsToUI(s);
 
-                    // Logo preview
-                    const logoPrev = document.getElementById('settingsLogoPreview');
-                    if (logoPrev) {
-                        const rawUrl = s.logo_url || s.company_logo || localStorage.getItem('lilyjoe_company_logo') || 'public/company-logo.png';
-                        const cleanUrl = (rawUrl && !rawUrl.startsWith('data:') && rawUrl.length < 1000) ? rawUrl : 'public/company-logo.png';
-                        logoPrev.innerHTML = `<img src="${fxEsc(cleanUrl)}" alt="Company logo" style="width:100%;height:100%;object-fit:cover">`;
+                    // Update cached settings in localStorage
+                    setStored('company_settings', JSON.stringify(s));
+                    setStored('settings', JSON.stringify({
+                        company_name: s.company_name,
+                        phone: s.phone,
+                        email: s.email,
+                        address: s.address,
+                        currency: s.currency || 'KES',
+                        logo_url: s.logo_url || s.company_logo || 'public/company-logo.png',
+                        company_logo: s.company_logo || s.logo_url || 'public/company-logo.png',
+                        branding: s.branding || '',
+                        updated_at: new Date().toISOString()
+                    }));
+
+                    if (s.preferences_data || s.preferences || s.notification_frequency || s.receipt_delivery_mode) {
+                        loadPreferences(s.preferences_data || s.preferences, s.notification_frequency, s.receipt_delivery_mode);
                     }
-
-                    if (s.daily_target) settingsDailyTarget = parseFloat(s.daily_target) || settingsDailyTarget;
-                    if (s.currency) currencySymbol = s.currency;
-                    setVal('settingCurrency', s.currency || 'KES');
-                    const suppEmail = s.support_email || getStored('support_email') || 'admin@gmail.com';
-                    setVal('settingSupportEmail', suppEmail);
-                    syncSupportEmail(suppEmail);
-                    companyInfo = {
-                        name: s.company_name || 'LilyJoe Textiles',
-                        phone: s.phone || '',
-                        email: s.email || '',
-                        address: s.address || ''
-                    };
                 }
             } catch (err) {
-                console.error('Error loading settings:', err);
+                console.error('Error loading settings from API:', err);
             }
         }
 
@@ -8621,8 +8776,20 @@
             }
         }
 
-        async function saveSettings() {
-            const val = (id) => document.getElementById(id)?.value || '';
+        async function saveSettings(btn) {
+            const targetBtn = (btn instanceof HTMLElement) ? btn : null;
+            let origBtnHtml = '';
+            let origWidth = 0;
+
+            if (targetBtn) {
+                origBtnHtml = targetBtn.innerHTML;
+                origWidth = targetBtn.offsetWidth;
+                targetBtn.style.minWidth = origWidth + 'px';
+                targetBtn.disabled = true;
+                targetBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i> Saving...';
+            }
+
+            const val = (id) => document.getElementById(id)?.value?.trim() || '';
 
             // Clean and determine the logo URL: NEVER use base64 data URIs
             let cleanLogoUrl = 'public/company-logo.png';
@@ -8637,7 +8804,7 @@
 
             const settings = {
                 company_name: val('settingCompanyName'),
-                phone_code: val('settingPhoneCode'),
+                phone_code: val('settingPhoneCode') || '+254',
                 phone: val('settingPhone'),
                 email: val('settingEmail'),
                 address: val('settingAddress'),
@@ -8647,8 +8814,52 @@
                 instagram: val('settingInstagram'),
                 currency: val('settingCurrency') || 'KES',
                 support_email: val('settingSupportEmail'),
+                branding: val('settingBranding'),
+                receipt_footer: val('settingBranding'),
+                mpesa_mode: val('mpesaMode') || 'manual',
+                daraja_shortcode: val('darajaShortcode'),
+                daraja_passkey: val('darajaPasskey'),
+                daraja_consumer_key: val('darajaConsumerKey'),
+                daraja_consumer_secret: val('darajaConsumerSecret'),
                 logo_url: cleanLogoUrl,
                 company_logo: cleanLogoUrl
+            };
+
+            // 1. Synchronously persist to localStorage in real-time so page refresh or tab close never loses changes
+            try {
+                setStored('company_settings', JSON.stringify(settings));
+                const broadcast = {
+                    company_name: settings.company_name,
+                    phone: settings.phone,
+                    email: settings.email,
+                    address: settings.address,
+                    currency: settings.currency,
+                    logo_url: cleanLogoUrl,
+                    company_logo: cleanLogoUrl,
+                    branding: settings.branding,
+                    updated_at: new Date().toISOString()
+                };
+                setStored('settings', JSON.stringify(broadcast));
+                setStored('support_email', settings.support_email);
+                localStorage.setItem('currency', settings.currency);
+                localStorage.setItem('lilyjoe_company_logo', cleanLogoUrl);
+                localStorage.setItem('flowtive_company_logo', cleanLogoUrl);
+
+                // Dispatch cross-tab storage events immediately
+                window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_settings', newValue: JSON.stringify(broadcast) }));
+                window.dispatchEvent(new StorageEvent('storage', { key: 'flowtive_settings', newValue: JSON.stringify(broadcast) }));
+                window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_company_logo', newValue: cleanLogoUrl }));
+            } catch (e) {
+                console.warn('Real-time localStorage persistence warning:', e);
+            }
+
+            currencySymbol = settings.currency || currencySymbol;
+            syncSupportEmail(settings.support_email);
+            companyInfo = {
+                name: settings.company_name || 'LilyJoe Textiles',
+                phone: settings.phone || '',
+                email: settings.email || '',
+                address: settings.address || ''
             };
 
             try {
@@ -8664,16 +8875,17 @@
                 const result = await res.json();
 
                 if (result.success) {
-                    showToast('Settings saved — changes applied across all modules', 'success');
-                    currencySymbol = settings.currency || currencySymbol;
-                    setStored('support_email', settings.support_email);
-                    syncSupportEmail(settings.support_email);
-                    companyInfo = {
-                        name: settings.company_name || 'LilyJoe Textiles',
-                        phone: settings.phone || '',
-                        email: settings.email || '',
-                        address: settings.address || ''
-                    };
+                    if (targetBtn) {
+                        targetBtn.innerHTML = '<i class="fas fa-check mr-1.5"></i> Saved!';
+                        targetBtn.classList.add('bg-emerald-600', 'text-white');
+                        setTimeout(() => {
+                            targetBtn.innerHTML = origBtnHtml;
+                            targetBtn.classList.remove('bg-emerald-600', 'text-white');
+                            targetBtn.disabled = false;
+                            targetBtn.style.minWidth = '';
+                        }, 1500);
+                    }
+                    showToast('Settings saved in real-time — changes applied across all modules', 'success');
 
                     // Determine validated, clean logo URL
                     let resolvedLogoUrl = cleanLogoUrl;
@@ -8683,82 +8895,140 @@
                         resolvedLogoUrl = result.settings.company_logo;
                     }
 
-                    // Update preview if it was still holding a data URI
                     if (logoImg && logoImg.src && logoImg.src.startsWith('data:')) {
                         logoImg.src = resolvedLogoUrl;
-                    }
-
-                    // Broadcast to POS, Inventory, and other modules via localStorage.
-                    const broadcast = {
-                        company_name: settings.company_name,
-                        phone:        settings.phone,
-                        email:        settings.email,
-                        address:      settings.address,
-                        currency:     settings.currency || 'KES',
-                        logo_url:     resolvedLogoUrl,
-                        company_logo: resolvedLogoUrl,
-                        branding:     settings.branding || '',
-                        updated_at:   new Date().toISOString()
-                    };
-
-                    setStored('settings', JSON.stringify(broadcast));
-
-                    // Safely store logo URL in localStorage
-                    try {
-                        localStorage.setItem('lilyjoe_company_logo', resolvedLogoUrl);
-                        localStorage.setItem('flowtive_company_logo', resolvedLogoUrl);
-                    } catch(e) {
-                        console.warn('[Storage] Warning saving lilyjoe_company_logo:', e);
                     }
 
                     if (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.syncAppIcons) {
                         window.LILYJOE_CONFIG.syncAppIcons(resolvedLogoUrl);
                     }
-                    // Dispatch storage events so other open tabs update immediately
-                    try {
-                        window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_settings', newValue: JSON.stringify(broadcast) }));
-                        window.dispatchEvent(new StorageEvent('storage', { key: 'flowtive_settings', newValue: JSON.stringify(broadcast) }));
-                        window.dispatchEvent(new StorageEvent('storage', { key: 'lilyjoe_company_logo', newValue: resolvedLogoUrl }));
-                    } catch(e) {}
                     try { fetchDashboardData(); } catch (e) {}
                 } else {
                     throw new Error(result.message || 'Failed to save settings');
                 }
             } catch (err) {
-                console.error('Error saving settings:', err);
-                showToast('Error: ' + err.message, 'error');
+                console.error('Error saving settings to backend:', err);
+                if (targetBtn) {
+                    targetBtn.innerHTML = '<i class="fas fa-check mr-1.5"></i> Saved Locally';
+                    setTimeout(() => {
+                        targetBtn.innerHTML = origBtnHtml;
+                        targetBtn.disabled = false;
+                        targetBtn.style.minWidth = '';
+                    }, 1500);
+                }
+                showToast('Settings saved locally. Backend sync issue: ' + (err.message || 'Network error'), 'warning');
             }
         }
 
-        // Preferences loaded from localStorage (falls back to sensible defaults)
-        async function loadPreferences() {
+        // Preferences loaded from localStorage with backend fallback
+        async function loadPreferences(prefData, notifFreq, rcptDelivery) {
             try {
-                const stored = JSON.parse(getStored('prefs') || 'null');
+                let prefs = prefData;
+                if (!prefs) {
+                    const stored = getStored('prefs');
+                    if (stored) {
+                        prefs = typeof stored === 'string' ? JSON.parse(stored) : stored;
+                    }
+                }
                 const defaults = { orders: true, system: false, security: true, push: true, digest: false };
-                const prefs = stored || defaults;
+                prefs = prefs || defaults;
+
+                // Sync toggle checkboxes
                 const map = { prefOrders: 'orders', prefSystem: 'system', prefSecurity: 'security', prefPush: 'push', prefDigest: 'digest' };
                 Object.entries(map).forEach(([id, key]) => {
                     const el = document.getElementById(id);
-                    if (el) el.checked = !!prefs[key];
+                    if (el) el.checked = prefs[key] !== undefined ? !!prefs[key] : !!defaults[key];
                 });
-            } catch (err) { console.error('Error loading preferences:', err); }
+
+                // Sync notification frequency radio buttons
+                const freq = notifFreq || prefs.notification_frequency || getStored('notification_frequency') || 'instant';
+                const freqRadio = document.querySelector(`input[name="notification_frequency"][value="${freq}"]`);
+                if (freqRadio) freqRadio.checked = true;
+
+                // Sync receipt delivery mode radio buttons
+                const rcpt = rcptDelivery || prefs.receipt_delivery_mode || getStored('receipt_delivery_mode') || 'print';
+                const rcptRadio = document.querySelector(`input[name="receipt_delivery_mode"][value="${rcpt}"]`);
+                if (rcptRadio) rcptRadio.checked = true;
+
+            } catch (err) {
+                console.error('Error loading preferences:', err);
+            }
         }
 
-        function savePreferences() {
+        function savePreferences(btn) {
+            const targetBtn = (btn instanceof HTMLElement) ? btn : null;
+            let origBtnHtml = '';
+            let origWidth = 0;
+
+            if (targetBtn) {
+                origBtnHtml = targetBtn.innerHTML;
+                origWidth = targetBtn.offsetWidth;
+                targetBtn.style.minWidth = origWidth + 'px';
+                targetBtn.disabled = true;
+                targetBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i> Saving...';
+            }
+
+            const notifFreqEl = document.querySelector('input[name="notification_frequency"]:checked');
+            const rcptModeEl = document.querySelector('input[name="receipt_delivery_mode"]:checked');
+            const notification_frequency = notifFreqEl ? notifFreqEl.value : 'instant';
+            const receipt_delivery_mode = rcptModeEl ? rcptModeEl.value : 'print';
+
             const prefs = {
-                orders: document.getElementById('prefOrders')?.checked,
-                system: document.getElementById('prefSystem')?.checked,
-                security: document.getElementById('prefSecurity')?.checked,
-                push: document.getElementById('prefPush')?.checked,
-                digest: document.getElementById('prefDigest')?.checked
+                orders: !!document.getElementById('prefOrders')?.checked,
+                system: !!document.getElementById('prefSystem')?.checked,
+                security: !!document.getElementById('prefSecurity')?.checked,
+                push: !!document.getElementById('prefPush')?.checked,
+                digest: !!document.getElementById('prefDigest')?.checked,
+                notification_frequency: notification_frequency,
+                receipt_delivery_mode: receipt_delivery_mode
             };
-            setStored('prefs', JSON.stringify(prefs));
+
+            // 1. Immediately persist synchronously to localStorage in real-time
+            try {
+                setStored('prefs', JSON.stringify(prefs));
+                setStored('notification_frequency', notification_frequency);
+                setStored('receipt_delivery_mode', receipt_delivery_mode);
+                localStorage.setItem('lilyjoe_prefs', JSON.stringify(prefs));
+            } catch (e) {
+                console.warn('Real-time preferences storage warning:', e);
+            }
+
+            // 2. Persist to backend
             fetch(`${API_BASE}/settings/index.php`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ preferences: prefs })
-            }).catch(() => {});
-            showToast('Preferences updated', 'success');
+                body: JSON.stringify({
+                    preferences: prefs,
+                    notification_frequency: notification_frequency,
+                    receipt_delivery_mode: receipt_delivery_mode
+                })
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (targetBtn) {
+                    targetBtn.innerHTML = '<i class="fas fa-check mr-1.5"></i> Saved!';
+                    targetBtn.classList.add('bg-emerald-600', 'text-white');
+                    setTimeout(() => {
+                        targetBtn.innerHTML = origBtnHtml;
+                        targetBtn.classList.remove('bg-emerald-600', 'text-white');
+                        targetBtn.disabled = false;
+                        targetBtn.style.minWidth = '';
+                    }, 1500);
+                }
+                showToast('Preferences saved in real-time', 'success');
+            })
+            .catch(err => {
+                console.warn('Error saving preferences to backend:', err);
+                if (targetBtn) {
+                    targetBtn.innerHTML = '<i class="fas fa-check mr-1.5"></i> Saved Locally';
+                    setTimeout(() => {
+                        targetBtn.innerHTML = origBtnHtml;
+                        targetBtn.disabled = false;
+                        targetBtn.style.minWidth = '';
+                    }, 1500);
+                }
+                showToast('Preferences saved locally', 'info');
+            });
         }
 
         async function onLogoChange(e) {
@@ -9724,9 +9994,10 @@
             initClock();
             initNetworkStatus();
             initPasswordToggles();
-            // Load settings (currency, company info) BEFORE rendering the dashboard
-            // so currency-formatted values paint correctly on first load.
+            // Load settings (currency, company info) and preferences BEFORE rendering the dashboard
+            // so currency-formatted values paint correctly on first load and preferences are ready.
             await loadSettings();
+            await loadPreferences();
             initDropzones();
             initSidebar(); // Initialize sidebar state
             initTabs(); // Initialize tabs, ensuring dashboard is active by default
