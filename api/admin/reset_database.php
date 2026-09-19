@@ -105,18 +105,7 @@ try {
     }
 
     // 5. Log the reset event in user_activity
-    $deviceTime = getDeviceClientTime();
-    $deviceTimestamp = $deviceTime ? $deviceTime->format('Y-m-d H:i:s') : date('Y-m-d H:i:s');
-    $db->query(
-        "INSERT INTO user_activity (user_id, action, description, ip_address, created_at) VALUES (?, ?, ?, ?, ?)",
-        [
-            $user['id'],
-            'system_event',
-            'System database initialized to zero data (empty states) by Super Admin ' . $user['full_name'],
-            $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
-            $deviceTimestamp
-        ]
-    );
+    logActivity($user['id'], 'system_event', 'System database initialized to zero data (empty states) by Super Admin ' . $user['full_name']);
 
     // 6. Gather row counts for verification
     $counts = [
