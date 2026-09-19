@@ -279,9 +279,11 @@ try {
                     $product = $db->fetchOne("SELECT * FROM products WHERE id = ?", [$item['product_id']]);
                     if ($product) {
                         $newStock = $product['current_stock'] - $baseQty;
+                        $baseQtyFloat = floatval($baseQty);
+                        $baseQtyInt = (int)round($baseQtyFloat);
                         $db->query(
-                            "UPDATE products SET current_stock = ?, total_sold = total_sold + ? WHERE id = ?",
-                            [$newStock, $baseQty, $item['product_id']]
+                            "UPDATE products SET current_stock = ?, total_sold = COALESCE(total_sold, 0) + ? WHERE id = ?",
+                            [$newStock, $baseQtyInt, $item['product_id']]
                         );
                         
                         $db->query(
@@ -447,10 +449,12 @@ try {
                         // Restore the actual base quantity that was deducted when possible
                         $restoreQty = isset($it['base_quantity']) && $it['base_quantity'] !== null
                             ? $it['base_quantity'] : $it['quantity'];
+                        $restoreQtyFloat = floatval($restoreQty);
+                        $restoreQtyInt   = (int)round($restoreQtyFloat);
                         $db->query(
                             "UPDATE products SET current_stock = current_stock + ?, 
-                             total_sold = GREATEST(total_sold - ?, 0) WHERE id = ?",
-                            [$restoreQty, $restoreQty, $it['product_id']]
+                             total_sold = GREATEST(COALESCE(total_sold, 0) - ?, 0) WHERE id = ?",
+                            [$restoreQtyFloat, $restoreQtyInt, $it['product_id']]
                         );
                     }
                 }
