@@ -3066,6 +3066,7 @@
                             sale_id: followUpSaleId,
                             amount: paymentAmount,
                             payment_method: paymentMethod,
+                            payment_date: (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getDeviceTimestamp) ? window.LILYJOE_CONFIG.getDeviceTimestamp() : new Date().toISOString().slice(0, 19).replace('T', ' '),
                             user_id: currentUser.id
                         })
                     });
@@ -3137,6 +3138,7 @@
 
             const saleData = {
                 user_id: currentUser.id,
+                sale_date: (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getDeviceTimestamp) ? window.LILYJOE_CONFIG.getDeviceTimestamp() : new Date().toISOString().slice(0, 19).replace('T', ' '),
                 subtotal: total,
                 total: total,
                 amount_paid: received,

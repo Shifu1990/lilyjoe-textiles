@@ -56,6 +56,20 @@ window.LILYJOE_CONFIG = {
     },
 
     /**
+     * Format client device's local clock as "YYYY-MM-DD HH:mm:ss"
+     */
+    getDeviceTimestamp: function() {
+        const d = new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hours = String(d.getHours()).padStart(2, '0');
+        const minutes = String(d.getMinutes()).padStart(2, '0');
+        const seconds = String(d.getSeconds()).padStart(2, '0');
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    },
+
+    /**
      * Synchronize app icons across the DOM (favicon, apple-touch-icon, and UI logos)
      */
     syncAppIcons: function(customLogoUrl) {
@@ -291,10 +305,33 @@ if (typeof document !== 'undefined') {
     });
 }
 
-// Global 401 Unauthorized interceptor: automatically handles expired sessions across all modules
+// Global fetch interceptor: attaches client device timestamp (X-Device-Time) and handles expired sessions (401)
 if (typeof window !== 'undefined' && window.fetch) {
     const _originalFetch = window.fetch;
     window.fetch = async function(...args) {
+        try {
+            const devTime = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getDeviceTimestamp)
+                ? window.LILYJOE_CONFIG.getDeviceTimestamp()
+                : new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+            if (args[1] && typeof args[1] === 'object') {
+                args[1].headers = args[1].headers || {};
+                if (args[1].headers instanceof Headers) {
+                    if (!args[1].headers.has('X-Device-Time')) {
+                        args[1].headers.set('X-Device-Time', devTime);
+                    }
+                } else if (Array.isArray(args[1].headers)) {
+                    args[1].headers.push(['X-Device-Time', devTime]);
+                } else {
+                    if (!args[1].headers['X-Device-Time']) {
+                        args[1].headers['X-Device-Time'] = devTime;
+                    }
+                }
+            } else if (args.length === 1 && typeof args[0] === 'string' && (args[0].includes('/api/') || args[0].includes('api/'))) {
+                args[1] = { headers: { 'X-Device-Time': devTime } };
+            }
+        } catch (e) {}
+
         const response = await _originalFetch.apply(this, args);
         if (response && response.status === 401) {
             const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url ? args[0].url : '');

@@ -20,7 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $input = json_decode(file_get_contents('php://input'), true) ?? [];
         $action = trim($input['action'] ?? 'system_event');
         $description = trim($input['description'] ?? '');
-        logActivity($userId, $action, $description);
+        $deviceTime = $input['created_at'] ?? $input['device_time'] ?? $_SERVER['HTTP_X_DEVICE_TIME'] ?? null;
+        logActivity($userId, $action, $description, $deviceTime);
         jsonResponse(['success' => true, 'message' => 'Activity logged successfully']);
     } catch (Exception $e) {
         jsonResponse(['success' => false, 'message' => $e->getMessage()], 500);

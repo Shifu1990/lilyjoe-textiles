@@ -643,7 +643,13 @@
                 const res = await fetch(`${api}/auth/login.php`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
+                    body: JSON.stringify({
+                        username,
+                        password,
+                        device_time: (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getDeviceTimestamp)
+                            ? window.LILYJOE_CONFIG.getDeviceTimestamp()
+                            : new Date().toISOString().slice(0, 19).replace('T', ' ')
+                    })
                 });
 
                 if (!res.ok && res.status !== 401 && res.status !== 400) {

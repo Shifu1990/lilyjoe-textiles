@@ -81,7 +81,7 @@ ini_set('session.use_only_cookies', 1);
 if (!headers_sent()) {
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Device-Time');
     header('Access-Control-Max-Age: 86400');
 }
 
@@ -183,9 +183,33 @@ class Database {
     }
     
     /**
-     * Get last inserted ID
+     * Get last inserted ID with full PostgreSQL & MySQL support
      */
     public function lastInsertId($name = null) {
+        if ($this->driver === 'pgsql') {
+            if ($name !== null && trim($name) !== '') {
+                $seq = (substr($name, -4) === '_seq') ? $name : "{$name}_id_seq";
+                try {
+                    $id = $this->connection->lastInsertId($seq);
+                    if ($id !== false && $id !== null && $id !== '' && $id !== '0') {
+                        return $id;
+                    }
+                } catch (Throwable $e) {}
+            }
+            try {
+                $stmt = $this->connection->query("SELECT lastval()");
+                $id = $stmt ? $stmt->fetchColumn() : null;
+                if ($id !== false && $id !== null && $id !== '' && $id !== '0') {
+                    return $id;
+                }
+            } catch (Throwable $e) {}
+
+            try {
+                return $this->connection->lastInsertId($name);
+            } catch (Throwable $e) {
+                return null;
+            }
+        }
         return $this->connection->lastInsertId($name);
     }
     
@@ -237,7 +261,7 @@ function jsonResponse($data, $statusCode = 200) {
     header('Content-Type: application/json; charset=utf-8');
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, If-None-Match');
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, If-None-Match, X-Device-Time');
     header('Access-Control-Expose-Headers: ETag');
     echo json_encode($data);
     exit;
@@ -389,9 +413,9 @@ function getPerformer($input = [], $db = null, $fallbackUserId = null) {
 }
 
 /**
- * Log user activity
+ * Log user activity with device local time detection
  */
-function logActivity($userId, $action, $description = '') {
+function logActivity($userId, $action, $description = '', $createdAt = null) {
     try {
         $db = getDB();
         $uid = (int)$userId;
@@ -415,9 +439,24 @@ function logActivity($userId, $action, $description = '') {
         $action = substr(trim($action ?: 'system_event'), 0, 100);
         $description = trim($description ?: '');
 
+        // Resolve device or passed local timestamp
+        $timeStr = null;
+        $candidateTime = $createdAt ?: ($_SERVER['HTTP_X_DEVICE_TIME'] ?? $_POST['created_at'] ?? $_POST['device_time'] ?? null);
+        if (!empty($candidateTime)) {
+            $cleanTime = str_replace('T', ' ', trim($candidateTime));
+            $cleanTime = preg_replace('/\.\d+.*$/', '', $cleanTime);
+            $ts = strtotime($cleanTime);
+            if ($ts !== false) {
+                $timeStr = date('Y-m-d H:i:s', $ts);
+            }
+        }
+        if (!$timeStr) {
+            $timeStr = date('Y-m-d H:i:s');
+        }
+
         $db->query(
-            "INSERT INTO user_activity (user_id, action, description, ip_address, user_agent, created_at) VALUES (?, ?, ?, ?, ?, NOW())",
-            [$uid, $action, $description, $ip, $userAgent]
+            "INSERT INTO user_activity (user_id, action, description, ip_address, user_agent, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            [$uid, $action, $description, $ip, $userAgent, $timeStr]
         );
     } catch (Throwable $e) {
         error_log('[logActivity] Warning: ' . $e->getMessage());

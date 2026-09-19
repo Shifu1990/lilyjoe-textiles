@@ -39,7 +39,9 @@ try {
         $displayName = $user ? (!empty($user['full_name']) ? $user['full_name'] : $user['username']) : 'User';
         
         // Log logout activity
-        logActivity($session['user_id'], 'logout', "{$displayName} signed out of terminal");
+        $input = json_decode(file_get_contents('php://input'), true) ?? [];
+        $deviceTime = $input['device_time'] ?? $input['created_at'] ?? $_SERVER['HTTP_X_DEVICE_TIME'] ?? null;
+        logActivity($session['user_id'], 'logout', "{$displayName} signed out of terminal", $deviceTime);
         
         // Delete session
         $db->query("DELETE FROM sessions WHERE session_token = ?", [$token]);

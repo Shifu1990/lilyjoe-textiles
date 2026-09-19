@@ -19,6 +19,21 @@ try {
     $db = getDB();
     $currentAuthUserId = requireAuth($db);
     
+    // Self-healing check: associate any legacy orphaned sale_items (sale_id = 0) with unlinked sales
+    try {
+        $orphans = $db->fetchAll("SELECT id FROM sale_items WHERE sale_id = 0 OR sale_id IS NULL");
+        if (!empty($orphans)) {
+            $emptySales = $db->fetchAll("SELECT id FROM sales WHERE id NOT IN (SELECT DISTINCT sale_id FROM sale_items WHERE sale_id > 0) ORDER BY id ASC");
+            if (!empty($emptySales)) {
+                $saleCount = count($emptySales);
+                foreach ($orphans as $idx => $orphan) {
+                    $targetSaleId = $emptySales[$idx % $saleCount]['id'];
+                    $db->query("UPDATE sale_items SET sale_id = ? WHERE id = ?", [$targetSaleId, $orphan['id']]);
+                }
+            }
+        }
+    } catch (Throwable $e) {}
+
     switch ($method) {
         case 'GET':
             if (isset($_GET['id'])) {
@@ -84,10 +99,11 @@ try {
                     $params[] = $_GET['user_id'];
                 }
                 
-                // Today's sales by default
+                // Today's sales by default (with device date detection)
                 if (!isset($_GET['date_from']) && !isset($_GET['date_to']) && !isset($_GET['all'])) {
+                    $deviceDate = !empty($_GET['device_date']) ? $_GET['device_date'] : (!empty($_SERVER['HTTP_X_DEVICE_TIME']) ? date('Y-m-d', strtotime($_SERVER['HTTP_X_DEVICE_TIME'])) : date('Y-m-d'));
                     $where .= " AND DATE(s.sale_date) = ?";
-                    $params[] = date('Y-m-d');
+                    $params[] = $deviceDate;
                 }
                 
                 $sales = $db->fetchAll(
@@ -179,15 +195,31 @@ try {
                 $splitCash   = ($paymentMethod === 'split') ? ($input['split_cash']   ?? null) : null;
                 $splitMobile = ($paymentMethod === 'split') ? ($input['split_mobile'] ?? null) : null;
 
-                // Insert sale with cashier tagging and customer info
+                // Detect device local timestamp or fallback to server time
+                $deviceTime = $input['sale_date'] ?? $_SERVER['HTTP_X_DEVICE_TIME'] ?? null;
+                $saleDate = null;
+                if (!empty($deviceTime)) {
+                    $cleanTime = str_replace('T', ' ', trim($deviceTime));
+                    $cleanTime = preg_replace('/\.\d+.*$/', '', $cleanTime);
+                    $ts = strtotime($cleanTime);
+                    if ($ts !== false) {
+                        $saleDate = date('Y-m-d H:i:s', $ts);
+                    }
+                }
+                if (!$saleDate) {
+                    $saleDate = date('Y-m-d H:i:s');
+                }
+
+                // Insert sale with cashier tagging, customer info, and device sale_date
                 $db->query(
-                    "INSERT INTO sales (order_number, customer_id, customer_name, customer_mobile, user_id, 
+                    "INSERT INTO sales (order_number, sale_date, customer_id, customer_name, customer_mobile, user_id, 
                      subtotal, tax, discount, total, profit, unexpected_profit, payment_method, mpesa_code,
                      split_cash, split_mobile,
                      payment_status, amount_paid, amount_due, notes, receipt_html) 
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     [
                         $orderNumber,
+                        $saleDate,
                         $input['customer_id'] ?? null,
                         $input['customer_name'] ?? null,
                         $input['customer_mobile'] ?? null,
@@ -210,7 +242,7 @@ try {
                     ]
                 );
                 
-                $saleId = $db->lastInsertId();
+                $saleId = $db->lastInsertId('sales');
                 
                 // Insert sale items and update stock
                 foreach ($input['items'] as $item) {
@@ -335,7 +367,7 @@ try {
                 $actionType = ($paymentStatus === 'debt') ? 'debt_payment' : 'sale_created';
                 $formattedTotal = 'KES ' . number_format($total, 2);
                 $logDesc = "Processed order #{$orderNumber} ({$paymentStatus}) — {$formattedTotal}";
-                logActivity($input['user_id'] ?: $currentAuthUserId, $actionType, $logDesc);
+                logActivity($input['user_id'] ?: $currentAuthUserId, $actionType, $logDesc, $saleDate);
                 
                 jsonResponse([
                     'success' => true, 
@@ -501,16 +533,32 @@ function handleDebtPayment($db, $input, $currentAuthUserId = null) {
             [$paymentAmount, $newStatus, $input['sale_id']]
         );
         
-        // Record debt payment
+        // Resolve payment date from device or fallback to server time
+        $deviceTime = $input['payment_date'] ?? $_SERVER['HTTP_X_DEVICE_TIME'] ?? null;
+        $paymentDate = null;
+        if (!empty($deviceTime)) {
+            $cleanTime = str_replace('T', ' ', trim($deviceTime));
+            $cleanTime = preg_replace('/\.\d+.*$/', '', $cleanTime);
+            $ts = strtotime($cleanTime);
+            if ($ts !== false) {
+                $paymentDate = date('Y-m-d H:i:s', $ts);
+            }
+        }
+        if (!$paymentDate) {
+            $paymentDate = date('Y-m-d H:i:s');
+        }
+
+        // Record debt payment with payment_date
         $db->query(
-            "INSERT INTO debt_payments (debt_id, amount, payment_method, user_id, notes) 
-             VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO debt_payments (debt_id, amount, payment_method, user_id, notes, payment_date) 
+             VALUES (?, ?, ?, ?, ?, ?)",
             [
                 $debtOrder['id'],
                 $paymentAmount,
                 $input['payment_method'] ?? 'cash',
                 $input['user_id'] ?? $currentAuthUserId,
-                $input['notes'] ?? 'Debt payment'
+                $input['notes'] ?? 'Debt payment',
+                $paymentDate
             ]
         );
         
@@ -528,7 +576,7 @@ function handleDebtPayment($db, $input, $currentAuthUserId = null) {
         
         $logUser = $input['user_id'] ?? $currentAuthUserId;
         $orderNum = $updatedSale['order_number'] ?? ('#' . $input['sale_id']);
-        logActivity($logUser, 'debt_payment', "Recorded debt payment of KES " . number_format($paymentAmount, 2) . " for order {$orderNum}");
+        logActivity($logUser, 'debt_payment', "Recorded debt payment of KES " . number_format($paymentAmount, 2) . " for order {$orderNum}", $paymentDate);
         
         jsonResponse([
             'success' => true,

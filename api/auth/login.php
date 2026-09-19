@@ -79,8 +79,9 @@ try {
     );
     
     // Log the login activity
+    $deviceTime = $input['device_time'] ?? $input['created_at'] ?? $_SERVER['HTTP_X_DEVICE_TIME'] ?? null;
     $displayName = !empty($user['full_name']) ? $user['full_name'] : $user['username'];
-    logActivity($user['id'], 'login', "{$displayName} signed in to terminal");
+    logActivity($user['id'], 'login', "{$displayName} signed in to terminal", $deviceTime);
     
     // Remove sensitive data
     unset($user['password']);

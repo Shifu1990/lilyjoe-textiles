@@ -5358,8 +5358,15 @@
             const name  = a.full_name || a.username || a.cashier_name || 'System';
             const role  = a.user_role || a.role || '';
             const ts    = a.created_at || a.sale_date || a.timestamp || a.action_time;
-            const dtStr = ts ? new Date(ts).toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
-            const ago   = ts ? timeAgo(new Date(ts)) : '';
+            const parseTs = (s) => {
+                if (!s) return null;
+                const clean = String(s).trim().replace(' ', 'T');
+                const d = new Date(clean);
+                return isNaN(d.getTime()) ? new Date(s) : d;
+            };
+            const parsedDate = parseTs(ts);
+            const dtStr = parsedDate ? parsedDate.toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+            const ago   = parsedDate ? timeAgo(parsedDate) : '';
             const desc  = a.description || a.action_description || '';
             return `<div class="flex items-start gap-3 p-3 rounded-xl hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors">
                 <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:${meta.color}18;border:1px solid ${meta.color}30">
@@ -5552,13 +5559,17 @@
 
         function recordActivityEvent(item) {
             if (!item) return;
+            const deviceTime = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getDeviceTimestamp)
+                ? window.LILYJOE_CONFIG.getDeviceTimestamp()
+                : new Date().toISOString().slice(0, 19).replace('T', ' ');
+
             const activity = {
                 action: item.action || 'system_event',
                 description: item.description || '',
                 full_name: item.full_name || (currentUser?.full_name || currentUser?.username || 'Super Admin'),
                 username: item.username || (currentUser?.username || 'superadmin'),
                 user_role: item.user_role || (currentUser?.role || 'Super Admin'),
-                created_at: item.created_at || new Date().toISOString()
+                created_at: item.created_at || deviceTime
             };
 
             // Save to local storage
@@ -5581,7 +5592,12 @@
                 fetch(`${API_BASE}/user_activity/index.php`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                    body: JSON.stringify({ action: activity.action, description: activity.description })
+                    body: JSON.stringify({
+                        action: activity.action,
+                        description: activity.description,
+                        created_at: activity.created_at,
+                        device_time: activity.created_at
+                    })
                 }).catch(() => {});
             } catch(e) {}
         }
