@@ -2247,9 +2247,13 @@
                 const stockClass = stock === 0 ? 'out-of-stock' : '';
                 const stockBadge = stock === 0 ? 'stock-out' : (stock <= (p.low_stock_threshold || 10) ? 'stock-low' : 'stock-ok');
                 const stockText = stock === 0 ? 'Out' : stock;
-                const hasImage = p.image || p.image_url;
-                const imageContent = hasImage 
-                    ? `<img src="${p.image || p.image_url}" alt="${p.name}" class="product-img">`
+                const rawImg = p.image || p.image_url;
+                const resolvedImg = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
+                const imageContent = resolvedImg 
+                    ? `<div class="product-img relative overflow-hidden bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
+                         <i class="fas fa-box text-2xl text-neutral-300 dark:text-neutral-600"></i>
+                         <img src="${resolvedImg}" alt="${p.name}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 opacity-0" onload="this.classList.remove('opacity-0')" onerror="this.remove()">
+                       </div>`
                     : `<div class="product-img flex items-center justify-center bg-neutral-100 dark:bg-neutral-800"><i class="fas fa-box text-2xl text-neutral-400"></i></div>`;
                 const colorMeta = [p.description_color || p.color, p.description_size || p.measurement].filter(Boolean).join(' · ');
                 const inCartItems = cart.filter(c => c.id === p.id);
@@ -2319,10 +2323,14 @@
             tbody.innerHTML = items.map(p => {
                 const stock = p.stock_quantity || p.stock || 0;
                 const stockBadge = stock === 0 ? 'stock-out' : (stock <= (p.low_stock_threshold || 10) ? 'stock-low' : 'stock-ok');
-                const hasImage = p.image || p.image_url;
-                const imageContent = hasImage 
-                    ? `<img src="${p.image || p.image_url}" class="w-10 h-10 rounded-lg object-cover mr-3">`
-                    : `<div class="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mr-3"><i class="fas fa-box text-neutral-400"></i></div>`;
+                const rawImg = p.image || p.image_url;
+                const resolvedImg = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
+                const imageContent = resolvedImg 
+                    ? `<div class="w-10 h-10 rounded-lg overflow-hidden relative bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mr-3 shrink-0">
+                         <i class="fas fa-box text-xs text-neutral-300 dark:text-neutral-600"></i>
+                         <img src="${resolvedImg}" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 opacity-0" loading="lazy" onload="this.classList.remove('opacity-0')" onerror="this.remove()">
+                       </div>`
+                    : `<div class="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mr-3 shrink-0"><i class="fas fa-box text-neutral-400"></i></div>`;
                 const listColorMeta = [p.description_color || p.color, p.description_size || p.measurement].filter(Boolean).join(' · ');
                 const inCartItems = cart.filter(c => c.id === p.id);
                 const inCartQty = inCartItems.reduce((s, c) => s + c.qty, 0);

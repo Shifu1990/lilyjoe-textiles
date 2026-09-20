@@ -7911,8 +7911,9 @@
 
         function productRowHtml(p) {
             const st = productStockState(p);
-            const img = p.image_url || p.image;
-            const thumb = img ? `<img src="${fxEsc(img)}" alt="${fxEsc(p.name)}" class="w-9 h-9 rounded-lg object-cover" crossorigin="anonymous">` : `<span class="fx-prodthumb" style="width:36px;height:36px"><i class="fas fa-box"></i></span>`;
+            const rawImg = p.image_url || p.image;
+            const img = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
+            const thumb = img ? `<img src="${fxEsc(img)}" alt="${fxEsc(p.name)}" class="w-9 h-9 rounded-lg object-cover" loading="lazy">` : `<span class="fx-prodthumb" style="width:36px;height:36px"><i class="fas fa-box"></i></span>`;
             return `<tr>
                 <td><input type="checkbox" class="fx-check" data-id="${p.id}" ${productsSelected.has(p.id) ? 'checked' : ''} onchange="toggleProductSelect(${p.id}, this.checked)"></td>
                 <td><div class="flex items-center gap-3">${thumb}<div class="min-w-0"><p class="font-medium fx-title truncate">${fxEsc(p.name)}</p><p class="text-xs fx-soft truncate" style="max-width:280px">${fxEsc(p.description || p.sku || '')}</p></div></div></td>
@@ -7928,8 +7929,9 @@
         }
         function productCardHtml(p) {
             const st = productStockState(p);
-            const img = p.image_url || p.image;
-            const thumb = img ? `<img src="${fxEsc(img)}" alt="${fxEsc(p.name)}" class="w-12 h-12 rounded-lg object-cover" crossorigin="anonymous">` : `<span class="fx-prodthumb"><i class="fas fa-box"></i></span>`;
+            const rawImg = p.image_url || p.image;
+            const img = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
+            const thumb = img ? `<img src="${fxEsc(img)}" alt="${fxEsc(p.name)}" class="w-12 h-12 rounded-lg object-cover" loading="lazy">` : `<span class="fx-prodthumb"><i class="fas fa-box"></i></span>`;
             return `<div class="fx-prodcard" onclick="viewProduct(${p.id})">
                 <div class="flex items-start gap-3 mb-3">
                     ${thumb}
@@ -8040,7 +8042,8 @@
                 if (!result.success) throw new Error(result.message || 'Product not found');
                 const p = result.product;
                 const st = productStockState(p);
-                const img = p.image_url || p.image;
+                const rawImg = p.image_url || p.image;
+                const img = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
                 const attr = (label, val) => `<div><p class="text-xs fx-soft mb-1">${label}</p><p class="text-sm font-medium fx-title">${fxEsc(val || 'N/A')}</p></div>`;
                 body.innerHTML = `
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -8244,7 +8247,8 @@
                 document.getElementById('pfColor').value = p.description_color || '';
                 document.getElementById('pfSize').value = p.description_size || '';
                 document.getElementById('pfType').value = p.description_type || '';
-                const img = p.image_url || p.image || '';
+                const rawImg = p.image_url || p.image || '';
+                const img = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
                 document.getElementById('pfImage').value = img;
                 document.getElementById('pfImageData').value = img;
                 if (img) {

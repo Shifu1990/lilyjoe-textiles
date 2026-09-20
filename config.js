@@ -68,7 +68,26 @@ window.LILYJOE_CONFIG = {
         const seconds = String(d.getSeconds()).padStart(2, '0');
         return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
     },
-
+    /**
+     * Resolve image URLs to absolute backend URLs or local assets.
+     * Passes through base64 data URIs and absolute http/https URLs.
+     */
+    resolveImageUrl: function(url) {
+        if (!url || typeof url !== 'string') return '';
+        const clean = url.trim();
+        if (clean.startsWith('data:') || clean.startsWith('blob:') || clean.startsWith('http://') || clean.startsWith('https://')) {
+            return clean;
+        }
+        const base = this.getApiBase().replace(/\/+$/, '');
+        if (clean.startsWith('api/')) {
+            if (base === 'api') return clean;
+            return `${base}/${clean.substring(4)}`;
+        }
+        if (clean.startsWith('products/image.php')) {
+            return `${base}/${clean}`;
+        }
+        return clean;
+    },
     /**
      * Synchronize app icons across the DOM (favicon, apple-touch-icon, and UI logos)
      */

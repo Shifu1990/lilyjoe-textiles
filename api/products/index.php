@@ -31,8 +31,17 @@ try {
         case 'GET':
             // Get all products or single product
             if (isset($_GET['id'])) {
+                $includeFullImage = isset($_GET['full']) && ($_GET['full'] === 'true' || $_GET['full'] === '1');
+                $imageCol = $includeFullImage ? "p.image, " : "";
                 $product = $db->fetchOne(
-                    "SELECT p.*, p.current_stock as stock_quantity, c.name as category_name, u.name as unit_name 
+                    "SELECT p.id, p.name, p.sku, p.barcode, p.category_id, p.unit_id, p.cost_price, p.selling_price, 
+                            p.minimum_price, p.current_stock, p.minimum_stock, p.maximum_stock, p.has_multi_unit, 
+                            p.base_unit_label, p.package_unit_label, p.package_size, p.description, p.description_color, 
+                            p.description_size, p.description_type, p.description_dimensions, p.description_weight, 
+                            p.brand, p.supplier, p.total_sold, p.last_restocked, p.storage_location, p.status, 
+                            p.deleted_at, p.created_at, p.updated_at, {$imageCol}
+                            (CASE WHEN (p.image IS NOT NULL AND LENGTH(p.image) > 0) OR (p.image_url IS NOT NULL AND LENGTH(p.image_url) > 0) THEN 1 ELSE 0 END) AS has_image,
+                            p.current_stock as stock_quantity, c.name as category_name, u.name as unit_name 
                      FROM products p 
                      LEFT JOIN categories c ON p.category_id = c.id 
                      LEFT JOIN units u ON p.unit_id = u.id 
@@ -47,7 +56,13 @@ try {
                 $product['stock_quantity'] = $product['current_stock'];
                 $product['low_stock_threshold'] = $product['minimum_stock'];
                 $product['min_price'] = $product['minimum_price'];
-                $product['image_url'] = $product['image'] ?: $product['image_url'];
+                $hasImg = !empty($product['has_image']);
+                $v = !empty($product['updated_at']) ? strtotime($product['updated_at']) : 1;
+                $imageUrl = $hasImg ? 'api/products/image.php?id=' . $product['id'] . '&v=' . $v : null;
+                $product['image_url'] = $imageUrl;
+                if (!$includeFullImage) {
+                    $product['image'] = $imageUrl;
+                }
                 $product['units_of_sale'] = $db->fetchAll(
                     "SELECT * FROM product_units WHERE product_id = ? ORDER BY sort_order ASC, id ASC",
                     [$_GET['id']]
@@ -101,7 +116,14 @@ try {
                 }
                 
                 $products = $db->fetchAll(
-                    "SELECT p.*, p.current_stock as stock_quantity, p.minimum_stock as low_stock_threshold,
+                    "SELECT p.id, p.name, p.sku, p.barcode, p.category_id, p.unit_id, p.cost_price, p.selling_price, 
+                            p.minimum_price, p.current_stock, p.minimum_stock, p.maximum_stock, p.has_multi_unit, 
+                            p.base_unit_label, p.package_unit_label, p.package_size, p.description, p.description_color, 
+                            p.description_size, p.description_type, p.description_dimensions, p.description_weight, 
+                            p.brand, p.supplier, p.total_sold, p.last_restocked, p.storage_location, p.status, 
+                            p.deleted_at, p.created_at, p.updated_at,
+                            (CASE WHEN (p.image IS NOT NULL AND LENGTH(p.image) > 0) OR (p.image_url IS NOT NULL AND LENGTH(p.image_url) > 0) THEN 1 ELSE 0 END) AS has_image,
+                            p.current_stock as stock_quantity, p.minimum_stock as low_stock_threshold,
                             c.name as category_name, u.name as unit_name 
                      FROM products p 
                      LEFT JOIN categories c ON p.category_id = c.id 
@@ -123,7 +145,16 @@ try {
                     $p['low_stock_threshold'] = $p['minimum_stock'];
                     $p['stock'] = $p['current_stock'];
                     $p['min_price'] = $p['minimum_price'];
-                    $p['image_url'] = $p['image'] ?: $p['image_url'];
+                    $hasImg = !empty($p['has_image']);
+                    if ($hasImg) {
+                        $v = !empty($p['updated_at']) ? strtotime($p['updated_at']) : 1;
+                        $imageUrl = 'api/products/image.php?id=' . $p['id'] . '&v=' . $v;
+                        $p['image_url'] = $imageUrl;
+                        $p['image'] = $imageUrl;
+                    } else {
+                        $p['image_url'] = null;
+                        $p['image'] = null;
+                    }
                     $p['units_of_sale'] = $unitsByProduct[$p['id']] ?? [];
                 }
                 unset($p);
@@ -213,9 +244,23 @@ try {
                 throw $e;
             }
             
-            $product = $db->fetchOne("SELECT *, current_stock as stock_quantity, minimum_stock as low_stock_threshold FROM products WHERE id = ?", [$productId]);
+            $product = $db->fetchOne(
+                "SELECT id, name, sku, barcode, category_id, unit_id, cost_price, selling_price, minimum_price, 
+                        current_stock, minimum_stock, maximum_stock, has_multi_unit, base_unit_label, 
+                        package_unit_label, package_size, description, description_color, description_size, 
+                        description_type, brand, supplier, total_sold, last_restocked, storage_location, 
+                        status, created_at, updated_at,
+                        (CASE WHEN (image IS NOT NULL AND LENGTH(image) > 0) OR (image_url IS NOT NULL AND LENGTH(image_url) > 0) THEN 1 ELSE 0 END) as has_image,
+                        current_stock as stock_quantity, minimum_stock as low_stock_threshold 
+                 FROM products WHERE id = ?",
+                [$productId]
+            );
+            $hasImg = !empty($product['has_image']);
+            $v = !empty($product['updated_at']) ? strtotime($product['updated_at']) : time();
+            $imageUrl = $hasImg ? 'api/products/image.php?id=' . $product['id'] . '&v=' . $v : null;
             $product['min_price'] = $product['minimum_price'];
-            $product['image_url'] = $product['image'];
+            $product['image_url'] = $imageUrl;
+            $product['image'] = $imageUrl;
             
             // Log product creation activity
             logActivity($currentAuthUserId, 'product_created', "Added product: {$product['name']} (SKU: {$product['sku']}, Stock: {$product['stock_quantity']})");
@@ -257,26 +302,45 @@ try {
             
             foreach ($allowedFields as $field) {
                 if (isset($input[$field])) {
+                    if ($field === 'image') {
+                        $imgVal = $input[$field];
+                        if (is_string($imgVal) && strpos($imgVal, 'data:') === 0) {
+                            $updateFields[] = "image = ?";
+                            $params[] = $imgVal;
+                            $updateFields[] = "image_url = ?";
+                            $params[] = $imgVal;
+                        } elseif ($imgVal === null || $imgVal === '' || $imgVal === false) {
+                            $updateFields[] = "image = NULL";
+                            $updateFields[] = "image_url = NULL";
+                        }
+                        // Skip if it is an image.php URL or external URL so we don't overwrite DB image
+                        continue;
+                    }
+
                     $updateFields[] = "$field = ?";
                     $params[] = $input[$field];
-                    
-                    if ($field === 'image') {
-                        $updateFields[] = "image_url = ?";
-                        $params[] = $input[$field];
-                    }
                 }
             }
             
             // Check for alias fields
             foreach ($fieldMapping as $alias => $realField) {
                 if (isset($input[$alias]) && !isset($input[$realField])) {
+                    if ($realField === 'image') {
+                        $imgVal = $input[$alias];
+                        if (is_string($imgVal) && strpos($imgVal, 'data:') === 0) {
+                            $updateFields[] = "image = ?";
+                            $params[] = $imgVal;
+                            $updateFields[] = "image_url = ?";
+                            $params[] = $imgVal;
+                        } elseif ($imgVal === null || $imgVal === '' || $imgVal === false) {
+                            $updateFields[] = "image = NULL";
+                            $updateFields[] = "image_url = NULL";
+                        }
+                        continue;
+                    }
+
                     $updateFields[] = "$realField = ?";
                     $params[] = $input[$alias];
-                    
-                    if ($realField === 'image') {
-                        $updateFields[] = "image_url = ?";
-                        $params[] = $input[$alias];
-                    }
                 }
             }
             
@@ -344,9 +408,23 @@ try {
                 throw $e;
             }
             
-            $product = $db->fetchOne("SELECT *, current_stock as stock_quantity, minimum_stock as low_stock_threshold FROM products WHERE id = ?", [$input['id']]);
+            $product = $db->fetchOne(
+                "SELECT id, name, sku, barcode, category_id, unit_id, cost_price, selling_price, minimum_price, 
+                        current_stock, minimum_stock, maximum_stock, has_multi_unit, base_unit_label, 
+                        package_unit_label, package_size, description, description_color, description_size, 
+                        description_type, brand, supplier, total_sold, last_restocked, storage_location, 
+                        status, created_at, updated_at,
+                        (CASE WHEN (image IS NOT NULL AND LENGTH(image) > 0) OR (image_url IS NOT NULL AND LENGTH(image_url) > 0) THEN 1 ELSE 0 END) as has_image,
+                        current_stock as stock_quantity, minimum_stock as low_stock_threshold 
+                 FROM products WHERE id = ?",
+                [$input['id']]
+            );
+            $hasImg = !empty($product['has_image']);
+            $v = !empty($product['updated_at']) ? strtotime($product['updated_at']) : time();
+            $imageUrl = $hasImg ? 'api/products/image.php?id=' . $product['id'] . '&v=' . $v : null;
             $product['min_price'] = $product['minimum_price'];
-            $product['image_url'] = $product['image'];
+            $product['image_url'] = $imageUrl;
+            $product['image'] = $imageUrl;
             
             // Log product update and stock adjustment activity
             if ($newStock !== null && $newStock != $currentProduct['current_stock']) {

@@ -2309,10 +2309,15 @@
                 // 3-decimal formatted stock matching media_1789396154126.png (e.g. 610.000 in stock)
                 const formattedStock = Number.isInteger(stock) ? `${stock}.000` : stock.toFixed(3);
 
+                const rawImg = p.image || p.image_url;
+                const resolvedImg = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
                 const imageContent = !showImages
                     ? `<i class="fas fa-box text-3xl text-neutral-300 dark:text-neutral-600"></i>`
-                    : hasImage
-                        ? `<img src="${p.image || p.image_url}" class="w-full h-full object-cover" alt="${p.name}">`
+                    : resolvedImg
+                        ? `<div class="relative w-full h-full flex items-center justify-center overflow-hidden">
+                             <i class="fas fa-box text-3xl text-neutral-300 dark:text-neutral-600"></i>
+                             <img src="${resolvedImg}" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 opacity-0" loading="lazy" alt="${p.name}" onload="this.classList.remove('opacity-0')" onerror="this.remove()">
+                           </div>`
                         : `<i class="fas fa-box text-3xl text-neutral-300 dark:text-neutral-600"></i>`;
 
                 const borderClass = isOut
@@ -2445,10 +2450,15 @@
                 const hasUnits = p.units_of_sale && p.units_of_sale.length > 1;
                 const isChecked = selectedProductIds.has(p.id);
 
+                const rawImg = p.image || p.image_url;
+                const resolvedImg = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
                 const imageContent = !showImages
                     ? `<i class="fas fa-box text-neutral-400"></i>`
-                    : hasImage
-                        ? `<img src="${p.image || p.image_url}" class="w-full h-full object-cover" alt="">`
+                    : resolvedImg
+                        ? `<div class="relative w-full h-full flex items-center justify-center overflow-hidden">
+                             <i class="fas fa-box text-xs text-neutral-300 dark:text-neutral-600"></i>
+                             <img src="${resolvedImg}" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 opacity-0" loading="lazy" alt="" onload="this.classList.remove('opacity-0')" onerror="this.remove()">
+                           </div>`
                         : `<i class="fas fa-box text-neutral-400"></i>`;
 
                 // Status Pill with quick stock adjuster trigger
@@ -2528,9 +2538,13 @@
                 const category = categories.find(c => c.id == p.category_id);
                 const stock = p.stock_quantity || p.current_stock || 0;
                 const threshold = p.low_stock_threshold || p.minimum_stock || 10;
-                const hasImage = p.image || p.image_url;
-                const imageContent = hasImage 
-                    ? `<img src="${p.image || p.image_url}" class="w-full h-full object-cover" alt="">`
+                const rawImg = p.image || p.image_url;
+                const resolvedImg = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
+                const imageContent = resolvedImg 
+                    ? `<div class="relative w-full h-full flex items-center justify-center overflow-hidden">
+                         <i class="fas fa-box text-neutral-300 dark:text-neutral-600"></i>
+                         <img src="${resolvedImg}" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 opacity-0" loading="lazy" alt="" onload="this.classList.remove('opacity-0')" onerror="this.remove()">
+                       </div>`
                     : `<i class="fas fa-box text-neutral-400"></i>`;
                 return `
                     <div class="flex items-center gap-4 p-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
@@ -2892,12 +2906,14 @@
             const imageDataEl = document.getElementById('editProductImageData');
             const imageUploadEl = document.getElementById('productImageUpload'); // Corrected ID here
             
-            if (product.image_url || product.image) {
+            const rawImg = product.image_url || product.image;
+            const resolvedImg = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
+            if (resolvedImg) {
                 if (imagePreviewEl) {
-                    imagePreviewEl.innerHTML = `<img src="${product.image_url || product.image}" class="w-full h-32 object-cover rounded-lg">`;
+                    imagePreviewEl.innerHTML = `<img src="${resolvedImg}" class="w-full h-32 object-cover rounded-lg">`;
                 }
                 if (imageDataEl) {
-                    imageDataEl.value = product.image_url || product.image;
+                    imageDataEl.value = resolvedImg;
                 }
                 if (imageUploadEl) {
                     imageUploadEl.classList.add('has-image');
