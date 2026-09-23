@@ -15,13 +15,16 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 }
 
 window.LILYJOE_CONFIG = {
+    // Current application version
+    VERSION: '1.0.3',
+
     // Live production Railway backend API
     PRODUCTION_API: 'https://lilyjoe-textiles-production.up.railway.app/api',
 
     /**
      * Resolves the active API base URL.
      * 1. If an override is set in localStorage ('lilyjoe_api_url' or 'flowtive_api_url'), use it.
-     * 2. If running locally (localhost / 127.0.0.1 / file://) on XAMPP, use relative 'api'.
+     * 2. If running locally or on a local LAN network (localhost, 127.0.0.1, 192.168.*, 10.*, .local), use relative 'api'.
      * 3. In cloud production (e.g. Vercel), directly use the live Railway backend API.
      */
     getApiBase: function() {
@@ -30,9 +33,17 @@ window.LILYJOE_CONFIG = {
             return customUrl.replace(/\/+$/, '');
         }
 
-        // Detect local environment (XAMPP / local Apache)
-        const hostname = (window.location && window.location.hostname) ? window.location.hostname : '';
-        if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '') {
+        // Detect local / LAN environments (localhost, 127.0.0.1, 192.168.*, 10.*, 172.16-31.*, *.local)
+        const hostname = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : '';
+        const isLocalOrLan = hostname === 'localhost' || 
+                             hostname === '127.0.0.1' || 
+                             hostname === '' ||
+                             hostname.endsWith('.local') ||
+                             /^192\.168\.\d+\.\d+$/.test(hostname) ||
+                             /^10\.\d+\.\d+\.\d+$/.test(hostname) ||
+                             /^172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+$/.test(hostname);
+
+        if (isLocalOrLan) {
             return 'api';
         }
 

@@ -56,7 +56,7 @@ define('DB_CHARSET', getEnvVar('DB_CHARSET', 'utf8mb4'));
 
 // Application configuration
 define('APP_NAME', 'LilyJoe Textiles');
-define('APP_VERSION', '2.0.0');
+define('APP_VERSION', '1.0.3');
 define('CURRENCY', 'KES');
 define('TIMEZONE', 'Africa/Nairobi');
 

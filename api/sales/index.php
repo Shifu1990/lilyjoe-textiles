@@ -150,6 +150,46 @@ try {
             if (empty($input['user_id'])) {
                 $input['user_id'] = $currentAuthUserId;
             }
+
+            // POS Operating Hours Enforcement
+            try {
+                $whRow = $db->fetchOne("SELECT setting_value FROM company_settings WHERE setting_key = 'pos_work_hours_enabled'");
+                $whEnabled = ($whRow && ($whRow['setting_value'] === 'true' || $whRow['setting_value'] === '1'));
+                if ($whEnabled) {
+                    $userRow = $db->fetchOne("SELECT role FROM users WHERE id = ?", [$input['user_id']]);
+                    $uRole = strtolower($userRow['role'] ?? '');
+                    $isBypass = in_array($uRole, ['super admin', 'superadmin', 'admin', 'manager']);
+                    if (!$isBypass) {
+                        $daysRow = $db->fetchOne("SELECT setting_value FROM company_settings WHERE setting_key = 'pos_work_hours_days'");
+                        $daysSetting = $daysRow['setting_value'] ?? 'weekdays';
+                        $startRow = $db->fetchOne("SELECT setting_value FROM company_settings WHERE setting_key = 'pos_work_hours_start'");
+                        $startTime = $startRow['setting_value'] ?? '06:00';
+                        $endRow = $db->fetchOne("SELECT setting_value FROM company_settings WHERE setting_key = 'pos_work_hours_end'");
+                        $endTime = $endRow['setting_value'] ?? '18:00';
+
+                        $deviceTime = $input['sale_date'] ?? $_SERVER['HTTP_X_DEVICE_TIME'] ?? null;
+                        $checkTime = !empty($deviceTime) ? strtotime($deviceTime) : time();
+                        $dayOfWeek = (int)date('N', $checkTime);
+                        $dayAllowed = true;
+                        if ($daysSetting === 'weekdays') {
+                            $dayAllowed = ($dayOfWeek >= 1 && $dayOfWeek <= 5);
+                        } elseif ($daysSetting === 'mon_sat') {
+                            $dayAllowed = ($dayOfWeek >= 1 && $dayOfWeek <= 6);
+                        }
+
+                        $timeStr = date('H:i', $checkTime);
+                        $timeAllowed = ($timeStr >= $startTime && $timeStr <= $endTime);
+
+                        if (!$dayAllowed || !$timeAllowed) {
+                            $msgRow = $db->fetchOne("SELECT setting_value FROM company_settings WHERE setting_key = 'pos_work_hours_message'");
+                            $lockNotice = $msgRow['setting_value'] ?? 'POS terminal is restricted outside business hours.';
+                            jsonResponse(['success' => false, 'message' => $lockNotice], 403);
+                        }
+                    }
+                }
+            } catch (Throwable $te) {
+                // Non-fatal if settings check fails
+            }
             
             $db->beginTransaction();
             
@@ -162,14 +202,20 @@ try {
                 $unexpectedProfit = 0;
                 
                 foreach ($input['items'] as $item) {
-                    $itemTotal = $item['quantity'] * $item['unit_price'];
-                    $costPrice = $item['cost_price'] ?? 0;
-                    $minPrice = $item['minimum_price'] ?? $item['unit_price'];
+                    $qty = floatval($item['quantity'] ?? 1);
+                    $unitPrice = floatval($item['unit_price'] ?? 0);
+                    $costPrice = floatval($item['cost_price'] ?? 0);
+                    $minPrice = floatval($item['minimum_price'] ?? $unitPrice);
                     
-                    // Normal profit = selling price - cost price
-                    $itemProfit = ($item['unit_price'] - $costPrice) * $item['quantity'];
-                    
-                    $itemUnexpectedProfit = ($item['unit_price'] - $minPrice) * $item['quantity'];
+                    // Enforce price floor: selling price cannot be less than cost price
+                    if ($costPrice > 0 && $unitPrice < $costPrice) {
+                        $pName = htmlspecialchars($item['product_name'] ?? 'Product');
+                        throw new Exception("Selling price for '{$pName}' (" . CURRENCY . " {$unitPrice}) cannot be less than its cost price (" . CURRENCY . " {$costPrice}).");
+                    }
+
+                    $itemTotal = $qty * $unitPrice;
+                    $itemProfit = ($unitPrice - $costPrice) * $qty;
+                    $itemUnexpectedProfit = ($unitPrice - $minPrice) * $qty;
                     
                     $subtotal += $itemTotal;
                     $totalProfit += $itemProfit;
@@ -304,8 +350,11 @@ try {
                     }
                 }
                 
-                if ($amountDue > 0 && ($input['customer_name'] || $input['customer_id'])) {
-                    $dueDate = date('Y-m-d', strtotime('+30 days'));
+                if ($amountDue > 0) {
+                    if (empty($input['customer_name']) && empty($input['customer_id'])) {
+                        throw new Exception("Customer name and phone number are required for debt / unpaid orders.");
+                    }
+                    $dueDate = !empty($input['due_date']) ? date('Y-m-d', strtotime($input['due_date'])) : date('Y-m-d', strtotime('+30 days'));
                     
                     // Create or find customer
                     $customerId = $input['customer_id'];

@@ -606,7 +606,7 @@
                 </div>
                 <div class="ml-3 hidden sm:block">
                     <h1 class="text-sm font-semibold text-white">Lily Joe Textiles POS</h1>
-                    <p class="text-xs text-neutral-400">Point of Sale</p>
+                    <p class="text-xs text-neutral-400">Point of Sale &bull; <span class="text-emerald-400 font-semibold">v1.0.3</span></p>
                 </div>
             </div>
 
@@ -940,17 +940,22 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 mb-2">
+            <div class="grid grid-cols-2 gap-2 mb-2">
                 <button onclick="openPayment('cash')" id="payBtn" class="pay-btn cash active:scale-95 transition-transform" disabled>
-                    <i class="fas fa-money-bill-wave mr-2"></i>Cash
+                    <i class="fas fa-money-bill-wave mr-1.5"></i>Cash
                 </button>
                 <button onclick="openPayment('mobile')" id="mpesaBtn" class="pay-btn mpesa active:scale-95 transition-transform" disabled>
-                    <i class="fas fa-mobile-alt mr-2"></i>M-Pesa
+                    <i class="fas fa-mobile-alt mr-1.5"></i>M-Pesa
                 </button>
             </div>
-            <button onclick="openPayment('split')" id="splitBtn" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50 active:scale-95" disabled>
-                <i class="fas fa-code-branch"></i>Split Payment (Cash + M-Pesa)
-            </button>
+            <div class="grid grid-cols-2 gap-2 mb-2">
+                <button onclick="openPayment('split')" id="splitBtn" class="w-full py-2.5 px-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50 active:scale-95" disabled>
+                    <i class="fas fa-code-branch"></i>Split Pay
+                </button>
+                <button onclick="openPayment('debt')" id="debtBtn" class="w-full py-2.5 px-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all border border-amber-400 dark:border-amber-600 bg-amber-50/70 hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-300 disabled:opacity-50 active:scale-95" disabled>
+                    <i class="fas fa-hand-holding-dollar"></i>Unpaid (Debt)
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1035,12 +1040,46 @@
                 </div>
             </div>
 
-            <!-- Debt Customer Info -->
-            <div id="debtSection" class="mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl hidden">
-                <p class="text-sm text-amber-700 dark:text-amber-400 mb-3"><i class="fas fa-exclamation-triangle mr-2"></i>Partial payment - Customer info required</p>
-                <div class="space-y-3">
-                    <input type="text" id="debtCustomerName" class="w-full px-3 py-2 border border-amber-300 dark:border-amber-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg" placeholder="Customer Name">
-                    <input type="text" id="debtCustomerPhone" class="w-full px-3 py-2 border border-amber-300 dark:border-amber-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg" placeholder="Phone Number">
+            <!-- Unpaid / Debt Mode Notice -->
+            <div id="debtFields" class="space-y-4 hidden">
+                <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-3.5 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <i class="fas fa-hand-holding-dollar text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-amber-900 dark:text-amber-200">Unpaid / 100% Credit Sale</p>
+                        <p class="text-[11px] text-amber-700/90 dark:text-amber-400/90 mt-0.5">Sale will be recorded with KES 0 paid and full total due. Stock will be deducted and debtor tracked under Debt Orders.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Debt Customer Info (for Unpaid / Partial Debt Sales) -->
+            <div id="debtSection" class="mt-4 p-4 bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/90 dark:border-amber-800/60 rounded-xl hidden">
+                <div class="flex items-center justify-between mb-2.5">
+                    <p class="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5" id="debtSectionTitle">
+                        <i class="fas fa-user-clock text-amber-600"></i> Debtor Customer Info (Required)
+                    </p>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">Debt Order</span>
+                </div>
+                <div class="space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Customer Full Name <span class="text-red-500">*</span></label>
+                        <input type="text" id="debtCustomerName" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg text-xs" placeholder="e.g. Mary Wanjiku" oninput="validateDebtCustomerFields()">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Customer Phone Number <span class="text-red-500">*</span></label>
+                        <input type="tel" id="debtCustomerPhone" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg text-xs" placeholder="e.g. 0712345678" oninput="validateDebtCustomerFields()">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Payment Due Date</label>
+                            <input type="date" id="debtDueDate" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Notes / Terms</label>
+                            <input type="text" id="debtNotes" class="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-lg text-xs" placeholder="Optional notes">
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -1407,19 +1446,57 @@
         </div>
     </div>
 
+    <!-- POS Work Hours Lock Screen Modal -->
+    <div id="posWorkHoursLockModal" class="modal fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md transition-opacity duration-300 hidden">
+        <div class="modal-content w-full max-w-md p-6 m-4 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl shadow-2xl text-center">
+            <div class="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fas fa-business-time"></i>
+            </div>
+            <h3 class="text-xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">POS Terminal Closed</h3>
+            <p class="text-sm text-neutral-600 dark:text-neutral-400 mb-4" id="posWorkHoursMessage">
+                The terminal is restricted outside business hours.
+            </p>
+            <div class="p-3 bg-neutral-100 dark:bg-neutral-800 rounded-xl mb-5 text-xs text-neutral-600 dark:text-neutral-300 font-medium space-y-1">
+                <p id="posWorkHoursScheduleDisplay">Operating Hours: Mon – Fri · 06:00 – 18:00</p>
+                <p id="posCurrentTimeDisplay" class="text-neutral-400 font-mono text-[11px]"></p>
+            </div>
+            <div id="posAdminOverrideSection" class="hidden mb-2">
+                <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mb-2.5">
+                    <i class="fas fa-shield-alt mr-1"></i> Authorized Admin / Manager session detected.
+                </p>
+                <button type="button" onclick="overrideWorkHoursLock()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow transition active:scale-95">
+                    Override & Continue to Terminal
+                </button>
+            </div>
+            <div id="posCashierLockedNotice" class="text-xs text-neutral-400">
+                Please contact management or Super Admin to resume transactions.
+            </div>
+        </div>
+    </div>
+
     <script>
         // Global Error Boundary & Frontend Resilience
         window.addEventListener('error', (event) => {
+            // Ignore asset / resource loading errors (broken <img>, <audio>, <script>, <link>)
+            if (event.target && event.target !== window) {
+                return;
+            }
+            // Ignore non-critical browser engine messages (ResizeObserver, benign script load aborts)
+            const errorMsg = event.message || (event.error && event.error.message) || '';
+            if (errorMsg.includes('ResizeObserver') || errorMsg.includes('Script error') || errorMsg.includes('Loading chunk')) {
+                return;
+            }
             console.error('[POS Error Boundary]', event.error || event.message);
-            if (typeof showToast === 'function') {
+            // Only trigger toast for genuine unhandled script errors with an error object
+            if (event.error && typeof showToast === 'function') {
                 showToast('An unexpected interface error occurred. Please refresh if buttons do not respond.', 'error');
             }
         });
 
         window.addEventListener('unhandledrejection', (event) => {
             console.error('[POS Unhandled Rejection]', event.reason);
-            const msg = event.reason?.message || 'Network request failed';
-            if (typeof showToast === 'function') {
+            const msg = event.reason?.message;
+            if (msg && !msg.includes('ResizeObserver') && typeof showToast === 'function') {
                 showToast(msg, 'warning');
             }
         });
@@ -1896,10 +1973,107 @@
             }
         }
 
-        // Clock
-        function updateClock() { // Renamed from initClock for consistency
+        // Clock & Operating Hours
+        function checkPosWorkHours() {
+            if (!companySettings || (!companySettings.pos_work_hours_enabled && companySettings.pos_work_hours_enabled !== 1 && companySettings.pos_work_hours_enabled !== '1')) {
+                const lockModal = document.getElementById('posWorkHoursLockModal');
+                if (lockModal) {
+                    lockModal.classList.add('hidden');
+                    lockModal.classList.remove('active');
+                }
+                return true;
+            }
+
+            const role = (currentUser?.role || 'cashier').toLowerCase().trim();
+            const isAdmin = ['super admin', 'admin', 'manager', 'superadmin', 'administrator'].includes(role);
+            const hasOverride = sessionStorage.getItem('pos_override_work_hours') === 'true';
+
+            if (isAdmin && hasOverride) {
+                const lockModal = document.getElementById('posWorkHoursLockModal');
+                if (lockModal) {
+                    lockModal.classList.add('hidden');
+                    lockModal.classList.remove('active');
+                }
+                return true;
+            }
+
+            const now = new Date();
+            const day = now.getDay(); // 0 is Sunday, 1 is Monday ... 6 is Saturday
+            const daysMode = companySettings.pos_work_hours_days || 'weekdays';
+
+            let dayAllowed = true;
+            if (daysMode === 'weekdays') {
+                dayAllowed = (day >= 1 && day <= 5);
+            } else if (daysMode === 'mon_sat') {
+                dayAllowed = (day >= 1 && day <= 6);
+            } // 'all' allows 0-6
+
+            const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const startTime = companySettings.pos_work_hours_start || '06:00';
+            const endTime = companySettings.pos_work_hours_end || '18:00';
+
+            let timeAllowed = true;
+            if (startTime <= endTime) {
+                timeAllowed = (currentTimeStr >= startTime && currentTimeStr <= endTime);
+            } else {
+                timeAllowed = (currentTimeStr >= startTime || currentTimeStr <= endTime);
+            }
+
+            const isOpen = dayAllowed && timeAllowed;
+            const lockModal = document.getElementById('posWorkHoursLockModal');
+
+            if (isOpen) {
+                if (lockModal) {
+                    lockModal.classList.add('hidden');
+                    lockModal.classList.remove('active');
+                }
+                return true;
+            }
+
+            // Outside business hours
+            if (lockModal) {
+                lockModal.classList.remove('hidden');
+                lockModal.classList.add('active');
+
+                const msgEl = document.getElementById('posWorkHoursMessage');
+                if (msgEl) {
+                    msgEl.textContent = companySettings.pos_work_hours_message || 'The terminal is restricted outside business hours.';
+                }
+
+                const schedEl = document.getElementById('posWorkHoursScheduleDisplay');
+                if (schedEl) {
+                    const daysLabel = daysMode === 'weekdays' ? 'Mon – Fri' : (daysMode === 'mon_sat' ? 'Mon – Sat' : 'Daily');
+                    schedEl.textContent = `Operating Hours: ${daysLabel} · ${startTime} – ${endTime}`;
+                }
+
+                const timeDisplay = document.getElementById('posCurrentTimeDisplay');
+                if (timeDisplay) {
+                    timeDisplay.textContent = `Current Device Time: ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} (${now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })})`;
+                }
+
+                const adminSection = document.getElementById('posAdminOverrideSection');
+                const cashierNotice = document.getElementById('posCashierLockedNotice');
+                if (adminSection) adminSection.classList.toggle('hidden', !isAdmin);
+                if (cashierNotice) cashierNotice.classList.toggle('hidden', isAdmin);
+            }
+
+            return false;
+        }
+
+        function overrideWorkHoursLock() {
+            sessionStorage.setItem('pos_override_work_hours', 'true');
+            const lockModal = document.getElementById('posWorkHoursLockModal');
+            if (lockModal) {
+                lockModal.classList.add('hidden');
+                lockModal.classList.remove('active');
+            }
+            showToast('Admin override applied for this session', 'info');
+        }
+
+        function updateClock() {
             const clockEl = document.getElementById('liveClock');
             if (clockEl) clockEl.textContent = new Date().toLocaleTimeString();
+            checkPosWorkHours();
         }
 
         // Network
@@ -2396,47 +2570,55 @@
         }
 
         function addToCart(productId) {
-            const product = products.find(p => p.id === productId);
-            const stock = product?.stock_quantity || product?.stock || 0;
-            if (!product || stock <= 0) return;
+            try {
+                const product = products.find(p => String(p.id) === String(productId));
+                const stock = product?.stock_quantity || product?.stock || 0;
+                if (!product || stock <= 0) return;
 
-            // Multi-unit products require choosing a unit (and possibly a length)
-            if (productHasUnitChoice(product)) {
-                openUnitModal(product);
-                return;
-            }
-
-            // Single-unit (base) product - original behaviour
-            const existing = cart.find(i => i.id === productId && !i.unitLabel);
-            if (existing) {
-                if (existing.qty < stock) {
-                    existing.qty++;
-                    playPosBeep('scan');
-                    showToast('Quantity updated', 'success');
-                } else {
-                    playPosBeep('error');
-                    showToast('Max stock reached', 'warning');
+                // Multi-unit products require choosing a unit (and possibly a length)
+                if (productHasUnitChoice(product)) {
+                    openUnitModal(product);
                     return;
                 }
-            } else {
-                cart.push({
-                    id: product.id,
-                    name: product.name,
-                    originalPrice: Number(product.selling_price),
-                    price: Number(product.selling_price),
-                    minPrice: Number(product.minimum_selling_price || product.cost_price || 0), // CHANGED: Use minimum_selling_price
-                    costPrice: Number(product.cost_price || 0),
-                    qty: 1,
-                    stock: stock,
-                    unitLabel: null,
-                    basePerUnit: 1
-                });
-                playPosBeep('scan');
-                showToast(`${product.name} added`, 'success');
+
+                const costPrice = Number(product.cost_price || 0);
+                const configuredMin = Number(product.minimum_price || product.minimum_selling_price || 0);
+                const effectiveMinPrice = Math.max(configuredMin, costPrice);
+
+                // Single-unit (base) product
+                const existing = cart.find(i => String(i.id) === String(productId) && !i.unitLabel);
+                if (existing) {
+                    if (existing.qty < stock) {
+                        existing.qty++;
+                        playPosBeep('scan');
+                        showToast('Quantity updated', 'success');
+                    } else {
+                        playPosBeep('error');
+                        showToast('Max stock reached', 'warning');
+                        return;
+                    }
+                } else {
+                    cart.push({
+                        id: product.id,
+                        name: product.name,
+                        originalPrice: Number(product.selling_price) || 0,
+                        price: Number(product.selling_price) || 0,
+                        minPrice: effectiveMinPrice,
+                        costPrice: costPrice,
+                        qty: 1,
+                        stock: stock,
+                        unitLabel: null,
+                        basePerUnit: 1
+                    });
+                    playPosBeep('scan');
+                    showToast(`${product.name} added`, 'success');
+                }
+                renderCart();
+                renderProducts();
+                openCart(); // Open cart when item added
+            } catch (cartErr) {
+                console.error('[POS addToCart]', cartErr);
             }
-            renderCart();
-            renderProducts();
-            openCart(); // Open cart when item added
         }
 
         // ===== Multi-unit selection =====
@@ -2519,20 +2701,24 @@
         }
 
         function confirmUnitSelection() {
-            if (!unitModalSelected) return;
+            if (!unitModalSelected || !unitModalProduct) return;
             const u = unitModalSelected;
             const conv = Number(u.conversion_to_base) || 1;
             const qty = parseFloat(document.getElementById('unitQtyInput').value) || 0;
             if (qty <= 0) return;
             const stock = unitModalProduct.stock_quantity || unitModalProduct.stock || 0;
 
+            const unitCost = (Number(unitModalProduct.cost_price || 0)) * conv;
+            const configuredUnitMin = Number(u.minimum_price || 0);
+            const effectiveUnitMin = Math.max(configuredUnitMin, unitCost);
+
             cart.push({
                 id: unitModalProduct.id,
                 name: unitModalProduct.name,
                 originalPrice: Number(u.selling_price) || 0,
                 price: Number(u.selling_price) || 0,
-                minPrice: Number(u.minimum_price) || 0,
-                costPrice: Number(unitModalProduct.cost_price || 0),
+                minPrice: effectiveUnitMin,
+                costPrice: unitCost,
                 qty: qty,
                 stock: stock,
                 unitLabel: u.unit_label,
@@ -2588,25 +2774,27 @@
             const input = document.querySelector(`[data-price-input="${index}"]`);
             
             if (newPrice < item.minPrice) {
-                input.classList.add('error');
-                input.classList.remove('profit', 'loss');
-                showToast(`Min selling price: ${CURRENCY} ${item.minPrice.toLocaleString()}`, 'error');
-                // Optionally revert value or keep it and show error, here we keep it and just visually indicate error
-                // input.value = item.price; // Revert to previous valid price if desired
+                if (input) {
+                    input.classList.add('error');
+                    input.classList.remove('profit', 'loss');
+                    input.value = item.price; // Revert to previous valid price
+                }
+                showToast(`Bargained price cannot be less than cost price (${CURRENCY} ${item.minPrice.toLocaleString()})`, 'error');
                 return;
             }
             
-            input.classList.remove('error');
-            
-            // Visual feedback for price changes
-            if (newPrice > item.originalPrice) {
-                input.classList.add('profit');
-                input.classList.remove('loss');
-            } else if (newPrice < item.originalPrice) {
-                input.classList.add('loss');
-                input.classList.remove('profit');
-            } else {
-                input.classList.remove('profit', 'loss');
+            if (input) {
+                input.classList.remove('error');
+                // Visual feedback for price changes
+                if (newPrice > item.originalPrice) {
+                    input.classList.add('profit');
+                    input.classList.remove('loss');
+                } else if (newPrice < item.originalPrice) {
+                    input.classList.add('loss');
+                    input.classList.remove('profit');
+                } else {
+                    input.classList.remove('profit', 'loss');
+                }
             }
             
             item.price = newPrice;
@@ -2646,6 +2834,8 @@
                 document.getElementById('payBtn').disabled = true;
                 document.getElementById('mpesaBtn').disabled = true;
                 document.getElementById('splitBtn').disabled = true;
+                const debtBtn = document.getElementById('debtBtn');
+                if (debtBtn) debtBtn.disabled = true;
                 updateTotals();
                 return;
             }
@@ -2679,7 +2869,7 @@
                                 <button type="button" onclick="stepCartQty(${i}, 5)" class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-neutral-100 dark:bg-neutral-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 transition-colors">+5</button>
                                 <button type="button" onclick="stepCartQty(${i}, 10)" class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-neutral-100 dark:bg-neutral-800 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 text-neutral-600 dark:text-neutral-300 hover:text-emerald-700 transition-colors">+10</button>
                             </div>
-                            ${item.minPrice > 0 && item.minPrice !== item.originalPrice ? `<p class="text-xs text-neutral-400 mt-1">Min: ${CURRENCY} ${item.minPrice.toLocaleString()}</p>` : ''}
+                            ${item.minPrice > 0 && item.minPrice !== item.originalPrice ? `<p class="text-xs text-neutral-400 mt-1">Cost Floor (Min): ${CURRENCY} ${item.minPrice.toLocaleString()}</p>` : ''}
                         </div>
                         <div class="text-right">
                             <p class="text-sm font-bold text-neutral-900 dark:text-neutral-100">${CURRENCY} ${(item.price * item.qty).toLocaleString()}</p>
@@ -2692,6 +2882,8 @@
             document.getElementById('payBtn').disabled = false;
             document.getElementById('mpesaBtn').disabled = false;
             document.getElementById('splitBtn').disabled = false;
+            const debtBtn = document.getElementById('debtBtn');
+            if (debtBtn) debtBtn.disabled = false;
             updateTotals();
         }
 
@@ -2727,7 +2919,25 @@
             document.getElementById('cashFields').classList.toggle('hidden', method !== 'cash');
             document.getElementById('mpesaFields').classList.toggle('hidden', method !== 'mobile');
             document.getElementById('splitFields').classList.toggle('hidden', method !== 'split');
-            document.getElementById('debtSection').classList.add('hidden');
+            
+            const debtFields = document.getElementById('debtFields');
+            if (debtFields) debtFields.classList.toggle('hidden', method !== 'debt');
+
+            const debtSection = document.getElementById('debtSection');
+            if (method === 'debt') {
+                if (debtSection) debtSection.classList.remove('hidden');
+                const debtTitle = document.getElementById('debtSectionTitle');
+                if (debtTitle) debtTitle.innerHTML = '<i class="fas fa-hand-holding-dollar text-amber-600"></i> Debtor Customer Info (Required)';
+                const dueDateEl = document.getElementById('debtDueDate');
+                if (dueDateEl && !dueDateEl.value) {
+                    const d = new Date();
+                    d.setDate(d.getDate() + 30);
+                    dueDateEl.value = d.toISOString().split('T')[0];
+                }
+            } else {
+                if (debtSection) debtSection.classList.add('hidden');
+            }
+
             document.getElementById('cashReceived').value = '';
             document.getElementById('mpesaCode').value = '';
             document.getElementById('mpesaReceived').value = '';
@@ -2735,17 +2945,16 @@
             document.getElementById('splitMobile').value = '';
             document.getElementById('splitMpesaCode').value = '';
             document.getElementById('changeAmount').textContent = `${CURRENCY} 0`;
-            // Split starts disabled until checkSplitFields validates amounts.
-            // Cash and mobile are enabled immediately — amount + code are both optional for mobile.
-            document.getElementById('completePaymentBtn').disabled = (method === 'split');
-            // Reset mobile amount field so hint shows correctly
-            if (method === 'mobile') document.getElementById('mpesaReceived').value = '';
+            
+            // Validate complete button state
+            validateDebtCustomerFields();
 
             // Update modal title based on method
             const titleEl = document.querySelector('#paymentModal h3');
             if (titleEl) {
                 if (method === 'split') titleEl.textContent = 'Split Payment (Cash + M-Pesa)';
                 else if (method === 'mobile') titleEl.textContent = 'M-Pesa Payment';
+                else if (method === 'debt') titleEl.textContent = 'Unpaid (Debt) Order';
                 else titleEl.textContent = 'Cash Payment';
             }
             
@@ -2758,13 +2967,16 @@
             const change = received - total;
             document.getElementById('changeAmount').textContent = `${CURRENCY} ${Math.max(0, change).toLocaleString()}`;
             
+            const debtSection = document.getElementById('debtSection');
             if (received < total && received > 0) {
-                document.getElementById('debtSection').classList.remove('hidden');
-            } else {
-                document.getElementById('debtSection').classList.add('hidden');
+                if (debtSection) debtSection.classList.remove('hidden');
+                const debtTitle = document.getElementById('debtSectionTitle');
+                if (debtTitle) debtTitle.innerHTML = '<i class="fas fa-user-clock text-amber-600"></i> Partial Payment Debtor Info (Required)';
+            } else if (paymentMethod !== 'debt') {
+                if (debtSection) debtSection.classList.add('hidden');
             }
             
-            document.getElementById('completePaymentBtn').disabled = received <= 0;
+            validateDebtCustomerFields();
         }
 
         function setExactCash() {
@@ -2785,13 +2997,15 @@
             const rawVal = document.getElementById('mpesaReceived').value;
             // If amount blank → treat as full payment (no debt). Amount AND code are both optional.
             const received = rawVal !== '' ? (parseFloat(rawVal) || 0) : total;
+            const debtSection = document.getElementById('debtSection');
             if (rawVal !== '' && received < total && received > 0) {
-                document.getElementById('debtSection').classList.remove('hidden');
-            } else {
-                document.getElementById('debtSection').classList.add('hidden');
+                if (debtSection) debtSection.classList.remove('hidden');
+                const debtTitle = document.getElementById('debtSectionTitle');
+                if (debtTitle) debtTitle.innerHTML = '<i class="fas fa-user-clock text-amber-600"></i> Partial Payment Debtor Info (Required)';
+            } else if (paymentMethod !== 'debt') {
+                if (debtSection) debtSection.classList.add('hidden');
             }
-            // Always enabled — amount defaults to total if blank
-            document.getElementById('completePaymentBtn').disabled = false;
+            validateDebtCustomerFields();
         }
 
         function checkSplitFields() {
@@ -2810,14 +3024,76 @@
             }
 
             // Show debt section if combined payment is less than total
+            const debtSection = document.getElementById('debtSection');
             if (combined < total && combined > 0) {
-                document.getElementById('debtSection').classList.remove('hidden');
-            } else {
-                document.getElementById('debtSection').classList.add('hidden');
+                if (debtSection) debtSection.classList.remove('hidden');
+                const debtTitle = document.getElementById('debtSectionTitle');
+                if (debtTitle) debtTitle.innerHTML = '<i class="fas fa-user-clock text-amber-600"></i> Partial Payment Debtor Info (Required)';
+            } else if (paymentMethod !== 'debt') {
+                if (debtSection) debtSection.classList.add('hidden');
             }
 
-            // Enable complete button as long as at least some amount is entered
-            document.getElementById('completePaymentBtn').disabled = (cash <= 0 && mobile <= 0);
+            validateDebtCustomerFields();
+        }
+
+        function validateDebtCustomerFields() {
+            const completeBtn = document.getElementById('completePaymentBtn');
+            if (!completeBtn) return;
+            const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+
+            if (paymentMethod === 'debt') {
+                const name = document.getElementById('debtCustomerName')?.value.trim();
+                const phone = document.getElementById('debtCustomerPhone')?.value.trim();
+                completeBtn.disabled = (!name || !phone);
+                return;
+            }
+
+            if (paymentMethod === 'cash') {
+                const received = parseFloat(document.getElementById('cashReceived')?.value) || 0;
+                if (received <= 0) {
+                    completeBtn.disabled = true;
+                    return;
+                }
+                if (received < total) {
+                    const name = document.getElementById('debtCustomerName')?.value.trim();
+                    const phone = document.getElementById('debtCustomerPhone')?.value.trim();
+                    completeBtn.disabled = (!name || !phone);
+                    return;
+                }
+                completeBtn.disabled = false;
+                return;
+            }
+
+            if (paymentMethod === 'split') {
+                const cash = parseFloat(document.getElementById('splitCash')?.value) || 0;
+                const mobile = parseFloat(document.getElementById('splitMobile')?.value) || 0;
+                const combined = cash + mobile;
+                if (combined <= 0) {
+                    completeBtn.disabled = true;
+                    return;
+                }
+                if (combined < total) {
+                    const name = document.getElementById('debtCustomerName')?.value.trim();
+                    const phone = document.getElementById('debtCustomerPhone')?.value.trim();
+                    completeBtn.disabled = (!name || !phone);
+                    return;
+                }
+                completeBtn.disabled = false;
+                return;
+            }
+
+            if (paymentMethod === 'mobile') {
+                const rawMpesa = document.getElementById('mpesaReceived')?.value;
+                const received = rawMpesa !== '' ? (parseFloat(rawMpesa) || 0) : total;
+                if (rawMpesa !== '' && received < total) {
+                    const name = document.getElementById('debtCustomerName')?.value.trim();
+                    const phone = document.getElementById('debtCustomerPhone')?.value.trim();
+                    completeBtn.disabled = (!name || !phone);
+                    return;
+                }
+                completeBtn.disabled = false;
+                return;
+            }
         }
 
         function openFollowUpPayment(saleId, amountDue) {
@@ -3111,6 +3387,13 @@
                 return;
             }
             
+            const role = (currentUser?.role || 'cashier').toLowerCase().trim();
+            const isAdmin = ['super admin', 'admin', 'manager', 'superadmin', 'administrator'].includes(role);
+            if (!isAdmin && typeof checkPosWorkHours === 'function' && !checkPosWorkHours()) {
+                showToast('Cannot complete sales outside authorized operating hours.', 'error');
+                return;
+            }
+
             const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
             let received = 0;
             let mpesaCode = '';
@@ -3127,6 +3410,8 @@
                 splitMobileAmount = parseFloat(document.getElementById('splitMobile').value) || 0;
                 received = splitCashAmount + splitMobileAmount;
                 mpesaCode = document.getElementById('splitMpesaCode').value.trim();
+            } else if (paymentMethod === 'debt') {
+                received = 0;
             } else {
                 // M-Pesa amount defaults to full total if left blank
                 const rawMpesa = document.getElementById('mpesaReceived').value;
@@ -3134,12 +3419,16 @@
                 mpesaCode = document.getElementById('mpesaCode').value.trim(); // optional
             }
 
-            if (received < total) {
+            let dueDate = null;
+            let debtNotes = '';
+            if (received < total || paymentMethod === 'debt') {
                 isDebt = true;
                 customerName = document.getElementById('debtCustomerName').value.trim();
                 customerPhone = document.getElementById('debtCustomerPhone').value.trim();
+                dueDate = document.getElementById('debtDueDate')?.value || null;
+                debtNotes = document.getElementById('debtNotes')?.value?.trim() || '';
                 if (!customerName || !customerPhone) {
-                    showToast('Customer info required for debt', 'error');
+                    showToast('Customer info (Name & Phone) required for debt order', 'error');
                     return;
                 }
             }
@@ -3151,13 +3440,15 @@
                 total: total,
                 amount_paid: received,
                 amount_due: Math.max(0, total - received),
-                payment_method: paymentMethod === 'cash' ? 'cash' : (paymentMethod === 'split' ? 'split' : 'mobile'),
+                payment_method: paymentMethod === 'cash' ? 'cash' : (paymentMethod === 'split' ? 'split' : (paymentMethod === 'debt' ? 'debt' : 'mobile')),
                 mpesa_code: mpesaCode || null,
                 split_cash: splitCashAmount > 0 ? splitCashAmount : null,
                 split_mobile: splitMobileAmount > 0 ? splitMobileAmount : null,
                 payment_status: isDebt ? (received > 0 ? 'partial' : 'pending') : 'paid',
                 customer_name: customerName || null,
                 customer_mobile: customerPhone || null,
+                due_date: dueDate,
+                notes: debtNotes || null,
                 items: cart.map(i => ({
                     product_id: i.id,
                     product_name: i.name,
@@ -3205,6 +3496,8 @@
                             amount_due: total - received,
                             payment_status: received > 0 ? 'partial' : 'pending',
                             payment_method: paymentMethod,
+                            due_date: dueDate,
+                            notes: debtNotes,
                             items: cart.map(i => ({
                                 product_name: i.name,
                                 quantity: i.qty,
@@ -3263,43 +3556,8 @@
                 }
             } catch (err) {
                 console.error('Complete sale error:', err);
-                if (isDebt) {
-                    closeModal('paymentModal');
-                    playPosBeep('success');
-                    showToast('Order recorded as Debt', 'warning');
-                    
-                    // Generate invoice for debt order even on error
-                    const mockSale = {
-                        id: Date.now(),
-                        order_number: generateOrderNumber(),
-                        sale_date: new Date().toISOString(),
-                        cashier_name: currentUser.full_name,
-                        customer_name: customerName,
-                        customer_mobile: customerPhone,
-                        total: total,
-                        amount_paid: received,
-                        amount_due: total - received,
-                        payment_status: received > 0 ? 'partial' : 'pending',
-                        payment_method: paymentMethod,
-                        items: cart.map(i => ({
-                            product_name: i.name,
-                            quantity: i.qty,
-                            unit_price: i.price,
-                            total: i.price * i.qty
-                        }))
-                    };
-                    
-                    generateInvoice(mockSale);
-                    
-                    // Clear cart and refresh
-                    cart = [];
-                    renderCart();
-                    loadProducts();
-                    loadStats();
-                } else {
-                    playPosBeep('error');
-                    showToast('Error: ' + err.message, 'error');
-                }
+                playPosBeep('error');
+                showToast(err.message || 'Failed to complete sale', 'error');
             }
         }
 
@@ -4389,6 +4647,7 @@
             // Update header company name if element exists
             const nameEl = document.getElementById('headerCompanyName');
             if (nameEl && s.company_name) nameEl.textContent = s.company_name;
+            if (typeof checkPosWorkHours === 'function') checkPosWorkHours();
         }
 
         async function loadCompanySettings() {

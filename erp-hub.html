@@ -927,7 +927,7 @@
             </div>
             <div class="fx-brand-text overflow-hidden">
                 <h1 class="text-sm font-semibold leading-tight truncate" style="color:var(--text)" id="brandName">Lily Joe Textiles ERP Hub</h1>
-                <p class="text-[11px] leading-tight" style="color:var(--text-muted)">Business Dashboard</p>
+                <p class="text-[11px] leading-tight" style="color:var(--text-muted)">Business Dashboard &bull; <span class="text-emerald-500 dark:text-emerald-400 font-semibold">v1.0.3</span></p>
             </div>
         </div>
 
@@ -2263,6 +2263,55 @@
                             </div>
                             <div class="settings-integrations-footer">
                                 <button class="settings-save-button" onclick="saveSettings(this)">Save Settings <i class="fas fa-arrow-right ml-1"></i></button>
+                            </div>
+                        </section>
+
+                        <!-- POS Operating Hours Card -->
+                        <section class="settings-dark-card" style="grid-column: 1 / -1;">
+                            <div class="settings-card-heading">
+                                <div class="settings-card-icon" style="background:rgba(245,158,11,.15);color:#d97706"><i class="fas fa-business-time"></i></div>
+                                <div><h4>POS Operating Hours &amp; Access Control</h4><p>Restrict POS transactions outside approved business hours</p></div>
+                            </div>
+
+                            <div class="settings-form-section">
+                                <div class="flex items-center justify-between pb-3 border-b border-neutral-200/60 dark:border-neutral-700/60 mb-4">
+                                    <div>
+                                        <p class="font-semibold text-sm fx-title">Enable POS Work Hours Restriction</p>
+                                        <p class="text-xs fx-soft mt-0.5">When active, cashiers and regular staff cannot process sales outside defined hours. Admins can bypass with authorization.</p>
+                                    </div>
+                                    <label class="fx-toggle">
+                                        <input type="checkbox" id="settingPosWorkHoursEnabled">
+                                        <span class="fx-slider"></span>
+                                    </label>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                                    <div>
+                                        <label class="settings-dark-label" for="settingPosWorkHoursDays">Operating Days</label>
+                                        <select id="settingPosWorkHoursDays" class="settings-dark-input">
+                                            <option value="weekdays" selected>Weekdays only (Monday – Friday)</option>
+                                            <option value="mon_sat">Monday – Saturday</option>
+                                            <option value="all">All Days (Monday – Sunday)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="settings-dark-label" for="settingPosWorkHoursStart">Opening Time</label>
+                                        <input type="time" id="settingPosWorkHoursStart" class="settings-dark-input" value="06:00">
+                                    </div>
+                                    <div>
+                                        <label class="settings-dark-label" for="settingPosWorkHoursEnd">Closing Time</label>
+                                        <input type="time" id="settingPosWorkHoursEnd" class="settings-dark-input" value="18:00">
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="settings-dark-label" for="settingPosWorkHoursMessage">Lockdown Notice Message</label>
+                                    <input type="text" id="settingPosWorkHoursMessage" class="settings-dark-input" placeholder="e.g. POS terminal is restricted outside business hours (Weekdays 6:00 AM – 6:00 PM).">
+                                    <p class="settings-help">Message displayed to cashier on the lock screen when terminal is restricted.</p>
+                                </div>
+                            </div>
+                            <div class="flex justify-end mt-4">
+                                <button class="settings-save-button" onclick="saveSettings(this)">Save Work Hours <i class="fas fa-arrow-right ml-1"></i></button>
                             </div>
                         </section>
                     </div>
@@ -3765,6 +3814,16 @@
         });
 
         // Auth
+        function handleUnauthorized() {
+            console.warn('Authentication token expired or invalid. Redirecting to login.');
+            removeStored('user');
+            removeStored('token');
+            removeStored('user_modules');
+            if (syncInterval) clearInterval(syncInterval);
+            if (notificationCheckInterval) clearInterval(notificationCheckInterval);
+            window.location.href = 'login.html?expired=1';
+        }
+
         function checkAuth() {
             const user = getStored('user');
             token = getStored('token'); // Assigned to global token
@@ -4431,8 +4490,9 @@
             const now = new Date();
             modalDebtsList = sales.filter(s => {
                 const ps = (s.payment_status || '').toLowerCase();
+                const pm = (s.payment_method || '').toLowerCase();
                 const due = parseFloat(s.amount_due) || (parseFloat(s.total) - parseFloat(s.amount_paid || 0));
-                return (ps === 'debt' || ps === 'partial') && due > 0;
+                return (ps === 'debt' || ps === 'partial' || ps === 'pending' || pm === 'debt') && due > 0;
             }).map(s => {
                 const due = parseFloat(s.amount_due) || (parseFloat(s.total) - parseFloat(s.amount_paid || 0));
                 const sDate = s.sale_date ? new Date(s.sale_date) : now;
@@ -4671,7 +4731,7 @@
                     cashSales += paid;
                 }
 
-                if (ps === 'debt' || ps === 'partial') {
+                if (ps === 'debt' || ps === 'partial' || ps === 'pending' || pm === 'debt') {
                     debtIssued += due;
                 }
 
@@ -4780,73 +4840,11 @@
             openModal('topProductsModal');
         }
 
-        // ===== Activity Log =====
-        let activityAll = [];          // full unfiltered list loaded from API
-        let activityFiltered = [];     // after search/type filter
-        let activityPage = 1;
-        const ACTIVITY_PER_PAGE = 20;
-
-        const ACTIVITY_META = {
-            login:            { icon: 'fa-right-to-bracket', color: '#2563eb', label: 'Signed In' },
-            logout:           { icon: 'fa-right-from-bracket', color: '#6366f1', label: 'Signed Out' },
-            sale_created:     { icon: 'fa-cart-shopping',   color: '#059669', label: 'Sale Processed' },
-            sale_deleted:     { icon: 'fa-trash',           color: '#dc2626', label: 'Sale Deleted' },
-            product_created:  { icon: 'fa-box-open',        color: '#059669', label: 'Product Added' },
-            product_updated:  { icon: 'fa-pen-to-square',   color: '#d97706', label: 'Product Updated' },
-            product_deleted:  { icon: 'fa-box-archive',     color: '#dc2626', label: 'Product Deleted' },
-            stock_updated:    { icon: 'fa-warehouse',       color: '#0891b2', label: 'Stock Updated' },
-            customer_created: { icon: 'fa-user-plus',       color: '#059669', label: 'Customer Added' },
-            customer_updated: { icon: 'fa-user-pen',        color: '#d97706', label: 'Customer Updated' },
-            customer_deleted: { icon: 'fa-user-minus',      color: '#dc2626', label: 'Customer Removed' },
-            user_created:     { icon: 'fa-user-plus',       color: '#059669', label: 'User Created' },
-            user_updated:     { icon: 'fa-id-card',         color: '#d97706', label: 'Profile Updated' },
-            user_deleted:     { icon: 'fa-user-slash',      color: '#dc2626', label: 'User Deleted' },
-            settings_updated: { icon: 'fa-sliders',         color: '#6366f1', label: 'Settings Updated' },
-            debt_payment:     { icon: 'fa-hand-holding-dollar', color: '#d97706', label: 'Debt Payment' },
-            category_created: { icon: 'fa-tag',             color: '#059669', label: 'Category Added' },
-            category_updated: { icon: 'fa-tag',             color: '#d97706', label: 'Category Updated' },
-            category_deleted: { icon: 'fa-tag',             color: '#dc2626', label: 'Category Deleted' },
-            unit_created:     { icon: 'fa-ruler',           color: '#059669', label: 'Unit Added' },
-            unit_deleted:     { icon: 'fa-ruler',           color: '#dc2626', label: 'Unit Deleted' },
-        };
-
-        function activityMeta(action) {
-            return ACTIVITY_META[action] || { icon: 'fa-circle-info', color: '#6b7280', label: action || 'System Event' };
-        }
-
-        function renderActivityItem(a) {
-            const meta  = activityMeta(a.action);
-            const name  = a.full_name || a.username || a.cashier_name || 'System';
-            const role  = a.user_role || a.role || '';
-            const ts    = a.created_at || a.sale_date || a.timestamp || a.action_time;
-            const dtStr = ts ? new Date(ts).toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
-            const ago   = ts ? timeAgo(new Date(ts)) : '';
-            const desc  = a.description || a.action_description || '';
-            return `<div class="flex items-start gap-3 p-3 rounded-xl hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors">
-                <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:${meta.color}18;border:1px solid ${meta.color}30">
-                    <i class="fas ${meta.icon} text-xs" style="color:${meta.color}"></i>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <p class="text-sm font-semibold fx-title">${fxEsc(name)}</p>
-                        ${role ? `<span class="text-xs px-1.5 py-0.5 rounded fx-soft" style="background:var(--card-border)">${fxEsc(role)}</span>` : ''}
-                        <span class="text-xs font-medium px-2 py-0.5 rounded-full" style="background:${meta.color}15;color:${meta.color}">${meta.label}</span>
-                    </div>
-                    ${desc ? `<p class="text-xs fx-muted mt-0.5 truncate">${fxEsc(desc)}</p>` : ''}
-                    <div class="flex items-center gap-2 mt-1">
-                        <p class="text-xs fx-soft">${dtStr}</p>
-                        ${ago ? `<span class="text-xs fx-soft">&middot; ${ago}</span>` : ''}
-                        ${a.ip_address ? `<span class="text-xs fx-soft">&middot; ${a.ip_address}</span>` : ''}
-                    </div>
-                </div>
-            </div>`;
-        }
-
         // Build activity list from dashboard data when API has not returned dedicated activity rows
         function buildActivityLog(dashData, recentSales) {
             const list = [];
             (recentSales || []).forEach(s => {
-                const isDebt = (s.payment_status === 'debt' || s.payment_status === 'partial');
+                const isDebt = (s.payment_status === 'debt' || s.payment_status === 'partial' || s.payment_status === 'pending' || (s.payment_method || '').toLowerCase() === 'debt');
                 list.push({
                     action:      isDebt ? 'debt_payment' : 'sale_created',
                     description: `Order #${s.order_number || s.id} — ${currencySymbol} ${Number(s.total || 0).toLocaleString()}`,
@@ -4855,142 +4853,6 @@
                 });
             });
             return list;
-        }
-
-        function populateActivityDropdowns() {
-            const typeSelect = document.getElementById('activityTypeFilter');
-            const userSelect = document.getElementById('activityUserFilter');
-            if (!typeSelect || !userSelect) return;
-
-            const currentType = typeSelect.value;
-            const currentUser = userSelect.value;
-
-            // Distinct actions present in current live activity
-            const actions = Array.from(new Set(activityAll.map(a => a.action).filter(Boolean))).sort();
-            let typeHtml = '<option value="">All Actions</option>';
-            actions.forEach(act => {
-                const meta = activityMeta(act);
-                typeHtml += `<option value="${fxEsc(act)}" ${currentType === act ? 'selected' : ''}>${fxEsc(meta.label || act)}</option>`;
-            });
-            typeSelect.innerHTML = typeHtml;
-
-            // Distinct users present in current live activity
-            const users = Array.from(new Set(activityAll.map(a => a.full_name || a.username).filter(Boolean))).sort();
-            let userHtml = '<option value="">All Users</option>';
-            users.forEach(u => {
-                userHtml += `<option value="${fxEsc(u)}" ${currentUser === u ? 'selected' : ''}>${fxEsc(u)}</option>`;
-            });
-            userSelect.innerHTML = userHtml;
-        }
-
-        function filterActivityLog() {
-            const search = (document.getElementById('activitySearch')?.value || '').toLowerCase().trim();
-            const type   = document.getElementById('activityTypeFilter')?.value || '';
-            const user   = document.getElementById('activityUserFilter')?.value || '';
-            const time   = document.getElementById('activityTimeFilter')?.value || '';
-
-            const now = Date.now();
-            activityFiltered = activityAll.filter(a => {
-                const userName = (a.full_name || a.username || '').toLowerCase();
-                const text = [a.full_name, a.username, a.action, a.description, a.user_role].join(' ').toLowerCase();
-                const matchSearch = !search || text.includes(search);
-                const matchType   = !type   || a.action === type;
-                const matchUser   = !user   || (a.full_name === user || a.username === user);
-                
-                let matchTime = true;
-                if (time && (a.created_at || a.timestamp || a.sale_date)) {
-                    const itemTime = new Date(a.created_at || a.timestamp || a.sale_date).getTime();
-                    if (!isNaN(itemTime)) {
-                        if (time === 'today') {
-                            matchTime = (now - itemTime) <= 24 * 60 * 60 * 1000;
-                        } else if (time === '7days') {
-                            matchTime = (now - itemTime) <= 7 * 24 * 60 * 60 * 1000;
-                        } else if (time === '30days') {
-                            matchTime = (now - itemTime) <= 30 * 24 * 60 * 60 * 1000;
-                        }
-                    }
-                }
-
-                return matchSearch && matchType && matchUser && matchTime;
-            });
-            activityPage = 1;
-            renderActivityPage();
-        }
-
-        function renderActivityPage() {
-            const container = document.getElementById('recentActivityModalContent');
-            const countEl   = document.getElementById('activityLogCount');
-            const pageEl    = document.getElementById('activityPageLabel');
-            const prevBtn   = document.getElementById('activityPrevBtn');
-            const nextBtn   = document.getElementById('activityNextBtn');
-            if (!container) return;
-
-            const total = activityFiltered.length;
-            const pages = Math.max(1, Math.ceil(total / ACTIVITY_PER_PAGE));
-            if (activityPage > pages) activityPage = pages;
-
-            const start = (activityPage - 1) * ACTIVITY_PER_PAGE;
-            const slice = activityFiltered.slice(start, start + ACTIVITY_PER_PAGE);
-
-            if (countEl) countEl.textContent = `${total.toLocaleString()} ${total === 1 ? 'entry' : 'entries'}`;
-            if (pageEl)  pageEl.textContent  = `Page ${activityPage} of ${pages}`;
-            if (prevBtn) prevBtn.disabled = activityPage <= 1;
-            if (nextBtn) nextBtn.disabled = activityPage >= pages;
-
-            if (!slice.length) {
-                container.innerHTML = `<div class="text-center py-10 fx-soft"><i class="fas fa-clock-rotate-left text-3xl mb-2 block text-neutral-300 dark:text-neutral-600"></i><p class="font-medium text-sm">No activity found</p><p class="text-xs mt-1">Actions across the system will appear here in real time.</p></div>`;
-                return;
-            }
-            container.innerHTML = slice.map(a => renderActivityItem(a)).join('');
-        }
-
-        function activityPageNav(dir) {
-            activityPage += dir;
-            renderActivityPage();
-        }
-
-        async function openRecentActivityModal() {
-            openModal('recentActivityModal');
-            const container = document.getElementById('recentActivityModalContent');
-            if (container) container.innerHTML = `<div class="text-center py-10 fx-soft"><i class="fas fa-spinner fa-spin text-2xl mb-2 block"></i>Loading activity...</div>`;
-
-            // Reset search input
-            const searchEl = document.getElementById('activitySearch');
-            if (searchEl) searchEl.value = '';
-            activityPage = 1;
-
-            let loadedList = [];
-
-            try {
-                const res = await fetch(`${API_BASE}/user_activity/index.php?limit=200`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                if (res.ok) {
-                    const result = await res.json();
-                    if (result.success && Array.isArray(result.activity)) {
-                        loadedList = result.activity;
-                    }
-                }
-            } catch (e) { }
-
-            // Ingest local activity events captured in current and other tabs
-            try {
-                const localLogs = JSON.parse(getStored('activity_log') || '[]');
-                if (Array.isArray(localLogs) && localLogs.length > 0) {
-                    localLogs.forEach(ll => {
-                        if (!loadedList.some(item => (item.created_at === ll.created_at && item.description === ll.description))) {
-                            loadedList.unshift(ll);
-                        }
-                    });
-                }
-            } catch(e) {}
-
-            activityAll = loadedList;
-            populateActivityDropdowns();
-            filterActivityLog();
-
-            const lbl = document.getElementById('activityPeriodLabel');
-            if (lbl) lbl.textContent = `${activityAll.length} total actions recorded`;
         }
 
         // Dashboard Skeleton Loader
@@ -5047,6 +4909,10 @@
                     const settingsRes = await fetch(`${API_BASE}/settings/index.php`, {
                         headers: { 'Authorization': `Bearer ${token}` }
                     });
+                    if (settingsRes.status === 401) {
+                        handleUnauthorized();
+                        return;
+                    }
                     if (settingsRes.ok) {
                         const settingsData = await settingsRes.json();
                         if (settingsData.success && settingsData.settings) {
@@ -5060,6 +4926,11 @@
                 const res = await fetch(`${API_BASE}/dashboard/index.php?start=${startDate}&end=${endDate}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
+
+                if (res.status === 401) {
+                    handleUnauthorized();
+                    return;
+                }
                 
                 const contentType = res.headers.get('content-type');
                 if (!contentType || !contentType.includes('application/json')) {
@@ -6478,6 +6349,13 @@
             if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center fx-soft"><i class="fas fa-spinner fa-spin mr-2"></i>Loading users...</td></tr>';
             try {
                 const res = await fetch(`${API_BASE}/users/index.php`, { headers: { 'Authorization': `Bearer ${token}` } });
+                if (res.status === 401) {
+                    handleUnauthorized();
+                    return;
+                }
+                if (res.status === 403) {
+                    return;
+                }
                 if (!res.ok) throw new Error('Failed to fetch users');
                 const result = await res.json();
                 if (!result.success) throw new Error(result.message || 'Failed to load users');
@@ -8689,7 +8567,7 @@
                         });
                     }
 
-                    if (ps === 'debt' || ps === 'partial') {
+                    if (ps === 'debt' || ps === 'partial' || ps === 'pending' || (s.payment_method || '').toLowerCase() === 'debt') {
                         const due = Number(s.amount_due ?? (totalVal - Number(s.amount_paid || 0)));
                         const days = Math.floor((Date.now() - new Date(s.sale_date).getTime()) / (1000 * 60 * 60 * 24));
                         
@@ -8920,6 +8798,15 @@
             setVal('darajaConsumerKey', s.daraja_consumer_key ?? s.darajaConsumerKey);
             setVal('darajaConsumerSecret', s.daraja_consumer_secret ?? s.darajaConsumerSecret);
 
+            // POS Operating Hours
+            const posHoursEnabled = (s.pos_work_hours_enabled === 1 || s.pos_work_hours_enabled === '1' || s.pos_work_hours_enabled === true || s.pos_work_hours_enabled === 'true');
+            const posHoursChk = document.getElementById('settingPosWorkHoursEnabled');
+            if (posHoursChk) posHoursChk.checked = posHoursEnabled;
+            setVal('settingPosWorkHoursDays', s.pos_work_hours_days || 'weekdays');
+            setVal('settingPosWorkHoursStart', s.pos_work_hours_start || '06:00');
+            setVal('settingPosWorkHoursEnd', s.pos_work_hours_end || '18:00');
+            setVal('settingPosWorkHoursMessage', s.pos_work_hours_message || '');
+
             // Logo preview
             const logoPrev = document.getElementById('settingsLogoPreview');
             if (logoPrev) {
@@ -8955,6 +8842,10 @@
                 const res = await fetch(`${API_BASE}/settings/index.php`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
+                if (res.status === 401) {
+                    if (typeof handleUnauthorized === 'function') handleUnauthorized();
+                    return;
+                }
                 if (!res.ok) return;
                 const result = await res.json();
                 if (result.success && (result.settings || result.data)) {
@@ -8972,6 +8863,11 @@
                         logo_url: s.logo_url || s.company_logo || 'public/company-logo.png',
                         company_logo: s.company_logo || s.logo_url || 'public/company-logo.png',
                         branding: s.branding || '',
+                        pos_work_hours_enabled: s.pos_work_hours_enabled,
+                        pos_work_hours_days: s.pos_work_hours_days,
+                        pos_work_hours_start: s.pos_work_hours_start,
+                        pos_work_hours_end: s.pos_work_hours_end,
+                        pos_work_hours_message: s.pos_work_hours_message,
                         updated_at: new Date().toISOString()
                     }));
 
@@ -9057,6 +8953,11 @@
                 daraja_passkey: val('darajaPasskey'),
                 daraja_consumer_key: val('darajaConsumerKey'),
                 daraja_consumer_secret: val('darajaConsumerSecret'),
+                pos_work_hours_enabled: document.getElementById('settingPosWorkHoursEnabled')?.checked ? 1 : 0,
+                pos_work_hours_days: val('settingPosWorkHoursDays') || 'weekdays',
+                pos_work_hours_start: val('settingPosWorkHoursStart') || '06:00',
+                pos_work_hours_end: val('settingPosWorkHoursEnd') || '18:00',
+                pos_work_hours_message: val('settingPosWorkHoursMessage'),
                 logo_url: cleanLogoUrl,
                 company_logo: cleanLogoUrl
             };
@@ -9073,6 +8974,11 @@
                     logo_url: cleanLogoUrl,
                     company_logo: cleanLogoUrl,
                     branding: settings.branding,
+                    pos_work_hours_enabled: settings.pos_work_hours_enabled,
+                    pos_work_hours_days: settings.pos_work_hours_days,
+                    pos_work_hours_start: settings.pos_work_hours_start,
+                    pos_work_hours_end: settings.pos_work_hours_end,
+                    pos_work_hours_message: settings.pos_work_hours_message,
                     updated_at: new Date().toISOString()
                 };
                 setStored('settings', JSON.stringify(broadcast));
@@ -10307,6 +10213,9 @@
             // Add event listeners for date changes to auto-refresh
             if (dashStartDate) dashStartDate.addEventListener('change', fetchDashboardData);
             if (dashEndDate) dashEndDate.addEventListener('change', fetchDashboardData);
+
+            // Fetch dashboard data immediately on page load
+            await fetchDashboardData().catch(err => console.error('Initial dashboard fetch error:', err));
         });
 
         // Mobile Speed Dial FAB (Switch Modules to POS or Inventory on Mobile Devices)

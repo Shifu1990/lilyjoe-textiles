@@ -95,6 +95,15 @@ try {
             $notificationFreq = $input['notification_frequency'] ?? $input['notificationFrequency'] ?? null;
             $receiptDelivery = $input['receipt_delivery_mode'] ?? $input['receiptDeliveryMode'] ?? null;
 
+            // POS Operating Hours settings
+            $posWorkHoursEnabled = isset($input['pos_work_hours_enabled']) 
+                ? (($input['pos_work_hours_enabled'] === true || $input['pos_work_hours_enabled'] === 'true' || $input['pos_work_hours_enabled'] === '1' || $input['pos_work_hours_enabled'] === 1) ? 'true' : 'false') 
+                : null;
+            $posWorkHoursDays = $input['pos_work_hours_days'] ?? null;
+            $posWorkHoursStart = $input['pos_work_hours_start'] ?? null;
+            $posWorkHoursEnd = $input['pos_work_hours_end'] ?? null;
+            $posWorkHoursMessage = $input['pos_work_hours_message'] ?? null;
+
             // Handle preferences if passed
             $preferencesJson = null;
             if (isset($input['preferences'])) {
@@ -137,6 +146,11 @@ try {
                 'daraja_passkey' => $darajaPasskey,
                 'daraja_consumer_key' => $darajaConsumerKey,
                 'daraja_consumer_secret' => $darajaConsumerSecret,
+                'pos_work_hours_enabled' => $posWorkHoursEnabled,
+                'pos_work_hours_days' => $posWorkHoursDays,
+                'pos_work_hours_start' => $posWorkHoursStart,
+                'pos_work_hours_end' => $posWorkHoursEnd,
+                'pos_work_hours_message' => $posWorkHoursMessage,
                 'preferences' => $preferencesJson,
                 'notification_frequency' => $notificationFreq,
                 'receipt_delivery_mode' => $receiptDelivery,
