@@ -141,6 +141,13 @@ try {
                 }
                 
                 foreach ($products as &$p) {
+                    if (empty($p['barcode'])) {
+                        $genBarcode = 'LJT' . str_pad((string)$p['id'], 6, '0', STR_PAD_LEFT);
+                        $p['barcode'] = $genBarcode;
+                        try {
+                            $db->query("UPDATE products SET barcode = ? WHERE id = ? AND (barcode IS NULL OR barcode = '')", [$genBarcode, $p['id']]);
+                        } catch (Throwable $e) {}
+                    }
                     $p['stock_quantity'] = $p['current_stock'];
                     $p['low_stock_threshold'] = $p['minimum_stock'];
                     $p['stock'] = $p['current_stock'];
@@ -179,6 +186,17 @@ try {
             // Generate SKU if not provided
             if (!isset($input['sku']) || empty($input['sku'])) {
                 $input['sku'] = 'PRD-' . strtoupper(substr(md5(time()), 0, 8));
+            }
+
+            // Auto-generate unique barcode if not provided (v1.0.4)
+            if (!isset($input['barcode']) || trim((string)$input['barcode']) === '') {
+                do {
+                    $candidateBarcode = 'LJT' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
+                    $existing = $db->fetchOne("SELECT id FROM products WHERE barcode = ?", [$candidateBarcode]);
+                } while ($existing);
+                $input['barcode'] = $candidateBarcode;
+            } else {
+                $input['barcode'] = trim((string)$input['barcode']);
             }
             
             $currentStock = $input['current_stock'] ?? $input['stock_quantity'] ?? 0;

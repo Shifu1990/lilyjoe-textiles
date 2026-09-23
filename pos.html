@@ -21,6 +21,8 @@
     <!-- Added html2pdf library for PDF generation -->
     <script src="config.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Barcode scanner library (v1.0.4) -->
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -606,7 +608,7 @@
                 </div>
                 <div class="ml-3 hidden sm:block">
                     <h1 class="text-sm font-semibold text-white">Lily Joe Textiles POS</h1>
-                    <p class="text-xs text-neutral-400">Point of Sale &bull; <span class="text-emerald-400 font-semibold">v1.0.3</span></p>
+                    <p class="text-xs text-neutral-400">Point of Sale</p>
                 </div>
             </div>
 
@@ -948,12 +950,9 @@
                     <i class="fas fa-mobile-alt mr-1.5"></i>M-Pesa
                 </button>
             </div>
-            <div class="grid grid-cols-2 gap-2 mb-2">
+            <div class="mb-2">
                 <button onclick="openPayment('split')" id="splitBtn" class="w-full py-2.5 px-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-50 active:scale-95" disabled>
-                    <i class="fas fa-code-branch"></i>Split Pay
-                </button>
-                <button onclick="openPayment('debt')" id="debtBtn" class="w-full py-2.5 px-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-1.5 transition-all border border-amber-400 dark:border-amber-600 bg-amber-50/70 hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-900/40 text-amber-700 dark:text-amber-300 disabled:opacity-50 active:scale-95" disabled>
-                    <i class="fas fa-hand-holding-dollar"></i>Unpaid (Debt)
+                    <i class="fas fa-code-branch"></i>Split Pay (Cash &amp; M-Pesa)
                 </button>
             </div>
         </div>
@@ -1089,29 +1088,80 @@
         </div>
     </div>
 
-    <!-- Barcode Scanner Modal -->
-    <div id="barcodeScannerModal" class="modal" onclick="if(event.target===this)closeModal('barcodeScannerModal')">
-        <div class="modal-content w-full max-w-md p-6 m-4">
+    <!-- Barcode Scanner Modal (v1.0.4 - Camera & Handheld Scanner Support) -->
+    <div id="barcodeScannerModal" class="modal" onclick="if(event.target===this)closeBarcodeScannerModal()">
+        <div class="modal-content w-full max-w-lg p-6 m-4" style="max-height:92vh;overflow-y:auto">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100"><i class="fas fa-barcode mr-2 text-emerald-600"></i>Barcode Scanner</h3>
-                <button onclick="closeModal('barcodeScannerModal')" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500"><i class="fas fa-times"></i></button>
-            </div>
-            <p class="text-sm text-neutral-500 mb-3">Scan a barcode or type SKU to add it to cart instantly. Works with USB and Bluetooth scanners.</p>
-            <!-- Scanner mode toggle -->
-            <label class="flex items-center justify-between p-3 bg-neutral-50 dark:bg-neutral-800 rounded-xl mb-4 cursor-pointer">
-                <div>
-                    <p class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Continuous Scan Mode</p>
-                    <p class="text-xs text-neutral-400">Auto-clear field after each scan so you can scan multiple items quickly</p>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i class="fas fa-barcode"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-neutral-900 dark:text-neutral-100">Barcode Scanner</h3>
+                        <p class="text-[11px] text-neutral-400" id="posScannerDeviceBadge">Detecting scanner device...</p>
+                    </div>
                 </div>
-                <input type="checkbox" id="barcodeContinuousMode" class="w-5 h-5 accent-emerald-600">
-            </label>
-            <div class="relative mb-4">
-                <i class="fas fa-barcode absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400"></i>
-                <input type="text" id="barcodeInput" class="w-full pl-11 pr-4 py-3 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-xl text-lg tracking-widest uppercase" placeholder="Scan or type SKU / barcode..." oninput="onBarcodeInput(this.value)" autofocus>
+                <button onclick="closeBarcodeScannerModal()" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500"><i class="fas fa-times"></i></button>
             </div>
-            <div id="barcodeResult" class="text-center text-neutral-400 text-sm py-3">
-                <i class="fas fa-wifi text-2xl mb-2 block"></i>
-                Waiting for scan input...
+
+            <!-- Mode Switcher: Camera Scanner vs Manual/Hardware Input -->
+            <div class="flex items-center gap-2 p-1 bg-neutral-100 dark:bg-neutral-800 rounded-xl mb-3">
+                <button type="button" id="posScanModeCamera" onclick="switchPosScanMode('camera')" class="flex-1 py-1.5 px-3 text-xs font-semibold rounded-lg transition-all bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-sm flex items-center justify-center gap-1.5">
+                    <i class="fas fa-camera text-emerald-500"></i> Camera Scanner
+                </button>
+                <button type="button" id="posScanModeHardware" onclick="switchPosScanMode('hardware')" class="flex-1 py-1.5 px-3 text-xs font-medium rounded-lg transition-all text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white flex items-center justify-center gap-1.5">
+                    <i class="fas fa-keyboard text-blue-500"></i> Handheld / USB Scanner
+                </button>
+            </div>
+
+            <!-- Camera Viewport Box -->
+            <div id="posCameraContainer" class="space-y-3 mb-3">
+                <div class="relative rounded-2xl overflow-hidden bg-black border border-neutral-800 shadow-inner flex flex-col items-center justify-center min-h-[240px]">
+                    <div id="posCameraReader" class="w-full" style="min-height:240px"></div>
+                    <div id="posCameraOverlay" class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
+                        <div class="w-48 h-32 border-2 border-emerald-400/80 rounded-xl relative shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
+                            <div class="absolute inset-x-0 h-0.5 bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" style="top:50%;transform:translateY(-50%)"></div>
+                        </div>
+                        <p class="text-[11px] text-white/90 font-medium mt-3 bg-black/60 px-3 py-1 rounded-full backdrop-blur-xs">Align barcode inside frame</p>
+                    </div>
+                </div>
+
+                <!-- Camera Controls & Device Selector (Desktop or Multi-camera) -->
+                <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
+                    <div class="flex items-center gap-1.5 flex-1 min-w-[200px]" id="posCameraSelectWrap">
+                        <i class="fas fa-video text-neutral-400 text-xs"></i>
+                        <select id="posCameraSelect" onchange="onPosCameraDeviceChange(this.value)" class="w-full px-2.5 py-1.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg text-xs text-neutral-800 dark:text-neutral-200">
+                            <option value="">Auto Detect (Best Camera)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual / Hardware Input Box -->
+            <div id="posHardwareContainer" class="hidden space-y-3 mb-3">
+                <div class="p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 rounded-xl flex items-start gap-2.5 text-xs text-blue-800 dark:text-blue-300">
+                    <i class="fas fa-info-circle text-blue-500 mt-0.5 shrink-0"></i>
+                    <span>Connect any USB or Bluetooth handheld barcode scanner. Scanned barcodes will be recognized instantly.</span>
+                </div>
+                <div class="relative">
+                    <i class="fas fa-barcode absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 text-sm"></i>
+                    <input type="text" id="barcodeInput" class="w-full pl-11 pr-4 py-3 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-xl text-base tracking-widest uppercase font-mono" placeholder="Scan or type barcode / SKU..." oninput="onBarcodeInput(this.value)" autofocus>
+                </div>
+            </div>
+
+            <!-- Continuous Scan Toggle -->
+            <label class="flex items-center justify-between p-3 bg-neutral-50 dark:bg-neutral-800/80 rounded-xl mb-3 cursor-pointer border border-neutral-200/60 dark:border-neutral-700/60">
+                <div>
+                    <p class="text-xs font-semibold text-neutral-800 dark:text-neutral-200">Continuous Scan Mode</p>
+                    <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Keep scanning items in rapid succession without closing</p>
+                </div>
+                <input type="checkbox" id="barcodeContinuousMode" checked class="w-4 h-4 accent-emerald-600 rounded">
+            </label>
+
+            <!-- Scan Result Feedback -->
+            <div id="barcodeResult" class="text-center text-neutral-400 text-xs py-2">
+                <i class="fas fa-radar text-lg mb-1 block text-emerald-500 animate-pulse"></i>
+                Point camera at barcode or scan with device
             </div>
         </div>
     </div>
@@ -2963,15 +3013,20 @@
 
         function calculateChange() {
             const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
-            const received = parseFloat(document.getElementById('cashReceived').value) || 0;
+            const rawVal = document.getElementById('cashReceived').value;
+            const received = rawVal !== '' ? (parseFloat(rawVal) || 0) : 0;
             const change = received - total;
             document.getElementById('changeAmount').textContent = `${CURRENCY} ${Math.max(0, change).toLocaleString()}`;
             
             const debtSection = document.getElementById('debtSection');
-            if (received < total && received > 0) {
+            if (rawVal !== '' && received < total) {
                 if (debtSection) debtSection.classList.remove('hidden');
                 const debtTitle = document.getElementById('debtSectionTitle');
-                if (debtTitle) debtTitle.innerHTML = '<i class="fas fa-user-clock text-amber-600"></i> Partial Payment Debtor Info (Required)';
+                if (debtTitle) {
+                    debtTitle.innerHTML = received === 0 
+                        ? '<i class="fas fa-hand-holding-dollar text-amber-600"></i> Unpaid / Debt Order (KES 0 Paid) — Customer Info (Required)'
+                        : '<i class="fas fa-user-clock text-amber-600"></i> Partial Payment Debtor Info (Required)';
+                }
             } else if (paymentMethod !== 'debt') {
                 if (debtSection) debtSection.classList.add('hidden');
             }
@@ -2998,10 +3053,14 @@
             // If amount blank → treat as full payment (no debt). Amount AND code are both optional.
             const received = rawVal !== '' ? (parseFloat(rawVal) || 0) : total;
             const debtSection = document.getElementById('debtSection');
-            if (rawVal !== '' && received < total && received > 0) {
+            if (rawVal !== '' && received < total) {
                 if (debtSection) debtSection.classList.remove('hidden');
                 const debtTitle = document.getElementById('debtSectionTitle');
-                if (debtTitle) debtTitle.innerHTML = '<i class="fas fa-user-clock text-amber-600"></i> Partial Payment Debtor Info (Required)';
+                if (debtTitle) {
+                    debtTitle.innerHTML = received === 0
+                        ? '<i class="fas fa-hand-holding-dollar text-amber-600"></i> Unpaid / Debt Order (KES 0 Paid) — Customer Info (Required)'
+                        : '<i class="fas fa-user-clock text-amber-600"></i> Partial Payment Debtor Info (Required)';
+                }
             } else if (paymentMethod !== 'debt') {
                 if (debtSection) debtSection.classList.add('hidden');
             }
@@ -3010,8 +3069,10 @@
 
         function checkSplitFields() {
             const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
-            const cash = parseFloat(document.getElementById('splitCash').value) || 0;
-            const mobile = parseFloat(document.getElementById('splitMobile').value) || 0;
+            const rawCash = document.getElementById('splitCash').value;
+            const rawMobile = document.getElementById('splitMobile').value;
+            const cash = parseFloat(rawCash) || 0;
+            const mobile = parseFloat(rawMobile) || 0;
             const combined = cash + mobile;
             const balance = combined - total;
 
@@ -3023,12 +3084,16 @@
                 balanceEl.style.color = balance < 0 ? '#dc2626' : '#059669';
             }
 
-            // Show debt section if combined payment is less than total
+            // Show debt section if combined payment is less than total (including zero payment)
             const debtSection = document.getElementById('debtSection');
-            if (combined < total && combined > 0) {
+            if ((rawCash !== '' || rawMobile !== '') && combined < total) {
                 if (debtSection) debtSection.classList.remove('hidden');
                 const debtTitle = document.getElementById('debtSectionTitle');
-                if (debtTitle) debtTitle.innerHTML = '<i class="fas fa-user-clock text-amber-600"></i> Partial Payment Debtor Info (Required)';
+                if (debtTitle) {
+                    debtTitle.innerHTML = combined === 0
+                        ? '<i class="fas fa-hand-holding-dollar text-amber-600"></i> Unpaid / Debt Order (KES 0 Paid) — Customer Info (Required)'
+                        : '<i class="fas fa-user-clock text-amber-600"></i> Partial Payment Debtor Info (Required)';
+                }
             } else if (paymentMethod !== 'debt') {
                 if (debtSection) debtSection.classList.add('hidden');
             }
@@ -3049,12 +3114,14 @@
             }
 
             if (paymentMethod === 'cash') {
-                const received = parseFloat(document.getElementById('cashReceived')?.value) || 0;
-                if (received <= 0) {
+                const rawCash = document.getElementById('cashReceived')?.value;
+                if (rawCash === '') {
                     completeBtn.disabled = true;
                     return;
                 }
+                const received = parseFloat(rawCash) || 0;
                 if (received < total) {
+                    // Valid debt order (including 0 received) if customer info is provided
                     const name = document.getElementById('debtCustomerName')?.value.trim();
                     const phone = document.getElementById('debtCustomerPhone')?.value.trim();
                     completeBtn.disabled = (!name || !phone);
@@ -3065,14 +3132,17 @@
             }
 
             if (paymentMethod === 'split') {
-                const cash = parseFloat(document.getElementById('splitCash')?.value) || 0;
-                const mobile = parseFloat(document.getElementById('splitMobile')?.value) || 0;
-                const combined = cash + mobile;
-                if (combined <= 0) {
+                const rawCash = document.getElementById('splitCash')?.value;
+                const rawMobile = document.getElementById('splitMobile')?.value;
+                if (rawCash === '' && rawMobile === '') {
                     completeBtn.disabled = true;
                     return;
                 }
+                const cash = parseFloat(rawCash) || 0;
+                const mobile = parseFloat(rawMobile) || 0;
+                const combined = cash + mobile;
                 if (combined < total) {
+                    // Valid debt order (including 0 combined) if customer info is provided
                     const name = document.getElementById('debtCustomerName')?.value.trim();
                     const phone = document.getElementById('debtCustomerPhone')?.value.trim();
                     completeBtn.disabled = (!name || !phone);
@@ -3086,6 +3156,7 @@
                 const rawMpesa = document.getElementById('mpesaReceived')?.value;
                 const received = rawMpesa !== '' ? (parseFloat(rawMpesa) || 0) : total;
                 if (rawMpesa !== '' && received < total) {
+                    // Valid debt order (including 0 received) if customer info is provided
                     const name = document.getElementById('debtCustomerName')?.value.trim();
                     const phone = document.getElementById('debtCustomerPhone')?.value.trim();
                     completeBtn.disabled = (!name || !phone);
@@ -4709,15 +4780,179 @@
             }
         });
 
-        // ===== Barcode Scanner =====
+        // ===== Barcode Scanner Engine (v1.0.4 - Camera & Hardware Handheld Support) =====
+        let posHtml5QrCode = null;
+        let posScannerRunning = false;
+        let posAvailableCameras = [];
+        let posSelectedCameraId = null;
+        let posLastScannedCode = null;
+        let posScanCooldown = false;
         let globalBarcodeBuffer = '';
         let globalBarcodeTimer = null;
 
-        function openBarcodeScanner() {
-            document.getElementById('barcodeInput').value = '';
-            document.getElementById('barcodeResult').innerHTML = '<i class="fas fa-wifi text-2xl mb-2 block"></i>Waiting for scan input...';
+        function playBeepSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.12);
+                if (navigator.vibrate) navigator.vibrate(80);
+            } catch (_) {}
+        }
+
+        async function detectScannerDevices() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+                (window.innerWidth <= 768 && ('ontouchstart' in window || navigator.maxTouchPoints > 0));
+            const badge = document.getElementById('posScannerDeviceBadge');
+            const select = document.getElementById('posCameraSelect');
+            const hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+            if (badge) {
+                badge.textContent = isMobile ? 'Mobile Phone • Live Camera Scanner' : 'Desktop / PC • Camera & Handheld Scanner';
+            }
+
+            if (!hasMedia || typeof Html5Qrcode === 'undefined') {
+                switchPosScanMode('hardware');
+                if (badge) badge.textContent = 'Handheld USB / Bluetooth Scanner Mode';
+                return;
+            }
+
+            try {
+                const devices = await Html5Qrcode.getCameras();
+                posAvailableCameras = devices || [];
+                if (select && posAvailableCameras.length > 0) {
+                    select.innerHTML = '<option value="">Auto Select (Best Camera)</option>' +
+                        posAvailableCameras.map(c => `<option value="${c.id}">${c.label || 'Camera ' + c.id}</option>`).join('');
+                }
+            } catch (err) {
+                console.warn('Camera enumeration note:', err);
+            }
+        }
+
+        async function openBarcodeScanner() {
+            const input = document.getElementById('barcodeInput');
+            if (input) input.value = '';
+            const resultEl = document.getElementById('barcodeResult');
+            if (resultEl) resultEl.innerHTML = '<i class="fas fa-radar text-lg mb-1 block text-emerald-500 animate-pulse"></i>Point camera at barcode or scan with device';
+
             openModal('barcodeScannerModal');
-            setTimeout(() => document.getElementById('barcodeInput')?.focus(), 200);
+            await detectScannerDevices();
+
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof Html5Qrcode !== 'undefined') {
+                switchPosScanMode('camera');
+            } else {
+                switchPosScanMode('hardware');
+            }
+        }
+
+        function switchPosScanMode(mode) {
+            const camBtn = document.getElementById('posScanModeCamera');
+            const hardBtn = document.getElementById('posScanModeHardware');
+            const camBox = document.getElementById('posCameraContainer');
+            const hardBox = document.getElementById('posHardwareContainer');
+
+            if (mode === 'camera') {
+                camBtn?.classList.add('bg-white', 'dark:bg-neutral-700', 'text-neutral-900', 'dark:text-white', 'shadow-sm', 'font-semibold');
+                camBtn?.classList.remove('text-neutral-600', 'dark:text-neutral-400');
+                hardBtn?.classList.remove('bg-white', 'dark:bg-neutral-700', 'text-neutral-900', 'dark:text-white', 'shadow-sm', 'font-semibold');
+                hardBtn?.classList.add('text-neutral-600', 'dark:text-neutral-400');
+                camBox?.classList.remove('hidden');
+                hardBox?.classList.add('hidden');
+                startPosCameraScanner();
+            } else {
+                hardBtn?.classList.add('bg-white', 'dark:bg-neutral-700', 'text-neutral-900', 'dark:text-white', 'shadow-sm', 'font-semibold');
+                hardBtn?.classList.remove('text-neutral-600', 'dark:text-neutral-400');
+                camBtn?.classList.remove('bg-white', 'dark:bg-neutral-700', 'text-neutral-900', 'dark:text-white', 'shadow-sm', 'font-semibold');
+                camBtn?.classList.add('text-neutral-600', 'dark:text-neutral-400');
+                camBox?.classList.add('hidden');
+                hardBox?.classList.remove('hidden');
+                stopPosCameraScanner();
+                setTimeout(() => document.getElementById('barcodeInput')?.focus(), 150);
+            }
+        }
+
+        async function startPosCameraScanner(cameraId) {
+            if (typeof Html5Qrcode === 'undefined') return;
+            const readerEl = document.getElementById('posCameraReader');
+            if (!readerEl) return;
+
+            if (posScannerRunning) {
+                await stopPosCameraScanner();
+            }
+
+            try {
+                posHtml5QrCode = new Html5Qrcode('posCameraReader');
+                const config = {
+                    fps: 15,
+                    qrbox: (viewfinderWidth, viewfinderHeight) => {
+                        const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+                        return {
+                            width: Math.floor(minEdge * 0.8),
+                            height: Math.floor(minEdge * 0.5)
+                        };
+                    },
+                    aspectRatio: 1.333333
+                };
+
+                const cameraConfig = cameraId
+                    ? { deviceId: { exact: cameraId } }
+                    : { facingMode: 'environment' };
+
+                await posHtml5QrCode.start(
+                    cameraConfig,
+                    config,
+                    (decodedText) => handleBarcodeScanned(decodedText),
+                    () => {}
+                );
+                posScannerRunning = true;
+            } catch (err) {
+                console.warn('Camera scanner warning:', err);
+                const resultEl = document.getElementById('barcodeResult');
+                if (resultEl) {
+                    resultEl.innerHTML = `<span class="text-amber-500"><i class="fas fa-exclamation-triangle mr-1"></i>Camera unavailable (${err.message || 'permission required'}). Using handheld/keyboard mode.</span>`;
+                }
+                switchPosScanMode('hardware');
+            }
+        }
+
+        async function stopPosCameraScanner() {
+            if (posHtml5QrCode && posScannerRunning) {
+                try {
+                    await posHtml5QrCode.stop();
+                    posHtml5QrCode.clear();
+                } catch (_) {}
+                posScannerRunning = false;
+            }
+        }
+
+        function closeBarcodeScannerModal() {
+            stopPosCameraScanner();
+            closeModal('barcodeScannerModal');
+        }
+
+        function onPosCameraDeviceChange(cameraId) {
+            posSelectedCameraId = cameraId;
+            startPosCameraScanner(cameraId);
+        }
+
+        function handleBarcodeScanned(rawCode) {
+            if (!rawCode || posScanCooldown) return;
+            const code = String(rawCode).trim().toUpperCase();
+            if (code === posLastScannedCode && posScanCooldown) return;
+
+            posScanCooldown = true;
+            posLastScannedCode = code;
+            setTimeout(() => { posScanCooldown = false; }, 1400);
+
+            playBeepSound();
+            processBarcodeMatch(code);
         }
 
         function onBarcodeInput(val) {
@@ -4725,40 +4960,59 @@
             clearTimeout(globalBarcodeTimer);
             globalBarcodeTimer = setTimeout(() => {
                 const barcode = val.trim().toUpperCase();
-                const match = products.find(p => (p.sku || '').toUpperCase() === barcode || (p.barcode || '').toUpperCase() === barcode || String(p.id) === barcode);
-                const resultEl = document.getElementById('barcodeResult');
-                const continuous = document.getElementById('barcodeContinuousMode')?.checked;
-                if (match) {
-                    if (continuous) {
-                        // Auto-add and clear for rapid scanning
-                        addToCart(match.id);
-                        showToast(`${match.name} added to cart`, 'success');
-                        document.getElementById('barcodeInput').value = '';
-                        resultEl.innerHTML = `<div class="p-3 rounded-xl text-center" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2)">
-                            <i class="fas fa-check-circle text-2xl mb-1 block" style="color:#059669"></i>
-                            <p class="text-sm font-semibold text-emerald-700 dark:text-emerald-400">${match.name} added!</p>
-                            <p class="text-xs text-neutral-500 mt-1">Ready for next scan...</p>
-                        </div>`;
-                        setTimeout(() => {
-                            if (document.getElementById('barcodeScannerModal')?.classList.contains('active')) {
-                                resultEl.innerHTML = '<i class="fas fa-wifi text-2xl mb-2 block"></i>Waiting for scan input...';
-                                document.getElementById('barcodeInput')?.focus();
-                            }
-                        }, 1200);
-                    } else {
-                        resultEl.innerHTML = `<div class="p-3 rounded-xl text-left" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2)">
-                            <p class="text-sm font-semibold text-emerald-700 dark:text-emerald-400">${match.name}</p>
-                            <p class="text-xs text-neutral-500 mt-1">${CURRENCY} ${Number(match.selling_price).toLocaleString()} &middot; Stock: ${match.current_stock ?? match.stock_quantity ?? 0}</p>
-                            <button onclick="addToCart(${match.id});closeModal('barcodeScannerModal');showToast('${match.name.replace(/'/g, "\\'")} added to cart','success')" class="mt-2 px-4 py-2 bg-emerald-600 text-white text-sm rounded-lg font-medium w-full">Add to Cart</button>
-                        </div>`;
-                    }
-                } else {
-                    resultEl.innerHTML = `<div class="p-3 rounded-xl" style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2)">
-                        <p class="text-sm text-red-600"><i class="fas fa-exclamation-circle mr-2"></i>No product found for: <strong>${barcode}</strong></p>
-                        <p class="text-xs text-neutral-400 mt-1">Check SKU or barcode and try again.</p>
-                    </div>`;
-                }
+                processBarcodeMatch(barcode);
             }, 300);
+        }
+
+        function processBarcodeMatch(barcode) {
+            const match = products.find(p =>
+                (p.barcode || '').toUpperCase() === barcode ||
+                (p.sku || '').toUpperCase() === barcode ||
+                String(p.id) === barcode
+            );
+
+            const resultEl = document.getElementById('barcodeResult');
+            const continuous = document.getElementById('barcodeContinuousMode')?.checked;
+
+            if (match) {
+                addToCart(match.id);
+                showToast(`${match.name} added to cart`, 'success');
+
+                const inputEl = document.getElementById('barcodeInput');
+                if (inputEl) inputEl.value = '';
+
+                if (resultEl) {
+                    resultEl.innerHTML = `
+                        <div class="p-3 rounded-xl text-center bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+                            <i class="fas fa-check-circle text-2xl mb-1 text-emerald-600"></i>
+                            <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300">${match.name} added to cart!</p>
+                            <p class="text-[11px] text-neutral-500">${CURRENCY} ${Number(match.selling_price).toLocaleString()} &bull; Barcode: ${barcode}</p>
+                        </div>
+                    `;
+                }
+
+                if (!continuous) {
+                    setTimeout(() => {
+                        closeBarcodeScannerModal();
+                    }, 800);
+                } else {
+                    setTimeout(() => {
+                        if (document.getElementById('barcodeScannerModal')?.classList.contains('active')) {
+                            if (resultEl) resultEl.innerHTML = '<i class="fas fa-radar text-lg mb-1 block text-emerald-500 animate-pulse"></i>Ready for next scan...';
+                        }
+                    }, 1200);
+                }
+            } else {
+                if (resultEl) {
+                    resultEl.innerHTML = `
+                        <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300">
+                            <i class="fas fa-exclamation-circle text-lg mb-1 block"></i>
+                            <p class="font-semibold text-xs">No product found for barcode: <strong>${barcode}</strong></p>
+                            <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">Check product tag or add barcode in Inventory.</p>
+                        </div>
+                    `;
+                }
+            }
         }
 
         // Global barcode mode (always-on listener for USB/Bluetooth scanners)

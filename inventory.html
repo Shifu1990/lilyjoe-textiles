@@ -17,6 +17,9 @@
     <link rel="icon" type="image/png" sizes="192x192" href="public/icon-192x192.png">
     <link rel="apple-touch-icon" href="public/apple-icon.png">
     <script src="config.js"></script>
+    <!-- Barcode scanning & rendering libraries (v1.0.4) -->
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script>
@@ -528,6 +531,82 @@
         input[type="checkbox"]:checked, input[type="radio"]:checked {
             accent-color: var(--accent) !important;
         }
+
+        /* Printable Barcode Label Styles (v1.0.4) */
+        .barcode-label-card {
+            background: #ffffff;
+            border: 1px dashed rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            transition: border-color 0.2s;
+        }
+        .barcode-label-card.selected {
+            border-color: #059669;
+            box-shadow: 0 0 0 1px #059669;
+        }
+        .barcode-label-card svg {
+            max-width: 100%;
+            height: 38px;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #barcodeLabelsModal, #barcodeLabelsModal * {
+                visibility: visible !important;
+            }
+            #barcodeLabelsModal {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                z-index: 999999 !important;
+                overflow: visible !important;
+            }
+            #barcodeLabelsModal .modal-content {
+                max-width: 100% !important;
+                max-height: none !important;
+                padding: 10mm !important;
+                margin: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #barcodePrintSheet {
+                display: grid !important;
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 12px !important;
+                max-height: none !important;
+                overflow: visible !important;
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+            .barcode-label-card {
+                border: 1px dashed #666 !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 8px !important;
+            }
+            .barcode-label-card svg {
+                max-width: 100% !important;
+                height: 42px !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen">
@@ -554,7 +633,7 @@
                     </div>
                     <div class="ml-3 hidden sm:block">
                         <h1 class="text-sm font-semibold text-white">LilyJoe Textiles Inventory</h1>
-                        <p class="text-xs text-neutral-400">Stock Management &bull; <span class="text-emerald-400 font-semibold">v1.0.3</span></p>
+                        <p class="text-xs text-neutral-400">Stock Management</p>
                     </div>
                 </div>
 
@@ -755,6 +834,14 @@
                             </div>
                         </div>
 
+                        <button onclick="openInvBarcodeScanner()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors" title="Scan Product Barcode">
+                            <i class="fas fa-barcode text-xs"></i>
+                            <span class="hidden sm:inline">Scan</span>
+                        </button>
+                        <button onclick="openBarcodeLabelsModal()" class="px-3 py-2 border border-neutral-300 dark:border-neutral-600 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors" title="Print & Download Barcode Tags">
+                            <i class="fas fa-print text-xs text-neutral-500"></i>
+                            <span class="hidden sm:inline">Labels</span>
+                        </button>
                         <button onclick="openModal('addProductModal')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors">
                             <i class="fas fa-plus text-xs"></i>
                             <span>Add Product</span>
@@ -828,30 +915,201 @@
         </main>
     </div>
 
-    <!-- Add Product Modal -->
-    <!-- Inventory Barcode Scanner Modal -->
-    <div id="invBarcodeScannerModal" class="modal" onclick="if(event.target===this)closeModal('invBarcodeScannerModal')">
-        <div class="modal-content w-full max-w-md p-6 m-4">
+    <!-- ============ INVENTORY BARCODE SCANNER MODAL (v1.0.4) ============ -->
+    <div id="invBarcodeScannerModal" class="modal" onclick="if(event.target===this)closeInvBarcodeScannerModal()">
+        <div class="modal-content w-full max-w-lg p-6 m-4" style="max-height:92vh;overflow-y:auto">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100"><i class="fas fa-barcode mr-2" style="color:#059669"></i>Barcode Scanner</h3>
-                <button onclick="closeModal('invBarcodeScannerModal')" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500"><i class="fas fa-times"></i></button>
-            </div>
-            <p class="text-sm text-neutral-500 mb-3">Scan a barcode or enter SKU to look up inventory details. Works with USB and Bluetooth scanners.</p>
-            <!-- Quick actions toggle -->
-            <label class="flex items-center justify-between p-3 bg-neutral-50 dark:bg-neutral-800 rounded-xl mb-4 cursor-pointer">
-                <div>
-                    <p class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Quick Edit Mode</p>
-                    <p class="text-xs text-neutral-400">Auto-open edit modal when product is found</p>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i class="fas fa-barcode"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-neutral-900 dark:text-neutral-100">Barcode Scanner</h3>
+                        <p class="text-xs text-neutral-500 dark:text-neutral-400">Scan product barcodes via camera or handheld scanner</p>
+                    </div>
                 </div>
-                <input type="checkbox" id="invBarcodeQuickEdit" class="w-5 h-5 accent-emerald-600">
-            </label>
-            <div class="relative mb-4">
-                <i class="fas fa-barcode absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400"></i>
-                <input type="text" id="invBarcodeInput" class="input-field pl-11 text-lg tracking-widest uppercase" placeholder="Scan or type SKU / barcode..." oninput="onInvBarcodeInput(this.value)" autofocus>
+                <button onclick="closeInvBarcodeScannerModal()" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500"><i class="fas fa-times"></i></button>
             </div>
-            <div id="invBarcodeResult" class="text-center text-neutral-400 text-sm py-3">
-                <i class="fas fa-wifi text-2xl mb-2 block"></i>
-                Waiting for scan input...
+
+            <!-- Mode Switcher: Camera Scanner vs Manual/Hardware Input -->
+            <div class="flex items-center gap-2 p-1 bg-neutral-100 dark:bg-neutral-800 rounded-xl mb-3">
+                <button type="button" id="invScanModeCamera" onclick="switchInvScanMode('camera')" class="flex-1 py-1.5 px-3 text-xs font-semibold rounded-lg transition-all bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-sm flex items-center justify-center gap-1.5">
+                    <i class="fas fa-camera text-emerald-500"></i>
+                    <span>Device Camera</span>
+                </button>
+                <button type="button" id="invScanModeHardware" onclick="switchInvScanMode('hardware')" class="flex-1 py-1.5 px-3 text-xs font-semibold rounded-lg transition-all text-neutral-500 hover:text-neutral-900 dark:hover:text-white flex items-center justify-center gap-1.5">
+                    <i class="fas fa-keyboard text-neutral-400"></i>
+                    <span>Handheld / USB</span>
+                </button>
+            </div>
+
+            <!-- Camera Scanner View -->
+            <div id="invCameraScannerSection">
+                <div class="mb-3 flex items-center gap-2">
+                    <label class="text-xs text-neutral-500 dark:text-neutral-400 shrink-0 font-medium">Camera:</label>
+                    <select id="invCameraDeviceSelect" class="flex-1 input-field text-xs py-1.5" onchange="onInvCameraDeviceChange(this.value)">
+                        <option value="">Detecting cameras...</option>
+                    </select>
+                    <button type="button" onclick="detectInvScannerDevices()" class="px-2.5 py-1.5 border border-neutral-200 dark:border-neutral-700 rounded-lg text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800" title="Refresh cameras">
+                        <i class="fas fa-arrows-rotate"></i>
+                    </button>
+                </div>
+
+                <div class="relative bg-black rounded-xl overflow-hidden mb-3" style="min-height: 240px;">
+                    <div id="invCameraReader" class="w-full h-full"></div>
+                    <div id="invCameraOverlay" class="absolute inset-0 pointer-events-none flex flex-col items-center justify-center">
+                        <div class="w-48 h-36 border-2 border-emerald-500 rounded-lg shadow-lg relative animate-pulse">
+                            <span class="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-emerald-400"></span>
+                            <span class="absolute -top-1 -right-1 w-3 h-3 border-t-2 border-r-2 border-emerald-400"></span>
+                            <span class="absolute -bottom-1 -left-1 w-3 h-3 border-b-2 border-l-2 border-emerald-400"></span>
+                            <span class="absolute -bottom-1 -right-1 w-3 h-3 border-b-2 border-r-2 border-emerald-400"></span>
+                        </div>
+                        <p class="text-[11px] text-white/90 bg-black/50 px-2 py-0.5 rounded mt-3 backdrop-blur-sm">Align product barcode inside frame</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 mb-2">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="invScanContinuous" class="w-3.5 h-3.5 accent-emerald-600">
+                        <span>Continuous scan</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="invScanSound" class="w-3.5 h-3.5 accent-emerald-600" checked>
+                        <span>Beep sound</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Handheld / Manual Input Section -->
+            <div id="invHardwareScannerSection" class="hidden">
+                <div class="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 mb-3 text-xs text-neutral-500 dark:text-neutral-400">
+                    <div class="flex items-center gap-2 mb-1 text-neutral-800 dark:text-neutral-200 font-semibold">
+                        <i class="fas fa-barcode text-emerald-500"></i>
+                        <span>Hardware Barcode Scanner Active</span>
+                    </div>
+                    Plug in any handheld USB or Bluetooth scanner. It types like a keyboard automatically.
+                </div>
+            </div>
+
+            <div class="relative mb-3">
+                <i class="fas fa-barcode absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-sm"></i>
+                <input type="text" id="invBarcodeInput" class="input-field pl-9 text-sm tracking-wider uppercase font-mono" placeholder="Scan or enter barcode / SKU..." oninput="onInvBarcodeInput(this.value)" autofocus>
+            </div>
+
+            <div id="invBarcodeResult" class="text-center text-neutral-400 text-xs py-2 min-h-[60px] flex items-center justify-center">
+                <span><i class="fas fa-camera text-base mr-1.5 align-middle"></i>Point camera at a barcode to scan</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ PRODUCT DETAILS MODAL (v1.0.4) ============ -->
+    <div id="viewProductModal" class="modal" onclick="if(event.target===this)closeModal('viewProductModal')">
+        <div class="modal-content w-full max-w-lg p-6 m-4" style="max-height:92vh;overflow-y:auto">
+            <div class="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-700 mb-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-neutral-900 dark:text-neutral-100" id="viewProductName">Product Details</h3>
+                        <p class="text-xs text-neutral-500" id="viewProductCategory">Category</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('viewProductModal')" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex gap-4 items-start">
+                    <div id="viewProductImage" class="w-24 h-24 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 flex items-center justify-center overflow-hidden shrink-0">
+                        <i class="fas fa-box text-3xl text-neutral-400"></i>
+                    </div>
+                    <div class="flex-1 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-neutral-400">Selling Price</span>
+                            <span class="text-base font-bold text-emerald-600 dark:text-emerald-400" id="viewProductPrice">KES 0.00</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-neutral-400">Cost Price</span>
+                            <span class="font-medium text-neutral-700 dark:text-neutral-300" id="viewProductCost">KES 0.00</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-neutral-400">Stock Available</span>
+                            <span class="font-semibold" id="viewProductStock">0 in stock</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-neutral-400">Low Stock Alert</span>
+                            <span class="text-neutral-600 dark:text-neutral-400" id="viewProductLowStock">10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barcode & SKU preview section -->
+                <div class="p-3 bg-neutral-50 dark:bg-neutral-800/60 rounded-xl border border-neutral-200 dark:border-neutral-700 flex flex-col items-center">
+                    <p class="text-[10px] uppercase font-bold text-neutral-400 tracking-wider mb-1">Product Barcode Tag</p>
+                    <svg id="viewProductBarcodeSvg" class="max-w-full"></svg>
+                    <div class="flex items-center justify-between w-full mt-2 text-xs pt-2 border-t border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-400">
+                        <span>SKU: <strong class="font-mono text-neutral-900 dark:text-neutral-100" id="viewProductSku">-</strong></span>
+                        <span>Tag: <strong class="font-mono text-neutral-900 dark:text-neutral-100" id="viewProductBarcodeText">-</strong></span>
+                    </div>
+                </div>
+
+                <div id="viewProductVariants" class="text-xs space-y-1 text-neutral-600 dark:text-neutral-300"></div>
+
+                <div class="flex gap-2 pt-2 border-t border-neutral-200 dark:border-neutral-700">
+                    <button type="button" id="viewProductEditBtn" class="flex-1 py-2 px-3 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                        <i class="fas fa-pen"></i><span>Edit Product</span>
+                    </button>
+                    <button type="button" id="viewProductStockBtn" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                        <i class="fas fa-boxes"></i><span>Adjust Stock</span>
+                    </button>
+                    <button type="button" id="viewProductPrintBtn" class="py-2 px-3 border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition" title="Print this Barcode">
+                        <i class="fas fa-print"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ BARCODE LABELS PRINTABLE MODAL (v1.0.4) ============ -->
+    <div id="barcodeLabelsModal" class="modal" onclick="if(event.target===this)closeModal('barcodeLabelsModal')">
+        <div class="modal-content w-full max-w-4xl p-6 m-4" style="max-height:92vh;overflow-y:auto">
+            <div class="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-700 mb-4 no-print">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i class="fas fa-barcode"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-neutral-900 dark:text-neutral-100">Product Barcode Tags &amp; Labels</h3>
+                        <p class="text-xs text-neutral-500">Print or download generated barcode tags for inventory products</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('barcodeLabelsModal')" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center text-neutral-500"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Toolbar Controls (Hidden during print) -->
+            <div class="space-y-3 mb-4 no-print">
+                <div class="flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
+                    <div class="relative flex-1">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 text-xs"></i>
+                        <input type="text" id="barcodeLabelSearch" oninput="filterBarcodeLabels()" class="input-field pl-8 text-xs py-1.5" placeholder="Filter by product name, category, or barcode...">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleSelectAllBarcodes(true)" class="px-2.5 py-1.5 border border-neutral-200 dark:border-neutral-700 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-medium">Select All</button>
+                        <button type="button" onclick="toggleSelectAllBarcodes(false)" class="px-2.5 py-1.5 border border-neutral-200 dark:border-neutral-700 rounded-lg text-xs text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 font-medium">Clear</button>
+                        <button type="button" onclick="printBarcodeLabels()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                            <i class="fas fa-print"></i><span>Print Selected</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-xs text-neutral-500 px-1">
+                    <span id="barcodeLabelCount">0 products selected</span>
+                    <span class="text-[11px] text-neutral-400">Fits thermal rolls or A4 label sheets</span>
+                </div>
+            </div>
+
+            <!-- Printable Sheet Area -->
+            <div id="barcodePrintSheet" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 p-2 bg-neutral-50 dark:bg-neutral-800/40 rounded-xl border border-neutral-200 dark:border-neutral-700 max-h-[60vh] overflow-y-auto">
+                <!-- Dynamically rendered barcode label cards -->
             </div>
         </div>
     </div>
@@ -978,6 +1236,22 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">SKU <span class="text-xs text-neutral-400 font-normal">(Auto if empty)</span></label>
+                        <div class="flex gap-2">
+                            <input type="text" id="productSku" class="input-field uppercase font-mono text-xs" placeholder="e.g. LJT-SKU-1001">
+                            <button type="button" onclick="generateAutoSku('productSku')" class="px-2.5 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0" title="Generate SKU"><i class="fas fa-magic"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Barcode Tag <span class="text-xs text-neutral-400 font-normal">(Auto if empty)</span></label>
+                        <div class="flex gap-2">
+                            <input type="text" id="productBarcode" class="input-field uppercase font-mono text-xs" placeholder="Auto-generated barcode">
+                            <button type="button" onclick="generateAutoBarcode('productBarcode')" class="px-2.5 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0" title="Generate Barcode"><i class="fas fa-barcode"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div>
                         <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Category *</label>
                         <select id="productCategory" class="input-field" required></select>
                     </div>
@@ -1077,6 +1351,22 @@
                 <div>
                     <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Product Name *</label>
                     <input type="text" id="editProductName" class="input-field" required>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">SKU</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="editProductSku" class="input-field uppercase font-mono text-xs" placeholder="e.g. LJT-SKU-1001">
+                            <button type="button" onclick="generateAutoSku('editProductSku')" class="px-2.5 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0" title="Generate SKU"><i class="fas fa-magic"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">Barcode Tag</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="editProductBarcode" class="input-field uppercase font-mono text-xs" placeholder="Barcode tag">
+                            <button type="button" onclick="generateAutoBarcode('editProductBarcode')" class="px-2.5 py-1.5 border border-neutral-300 dark:border-neutral-600 rounded-lg text-xs font-semibold text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0" title="Generate Barcode"><i class="fas fa-barcode"></i></button>
+                        </div>
+                    </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
@@ -2662,32 +2952,31 @@
             document.getElementById(inputId).value = el.dataset.icon;
         }
 
-        function handleImageUpload(input, previewId, dataId) {
+        async function handleImageUpload(input, previewId, dataId) {
             const file = input.files[0];
             if (!file) return;
             
-            if (file.size > 2 * 1024 * 1024) {
-                showToast('Image must be less than 2MB', 'error');
-                return;
-            }
-            
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const preview = document.getElementById(previewId);
-                if (!preview) {
-                    console.error('Preview element not found:', previewId);
-                    showToast('Preview element not found', 'error');
-                    return;
+            try {
+                let imageData;
+                if (window.LILYJOE_CONFIG && typeof window.LILYJOE_CONFIG.compressImage === 'function') {
+                    imageData = await window.LILYJOE_CONFIG.compressImage(file, 800, 0.82);
+                } else {
+                    imageData = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = e => resolve(e.target.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
                 }
                 
-                const imageData = e.target.result;
-                preview.innerHTML = `<img src="${imageData}" class="w-full h-32 object-cover rounded-lg" alt="Product image">`;
+                const preview = document.getElementById(previewId);
+                if (preview) {
+                    preview.innerHTML = `<img src="${imageData}" class="w-full h-32 object-cover rounded-lg" alt="Product image">`;
+                }
                 
                 const dataInput = document.getElementById(dataId);
                 if (dataInput) {
                     dataInput.value = imageData;
-                } else {
-                    console.error('Data input element not found:', dataId);
                 }
                 
                 try {
@@ -2698,11 +2987,10 @@
                 } catch (err) {
                     console.warn('Could not add has-image class:', err);
                 }
-            };
-            reader.onerror = () => {
-                showToast('Error reading image file', 'error');
-            };
-            reader.readAsDataURL(file);
+            } catch (err) {
+                console.error('Image compression/upload error:', err);
+                showToast('Error processing image', 'error');
+            }
         }
 
         // ===== Multi-unit of sale UI =====
@@ -2802,6 +3090,8 @@
             
             const data = {
                 name: document.getElementById('productName').value.trim(),
+                sku: document.getElementById('productSku')?.value.trim() || '',
+                barcode: document.getElementById('productBarcode')?.value.trim() || '',
                 category_id: parseInt(categoryId),
                 unit_id: parseInt(unitId),
                 cost_price: parseFloat(document.getElementById('productCost').value) || 0,
@@ -2867,6 +3157,8 @@
             
             document.getElementById('editProductId').value = id;
             document.getElementById('editProductName').value = product.name;
+            if (document.getElementById('editProductSku')) document.getElementById('editProductSku').value = product.sku || '';
+            if (document.getElementById('editProductBarcode')) document.getElementById('editProductBarcode').value = product.barcode || '';
             document.getElementById('editProductCategory').value = product.category_id;
             document.getElementById('editProductUnit').value = product.unit_id;
             document.getElementById('editProductCost').value = product.cost_price;
@@ -2964,6 +3256,8 @@
             const data = {
                 id: parseInt(id),
                 name: document.getElementById('editProductName').value.trim(),
+                sku: document.getElementById('editProductSku')?.value.trim() || '',
+                barcode: document.getElementById('editProductBarcode')?.value.trim() || '',
                 category_id: parseInt(categoryId),
                 unit_id: parseInt(unitId),
                 cost_price: parseFloat(document.getElementById('editProductCost').value) || 0,
@@ -3522,6 +3816,8 @@
                 document.getElementById('editUnitForm').reset();
             } else if (id === 'stockModal') {
                 document.getElementById('stockForm').reset();
+            } else if (id === 'invBarcodeScannerModal') {
+                stopInvCameraScanner();
             }
         }
 
@@ -3607,54 +3903,468 @@
             }, duration);
         }
 
-        // ===== Inventory Barcode Scanner =====
+        // ===== Auto SKU & Barcode Generator Helpers (v1.0.4) =====
+        function generateAutoSku(targetId) {
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            const rand = Math.floor(1000 + Math.random() * 9000);
+            el.value = `LJT-SKU-${rand}`;
+        }
+
+        function generateAutoBarcode(targetId) {
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            const hex = Math.random().toString(36).substring(2, 10).toUpperCase();
+            el.value = `LJT${hex}`;
+        }
+
+        // ===== Inventory Barcode Scanner (Device-Adaptive: Mobile Camera & Desktop Connected Scanner) =====
+        let invHtml5QrCode = null;
+        let invScannerRunning = false;
+        let invAvailableCameras = [];
+        let invSelectedCameraId = null;
+        let invLastScannedCode = null;
+        let invScanCooldown = false;
         let invBarcodeTimer = null;
 
-        function openInvBarcodeScanner() {
+        function playInvScanBeep() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.12);
+            } catch (_) {}
+        }
+
+        async function detectInvScannerDevices() {
+            const select = document.getElementById('invCameraDeviceSelect');
+            const hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+            if (!hasMedia || typeof Html5Qrcode === 'undefined') {
+                switchInvScanMode('hardware');
+                return;
+            }
+
+            try {
+                const devices = await Html5Qrcode.getCameras();
+                invAvailableCameras = devices || [];
+                if (select && invAvailableCameras.length > 0) {
+                    select.innerHTML = '<option value="">Auto Select (Best Camera)</option>' +
+                        invAvailableCameras.map(c => `<option value="${c.id}">${c.label || 'Camera ' + c.id}</option>`).join('');
+                } else if (select) {
+                    select.innerHTML = '<option value="">Default Device Camera</option>';
+                }
+            } catch (err) {
+                console.warn('Could not enumerate video cameras:', err);
+                if (select) select.innerHTML = '<option value="">Default Camera</option>';
+            }
+        }
+
+        async function openInvBarcodeScanner() {
             const inp = document.getElementById('invBarcodeInput');
             if (inp) inp.value = '';
             const res = document.getElementById('invBarcodeResult');
-            if (res) res.innerHTML = '<i class="fas fa-wifi text-2xl mb-2 block"></i>Waiting for scan input...';
+            if (res) res.innerHTML = '<i class="fas fa-camera text-base mr-1.5 align-middle"></i>Point camera at a barcode to scan';
             openModal('invBarcodeScannerModal');
-            setTimeout(() => inp?.focus(), 200);
+            await detectInvScannerDevices();
+
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof Html5Qrcode !== 'undefined') {
+                switchInvScanMode('camera');
+            } else {
+                switchInvScanMode('hardware');
+            }
+        }
+
+        function switchInvScanMode(mode) {
+            const camBtn = document.getElementById('invScanModeCamera');
+            const hwBtn = document.getElementById('invScanModeHardware');
+            const camSec = document.getElementById('invCameraScannerSection');
+            const hwSec = document.getElementById('invHardwareScannerSection');
+            const inp = document.getElementById('invBarcodeInput');
+
+            if (mode === 'camera') {
+                camBtn?.classList.add('bg-white', 'dark:bg-neutral-700', 'text-neutral-900', 'dark:text-white', 'shadow-sm');
+                camBtn?.classList.remove('text-neutral-500');
+                hwBtn?.classList.remove('bg-white', 'dark:bg-neutral-700', 'text-neutral-900', 'dark:text-white', 'shadow-sm');
+                hwBtn?.classList.add('text-neutral-500');
+                camSec?.classList.remove('hidden');
+                hwSec?.classList.add('hidden');
+                startInvCameraScanner(invSelectedCameraId);
+            } else {
+                hwBtn?.classList.add('bg-white', 'dark:bg-neutral-700', 'text-neutral-900', 'dark:text-white', 'shadow-sm');
+                hwBtn?.classList.remove('text-neutral-500');
+                camBtn?.classList.remove('bg-white', 'dark:bg-neutral-700', 'text-neutral-900', 'dark:text-white', 'shadow-sm');
+                camBtn?.classList.add('text-neutral-500');
+                camSec?.classList.add('hidden');
+                hwSec?.classList.remove('hidden');
+                stopInvCameraScanner();
+                setTimeout(() => inp?.focus(), 150);
+            }
+        }
+
+        async function startInvCameraScanner(preferredCameraId) {
+            if (typeof Html5Qrcode === 'undefined') return;
+            const readerEl = document.getElementById('invCameraReader');
+            if (!readerEl) return;
+
+            if (invScannerRunning) {
+                await stopInvCameraScanner();
+            }
+
+            try {
+                invHtml5QrCode = new Html5Qrcode('invCameraReader');
+                const config = {
+                    fps: 15,
+                    qrbox: (viewfinderWidth, viewfinderHeight) => {
+                        const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+                        return {
+                            width: Math.floor(minEdge * 0.85),
+                            height: Math.floor(minEdge * 0.55)
+                        };
+                    },
+                    aspectRatio: 1.333
+                };
+
+                const cameraConfig = preferredCameraId ? { deviceId: { exact: preferredCameraId } } : { facingMode: 'environment' };
+
+                await invHtml5QrCode.start(
+                    cameraConfig,
+                    config,
+                    (decodedText) => handleInvBarcodeScanned(decodedText),
+                    () => {}
+                );
+                invScannerRunning = true;
+            } catch (err) {
+                console.warn('Camera scanner initialization failed:', err);
+                switchInvScanMode('hardware');
+            }
+        }
+
+        async function stopInvCameraScanner() {
+            if (invHtml5QrCode && invScannerRunning) {
+                try {
+                    await invHtml5QrCode.stop();
+                    invHtml5QrCode.clear();
+                } catch (_) {}
+                invScannerRunning = false;
+            }
+        }
+
+        function closeInvBarcodeScannerModal() {
+            stopInvCameraScanner();
+            closeModal('invBarcodeScannerModal');
+        }
+
+        function onInvCameraDeviceChange(cameraId) {
+            invSelectedCameraId = cameraId;
+            startInvCameraScanner(cameraId);
         }
 
         function onInvBarcodeInput(val) {
             if (!val) return;
             clearTimeout(invBarcodeTimer);
             invBarcodeTimer = setTimeout(() => {
-                const barcode = val.trim().toUpperCase();
-                const match = (products || []).find(p => (p.sku || '').toUpperCase() === barcode || (p.barcode || '').toUpperCase() === barcode || String(p.id) === barcode);
-                const resultEl = document.getElementById('invBarcodeResult');
-                const quickEdit = document.getElementById('invBarcodeQuickEdit')?.checked;
-                if (match) {
-                    const stock = match.stock_quantity ?? match.current_stock ?? 0;
-                    const isLow = stock <= (match.low_stock_threshold ?? match.minimum_stock ?? 10);
-                    const colorMeta = [match.description_color || match.color, match.description_size || match.measurement].filter(Boolean).join(' · ');
-                    if (quickEdit) {
-                        // Auto-open edit modal immediately
-                        closeModal('invBarcodeScannerModal');
-                        setTimeout(() => { openEditProduct(match.id); openModal('editProductModal'); }, 150);
-                        return;
-                    }
-                    resultEl.innerHTML = `<div class="p-3 rounded-xl text-left" style="background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2)">
-                        <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-100">${match.name}</p>
-                        ${colorMeta ? `<p class="text-xs font-medium mt-0.5" style="color:#059669">${colorMeta}</p>` : ''}
-                        <p class="text-xs text-neutral-500 mt-0.5">${match.category_name || 'N/A'} &middot; Stock: <span class="${isLow ? 'text-red-500 font-bold' : ''}">${stock}</span> ${isLow ? '<span class="text-red-500">(Low)</span>' : ''}</p>
-                        <p class="text-xs text-neutral-500 mt-0.5">Cost: ${CURRENCY} ${Number(match.cost_price||0).toLocaleString()} &middot; Selling: ${CURRENCY} ${Number(match.selling_price||0).toLocaleString()}</p>
-                        <div class="flex gap-2 mt-3">
-                            <button onclick="closeModal('invBarcodeScannerModal');setTimeout(()=>{openEditProduct(${match.id});openModal('editProductModal');},150)" class="flex-1 px-3 py-1.5 border border-neutral-300 dark:border-neutral-600 text-sm rounded-lg font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"><i class="fas fa-pen mr-1"></i>Edit</button>
-                            <button onclick="closeModal('invBarcodeScannerModal');setTimeout(()=>{openModal('stockModal');openStockModal(${match.id});},150)" class="flex-1 px-3 py-1.5 bg-emerald-600 text-white text-sm rounded-lg font-medium hover:bg-emerald-700"><i class="fas fa-boxes mr-1"></i>Stock</button>
-                        </div>
-                    </div>`;
-                } else {
-                    resultEl.innerHTML = `<div class="p-3 rounded-xl" style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2)">
-                        <p class="text-sm text-red-600"><i class="fas fa-exclamation-circle mr-2"></i>No product found for: <strong>${barcode}</strong></p>
-                        <p class="text-xs text-neutral-400 mt-1">Check SKU or barcode and try again.</p>
-                        <button onclick="closeModal('invBarcodeScannerModal');setTimeout(()=>openModal('addProductModal'),150)" class="mt-2 w-full px-3 py-1.5 border border-neutral-300 dark:border-neutral-600 text-sm rounded-lg text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"><i class="fas fa-plus mr-1"></i>Add New Product</button>
-                    </div>`;
-                }
+                handleInvBarcodeScanned(val.trim());
             }, 300);
+        }
+
+        function handleInvBarcodeScanned(decodedText) {
+            if (!decodedText) return;
+            const code = decodedText.trim();
+            if (invScanCooldown && invLastScannedCode === code) return;
+
+            invScanCooldown = true;
+            invLastScannedCode = code;
+            setTimeout(() => { invScanCooldown = false; }, 1200);
+
+            const soundEnabled = document.getElementById('invScanSound')?.checked ?? true;
+            if (soundEnabled) playInvScanBeep();
+
+            const inp = document.getElementById('invBarcodeInput');
+            if (inp) inp.value = code;
+
+            const barcodeUpper = code.toUpperCase();
+            const match = (products || []).find(p => 
+                (p.barcode || '').toUpperCase() === barcodeUpper ||
+                (p.sku || '').toUpperCase() === barcodeUpper ||
+                String(p.id) === barcodeUpper
+            );
+
+            const resultEl = document.getElementById('invBarcodeResult');
+            if (match) {
+                const stock = parseFloat(match.stock_quantity ?? match.current_stock ?? 0);
+                const threshold = parseFloat(match.low_stock_threshold ?? match.minimum_stock ?? 10);
+                const isOut = stock <= 0;
+                const isLow = stock <= threshold && !isOut;
+                const colorMeta = [match.description_color || match.color, match.description_size || match.measurement].filter(Boolean).join(' · ');
+                const rawImg = match.image_url || match.image;
+                const resolvedImg = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
+
+                if (resultEl) {
+                    resultEl.innerHTML = `
+                        <div class="p-3 rounded-xl text-left bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 w-full">
+                            <div class="flex items-start gap-3 mb-2">
+                                <div class="w-12 h-12 rounded-lg bg-neutral-200 dark:bg-neutral-800 shrink-0 overflow-hidden flex items-center justify-center">
+                                    ${resolvedImg ? `<img src="${resolvedImg}" class="w-full h-full object-cover">` : `<i class="fas fa-box text-neutral-400"></i>`}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-bold text-neutral-900 dark:text-neutral-100 truncate">${match.name}</p>
+                                    <p class="text-xs text-neutral-500">${match.category_name || 'Category'} · <span class="font-mono">${match.sku || 'No SKU'}</span></p>
+                                    ${colorMeta ? `<p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">${colorMeta}</p>` : ''}
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-sm font-bold text-neutral-900 dark:text-white">${CURRENCY} ${Number(match.selling_price || 0).toLocaleString()}</span>
+                                    <p class="text-[11px] ${isOut ? 'text-red-500 font-bold' : isLow ? 'text-amber-500 font-semibold' : 'text-emerald-600'}">${stock} in stock</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-emerald-200/60 dark:border-emerald-800/60">
+                                <button type="button" onclick="closeInvBarcodeScannerModal(); openViewProduct(${match.id})" class="px-2 py-1.5 border border-neutral-300 dark:border-neutral-600 text-xs font-semibold rounded-lg bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700 flex items-center justify-center gap-1 transition">
+                                    <i class="fas fa-eye text-[11px]"></i><span>View</span>
+                                </button>
+                                <button type="button" onclick="closeInvBarcodeScannerModal(); openEditProduct(${match.id}); openModal('editProductModal')" class="px-2 py-1.5 border border-neutral-300 dark:border-neutral-600 text-xs font-semibold rounded-lg bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700 flex items-center justify-center gap-1 transition">
+                                    <i class="fas fa-pen text-[11px]"></i><span>Edit</span>
+                                </button>
+                                <button type="button" onclick="closeInvBarcodeScannerModal(); openStockModal(${match.id}); openModal('stockModal')" class="px-2 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold rounded-lg text-white flex items-center justify-center gap-1 shadow-sm transition">
+                                    <i class="fas fa-boxes text-[11px]"></i><span>Stock</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                if (resultEl) {
+                    resultEl.innerHTML = `
+                        <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-left w-full">
+                            <p class="text-xs text-rose-600 dark:text-rose-400 font-semibold mb-1"><i class="fas fa-exclamation-circle mr-1"></i>No product found for barcode: <strong>${code}</strong></p>
+                            <button type="button" onclick="closeInvBarcodeScannerModal(); document.getElementById('productBarcode').value='${code}'; openModal('addProductModal')" class="mt-2 w-full py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-1.5 shadow-sm">
+                                <i class="fas fa-plus text-xs"></i><span>Create New Product with this Barcode</span>
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // ===== View Product Details Modal =====
+        function openViewProduct(id) {
+            const product = (products || []).find(p => p.id == id);
+            if (!product) return;
+
+            document.getElementById('viewProductName').textContent = product.name;
+            const category = (categories || []).find(c => c.id == product.category_id);
+            document.getElementById('viewProductCategory').textContent = category?.name || 'Uncategorized';
+            document.getElementById('viewProductPrice').textContent = `${CURRENCY} ${Number(product.selling_price || 0).toLocaleString()}`;
+            document.getElementById('viewProductCost').textContent = `${CURRENCY} ${Number(product.cost_price || 0).toLocaleString()}`;
+            
+            const stock = parseFloat(product.stock_quantity ?? product.current_stock ?? 0);
+            const threshold = parseFloat(product.low_stock_threshold ?? product.minimum_stock ?? 10);
+            const isLow = stock <= threshold;
+            document.getElementById('viewProductStock').textContent = `${stock} in stock ${isLow ? '(Low)' : ''}`;
+            document.getElementById('viewProductStock').className = isLow ? 'font-bold text-amber-500' : 'font-semibold text-emerald-600 dark:text-emerald-400';
+            document.getElementById('viewProductLowStock').textContent = threshold;
+
+            document.getElementById('viewProductSku').textContent = product.sku || 'None';
+            const barcodeVal = product.barcode || ('LJT' + String(product.id).padStart(6, '0'));
+            document.getElementById('viewProductBarcodeText').textContent = barcodeVal;
+
+            const rawImg = product.image_url || product.image;
+            const resolvedImg = window.LILYJOE_CONFIG ? window.LILYJOE_CONFIG.resolveImageUrl(rawImg) : rawImg;
+            const imgContainer = document.getElementById('viewProductImage');
+            if (imgContainer) {
+                imgContainer.innerHTML = resolvedImg
+                    ? `<img src="${resolvedImg}" class="w-full h-full object-cover">`
+                    : `<i class="fas fa-box text-3xl text-neutral-400"></i>`;
+            }
+
+            // Render crisp Barcode SVG via JsBarcode
+            if (typeof JsBarcode !== 'undefined') {
+                try {
+                    JsBarcode('#viewProductBarcodeSvg', barcodeVal, {
+                        format: 'CODE128',
+                        width: 1.6,
+                        height: 48,
+                        displayValue: true,
+                        fontSize: 12,
+                        margin: 6
+                    });
+                } catch (e) {
+                    console.warn('JsBarcode render error:', e);
+                }
+            }
+
+            const colorMeta = [product.description_color || product.color, product.description_size || product.measurement].filter(Boolean).join(' · ');
+            const variantsEl = document.getElementById('viewProductVariants');
+            if (variantsEl) {
+                variantsEl.innerHTML = `
+                    ${colorMeta ? `<p><strong>Variants:</strong> ${colorMeta}</p>` : ''}
+                    ${product.description ? `<p><strong>Description:</strong> ${product.description}</p>` : ''}
+                `;
+            }
+
+            document.getElementById('viewProductEditBtn').onclick = () => {
+                closeModal('viewProductModal');
+                openEditProduct(product.id);
+                openModal('editProductModal');
+            };
+            document.getElementById('viewProductStockBtn').onclick = () => {
+                closeModal('viewProductModal');
+                openStockModal(product.id);
+                openModal('stockModal');
+            };
+            document.getElementById('viewProductPrintBtn').onclick = () => {
+                closeModal('viewProductModal');
+                openBarcodeLabelsModal([product.id]);
+            };
+
+            openModal('viewProductModal');
+        }
+
+        // ===== Barcode Labels Section & Printing (v1.0.4) =====
+        let selectedBarcodeIds = new Set();
+
+        function openBarcodeLabelsModal(filterProductIds = null) {
+            selectedBarcodeIds.clear();
+            if (Array.isArray(filterProductIds) && filterProductIds.length > 0) {
+                filterProductIds.forEach(id => selectedBarcodeIds.add(Number(id)));
+            } else {
+                (products || []).forEach(p => selectedBarcodeIds.add(Number(p.id)));
+            }
+            renderBarcodeLabels();
+            openModal('barcodeLabelsModal');
+        }
+
+        function renderBarcodeLabels(filterText = '') {
+            const sheet = document.getElementById('barcodePrintSheet');
+            if (!sheet) return;
+
+            const query = (filterText || '').trim().toLowerCase();
+            const filtered = (products || []).filter(p => {
+                if (!query) return true;
+                const matchName = (p.name || '').toLowerCase().includes(query);
+                const matchSku = (p.sku || '').toLowerCase().includes(query);
+                const matchBarcode = (p.barcode || '').toLowerCase().includes(query);
+                return matchName || matchSku || matchBarcode;
+            });
+
+            if (filtered.length === 0) {
+                sheet.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-neutral-400">No matching products found</div>`;
+                updateBarcodeCount();
+                return;
+            }
+
+            sheet.innerHTML = filtered.map(p => {
+                const isSelected = selectedBarcodeIds.has(Number(p.id));
+                const barcodeVal = p.barcode || ('LJT' + String(p.id).padStart(6, '0'));
+                return `
+                    <div class="barcode-label-card ${isSelected ? 'selected' : ''}" id="barcode-card-${p.id}">
+                        <div class="w-full flex items-center justify-between text-[10px] text-neutral-500 mb-1 no-print">
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleBarcodeSelection(${p.id}, this.checked)" class="w-3.5 h-3.5 accent-emerald-600">
+                                <span class="font-medium text-neutral-700 dark:text-neutral-300">Select</span>
+                            </label>
+                            <span class="font-mono text-[9px] text-neutral-400">#${p.id}</span>
+                        </div>
+                        <p class="text-[11px] font-bold text-center leading-tight truncate w-full text-neutral-900">${p.name}</p>
+                        <div class="my-1 flex items-center justify-center w-full">
+                            <svg id="barcode-svg-${p.id}" class="max-w-full"></svg>
+                        </div>
+                        <div class="w-full flex items-center justify-between text-[10px] text-neutral-600 border-t border-dashed border-neutral-300 pt-1 mt-0.5">
+                            <span class="font-mono font-semibold">${p.sku || 'LJT'}</span>
+                            <span class="font-bold text-neutral-900">${CURRENCY} ${Number(p.selling_price || 0).toLocaleString()}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Render JsBarcode for each item
+            if (typeof JsBarcode !== 'undefined') {
+                filtered.forEach(p => {
+                    const svgEl = document.getElementById(`barcode-svg-${p.id}`);
+                    if (svgEl) {
+                        try {
+                            const barcodeVal = p.barcode || ('LJT' + String(p.id).padStart(6, '0'));
+                            JsBarcode(svgEl, barcodeVal, {
+                                format: 'CODE128',
+                                width: 1.3,
+                                height: 36,
+                                displayValue: true,
+                                fontSize: 10,
+                                margin: 4
+                            });
+                        } catch (err) {
+                            console.warn('JsBarcode render failed for product', p.id, err);
+                        }
+                    }
+                });
+            }
+
+            updateBarcodeCount();
+        }
+
+        function filterBarcodeLabels() {
+            const val = document.getElementById('barcodeLabelSearch')?.value || '';
+            renderBarcodeLabels(val);
+        }
+
+        function toggleBarcodeSelection(id, checked) {
+            if (checked) {
+                selectedBarcodeIds.add(Number(id));
+            } else {
+                selectedBarcodeIds.delete(Number(id));
+            }
+            const card = document.getElementById(`barcode-card-${id}`);
+            if (card) card.classList.toggle('selected', checked);
+            updateBarcodeCount();
+        }
+
+        function toggleSelectAllBarcodes(selectAll) {
+            if (selectAll) {
+                (products || []).forEach(p => selectedBarcodeIds.add(Number(p.id)));
+            } else {
+                selectedBarcodeIds.clear();
+            }
+            renderBarcodeLabels(document.getElementById('barcodeLabelSearch')?.value || '');
+        }
+
+        function updateBarcodeCount() {
+            const countEl = document.getElementById('barcodeLabelCount');
+            if (countEl) {
+                countEl.textContent = `${selectedBarcodeIds.size} of ${(products || []).length} products selected`;
+            }
+        }
+
+        function printBarcodeLabels() {
+            if (selectedBarcodeIds.size === 0) {
+                showToast('Please select at least one product to print', 'warning');
+                return;
+            }
+            // Temporarily hide unselected cards during print
+            (products || []).forEach(p => {
+                const card = document.getElementById(`barcode-card-${p.id}`);
+                if (card) {
+                    if (selectedBarcodeIds.has(Number(p.id))) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }
+            });
+
+            window.print();
+
+            // Restore visibility after print dialog closes
+            setTimeout(() => {
+                (products || []).forEach(p => {
+                    const card = document.getElementById(`barcode-card-${p.id}`);
+                    if (card) card.style.display = '';
+                });
+            }, 500);
         }
 
         // ===== Inventory Customize =====

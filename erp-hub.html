@@ -927,7 +927,7 @@
             </div>
             <div class="fx-brand-text overflow-hidden">
                 <h1 class="text-sm font-semibold leading-tight truncate" style="color:var(--text)" id="brandName">Lily Joe Textiles ERP Hub</h1>
-                <p class="text-[11px] leading-tight" style="color:var(--text-muted)">Business Dashboard &bull; <span class="text-emerald-500 dark:text-emerald-400 font-semibold">v1.0.3</span></p>
+                <p class="text-[11px] leading-tight" style="color:var(--text-muted)">Business Dashboard</p>
             </div>
         </div>
 
@@ -3870,17 +3870,28 @@
 
         // ===== Profile image upload =====
         let pendingProfileImage = null;
-        function onProfileImageChange(e) {
+        async function onProfileImageChange(e) {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
-            if (file.size > 2 * 1024 * 1024) { showToast('Image exceeds 2MB', 'error'); e.target.value = ''; return; }
-            const reader = new FileReader();
-            reader.onload = () => {
-                pendingProfileImage = reader.result;
+            try {
+                let compressed;
+                if (window.LILYJOE_CONFIG && typeof window.LILYJOE_CONFIG.compressImage === 'function') {
+                    compressed = await window.LILYJOE_CONFIG.compressImage(file, 400, 0.85);
+                } else {
+                    compressed = await new Promise((res, rej) => {
+                        const r = new FileReader();
+                        r.onload = () => res(r.result);
+                        r.onerror = rej;
+                        r.readAsDataURL(file);
+                    });
+                }
+                pendingProfileImage = compressed;
                 const preview = document.getElementById('settingsAvatarPreview');
                 if (preview) preview.innerHTML = `<img src="${pendingProfileImage}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;
-            };
-            reader.readAsDataURL(file);
+            } catch (err) {
+                console.error('Profile image compression error:', err);
+                showToast('Failed to process image', 'error');
+            }
             e.target.value = '';
         }
 
@@ -3942,14 +3953,17 @@
             }
         }
 
-        // Tabs
+        // Tabs (v1.0.4: in-memory caching & hash-based routing for lag-free transitions)
+        const tabLastLoaded = {};
+        const TAB_CACHE_TTL_MS = 60000; // 60 seconds stale-while-revalidate window
+
         function initTabs() {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
-            const dashTab = document.getElementById('dashboard-tab');
-            if (dashTab) dashTab.classList.remove('hidden');
-            document.querySelectorAll('.fx-item').forEach(i => i.classList.remove('active'));
-            const dashLink = document.querySelector('.fx-item[onclick*="switchTab(\'dashboard\'"]');
-            if (dashLink) dashLink.classList.add('active');
+            let initialTab = 'dashboard';
+            const hash = (window.location.hash || '').replace('#', '').trim();
+            if (hash && document.getElementById(`${hash}-tab`)) {
+                initialTab = hash;
+            }
+            switchTab(initialTab, null, true);
         }
 
         function updateMobileNav(tabName) {
@@ -3961,8 +3975,8 @@
             });
         }
 
-        // Tab switching
-        function switchTab(tabName, event) {
+        // Tab switching (with in-memory caching for lag-free transitions)
+        function switchTab(tabName, event, forceRefresh = false) {
             if (event) event.preventDefault();
             
             // Hide all tabs
@@ -3972,6 +3986,11 @@
             const targetTab = document.getElementById(`${tabName}-tab`);
             if (targetTab) targetTab.classList.remove('hidden');
             
+            // Update URL hash without scrolling
+            if (history.replaceState) {
+                history.replaceState(null, null, `#${tabName}`);
+            }
+
             // Update sidebar active state
             document.querySelectorAll('.fx-item').forEach(item => item.classList.remove('active'));
             const sidebarItem = event?.target?.closest ? event.target.closest('.fx-item') : null;
@@ -3983,36 +4002,44 @@
             }
             updateMobileNav(tabName);
             
-            // Load data for specific tabs
-            if (tabName === 'dashboard') {
-                fetchDashboardData();
-            } else if (tabName === 'users') {
-                loadUsers();
-            } else if (tabName === 'reports') {
-                generateReport();
-            } else if (tabName === 'orders') {
-                loadOrders();
-            } else if (tabName === 'products') {
-                loadProducts();
-            } else if (tabName === 'invoices') {
-                loadInvoices();
-            } else if (tabName === 'finance') {
-                loadFinance();
-            } else if (tabName === 'debts') {
-                loadDebtsTab();
-            } else if (tabName === 'notifications') {
-                loadNotifications();
-            } else if (tabName === 'settings') {
-                loadSettings();
-                loadPreferences();
-            } else if (tabName === 'help') {
-                renderFaq();
+            // Check cache TTL to prevent laggy refetching
+            const now = Date.now();
+            const lastLoaded = tabLastLoaded[tabName] || 0;
+            const isStale = (now - lastLoaded) > TAB_CACHE_TTL_MS;
+
+            if (forceRefresh || isStale || !tabLastLoaded[tabName]) {
+                tabLastLoaded[tabName] = now;
+                // Load data for specific tabs
+                if (tabName === 'dashboard') {
+                    fetchDashboardData();
+                } else if (tabName === 'users') {
+                    loadUsers();
+                } else if (tabName === 'reports') {
+                    generateReport();
+                } else if (tabName === 'orders') {
+                    loadOrders();
+                } else if (tabName === 'products') {
+                    loadProducts();
+                } else if (tabName === 'invoices') {
+                    loadInvoices();
+                } else if (tabName === 'finance') {
+                    loadFinance();
+                } else if (tabName === 'debts') {
+                    loadDebtsTab();
+                } else if (tabName === 'notifications') {
+                    loadNotifications();
+                } else if (tabName === 'settings') {
+                    loadSettings();
+                    loadPreferences();
+                } else if (tabName === 'help') {
+                    renderFaq();
+                }
             }
             
             // Close mobile sidebar if open
             if (window.innerWidth < 1024) {
-                document.getElementById('sidebar').classList.remove('open');
-                document.getElementById('sidebarOverlay').classList.remove('active');
+                document.getElementById('sidebar')?.classList.remove('open');
+                document.getElementById('sidebarOverlay')?.classList.remove('active');
             }
             
             // Charts initialized while hidden have 0 width; resize once visible
@@ -4855,8 +4882,30 @@
             return list;
         }
 
+        // Cached Dashboard Renderer (v1.0.4 - prevents blank state on switch/login)
+        function renderCachedDashboard() {
+            try {
+                const raw = localStorage.getItem('lilyjoe_cached_dashboard');
+                if (!raw) return false;
+                const cached = JSON.parse(raw);
+                if (cached && (cached.success || cached.total_revenue !== undefined)) {
+                    dashboardData = cached;
+                    try { updateDashboardCards(cached); } catch(_) {}
+                    try { updateDashboardCharts(cached); } catch(_) {}
+                    return true;
+                }
+            } catch (e) {
+                console.warn('Cached dashboard render error:', e);
+            }
+            return false;
+        }
+
         // Dashboard Skeleton Loader
         function renderDashboardSkeleton() {
+            // If data is already populated or cached, do not wipe it with skeleton placeholders
+            if (dashboardData || localStorage.getItem('lilyjoe_cached_dashboard')) {
+                return;
+            }
             const statIds = ['kpiRevenue', 'kpiProfit', 'kpiOrders', 'kpiTurnover', 'miniSettledOrders', 'miniAvgOrderValue', 'miniOutstandingDebt', 'miniPendingSales'];
             statIds.forEach(id => {
                 const el = document.getElementById(id);
@@ -4962,6 +5011,12 @@
                 }
                 dashboardData.finance_target = (settingsDailyTarget || 50000) * diffDays;
                 
+                try {
+                    localStorage.setItem('lilyjoe_cached_dashboard', JSON.stringify(dashboardData));
+                } catch (cacheErr) {
+                    console.warn('Failed to cache dashboard to localStorage:', cacheErr);
+                }
+
                 try {
                     updateDashboardCards(dashboardData);
                 } catch (cardErr) {
@@ -7976,18 +8031,28 @@
             }
         }
 
-        function handlePfImageUpload(input) {
+        async function handlePfImageUpload(input) {
             const file = input.files[0];
             if (!file) return;
-            if (file.size > 2 * 1024 * 1024) { showToast('Image must be under 2MB', 'error'); return; }
-            const reader = new FileReader();
-            reader.onload = e => {
-                const b64 = e.target.result;
+            try {
+                let b64;
+                if (window.LILYJOE_CONFIG && typeof window.LILYJOE_CONFIG.compressImage === 'function') {
+                    b64 = await window.LILYJOE_CONFIG.compressImage(file, 800, 0.82);
+                } else {
+                    b64 = await new Promise((res, rej) => {
+                        const r = new FileReader();
+                        r.onload = e => res(e.target.result);
+                        r.onerror = rej;
+                        r.readAsDataURL(file);
+                    });
+                }
                 document.getElementById('pfImageData').value = b64;
                 document.getElementById('pfImage').value = b64;
                 document.getElementById('pfImagePreview').innerHTML = `<img src="${b64}" class="w-full h-32 object-contain rounded-lg">`;
-            };
-            reader.readAsDataURL(file);
+            } catch (err) {
+                console.error('Product image compression error:', err);
+                showToast('Failed to process image', 'error');
+            }
         }
 
         function updatePfMarginPreview() {
@@ -10190,14 +10255,22 @@
             initClock();
             initNetworkStatus();
             initPasswordToggles();
-            // Load settings (currency, company info) and preferences BEFORE rendering the dashboard
-            // so currency-formatted values paint correctly on first load and preferences are ready.
-            await loadSettings();
-            await loadPreferences();
-            initDropzones();
             initSidebar(); // Initialize sidebar state
-            initTabs(); // Initialize tabs, ensuring dashboard is active by default
+
+            // v1.0.4: Instantly paint cached dashboard to eliminate blank screen when switching or logging in!
+            const hasCached = renderCachedDashboard();
+            if (!hasCached) {
+                renderDashboardSkeleton();
+            }
+
+            // Initialize tabs (respects location.hash for direct navigation e.g. #orders, #reports)
+            initTabs();
             initChartResponsiveness(); // Keep charts fitted to their containers
+
+            // Load settings and preferences in background
+            loadSettings().catch(e => console.warn('loadSettings error:', e));
+            loadPreferences().catch(e => console.warn('loadPreferences error:', e));
+            initDropzones();
             
             const today = new Date().toISOString().split('T')[0];
             const dashStartDate = document.getElementById('dashboardStartDate');
@@ -10211,10 +10284,10 @@
             if (reportEndDate) reportEndDate.value = today;
             
             // Add event listeners for date changes to auto-refresh
-            if (dashStartDate) dashStartDate.addEventListener('change', fetchDashboardData);
-            if (dashEndDate) dashEndDate.addEventListener('change', fetchDashboardData);
+            if (dashStartDate) dashStartDate.addEventListener('change', () => fetchDashboardData());
+            if (dashEndDate) dashEndDate.addEventListener('change', () => fetchDashboardData());
 
-            // Fetch dashboard data immediately on page load
+            // Fresh background sync
             await fetchDashboardData().catch(err => console.error('Initial dashboard fetch error:', err));
         });
 

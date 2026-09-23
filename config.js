@@ -16,7 +16,7 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 
 window.LILYJOE_CONFIG = {
     // Current application version
-    VERSION: '1.0.3',
+    VERSION: '1.0.4',
 
     // Live production Railway backend API
     PRODUCTION_API: 'https://lilyjoe-textiles-production.up.railway.app/api',
@@ -98,6 +98,62 @@ window.LILYJOE_CONFIG = {
             return `${base}/${clean}`;
         }
         return clean;
+    },
+    /**
+     * Client-side media compression utility (v1.0.4)
+     * Resizes large images (camera photos) and compresses them to high-efficiency WebP/JPEG.
+     * Shrinks 5-10MB files to ~30-60KB, eliminating upload/download lag and blank state delays.
+     */
+    compressImage: function(input, maxDim = 800, quality = 0.82) {
+        return new Promise((resolve, reject) => {
+            const processDataUrl = (dataUrl) => {
+                const img = new Image();
+                img.onload = () => {
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, 0, 0, w, h);
+                    
+                    let compressed = '';
+                    try {
+                        compressed = canvas.toDataURL('image/webp', quality);
+                        if (!compressed.startsWith('data:image/webp')) {
+                            compressed = canvas.toDataURL('image/jpeg', quality);
+                        }
+                    } catch (_) {
+                        compressed = canvas.toDataURL('image/jpeg', quality);
+                    }
+                    resolve(compressed);
+                };
+                img.onerror = (err) => reject(err);
+                img.src = dataUrl;
+            };
+
+            if (typeof input === 'string') {
+                processDataUrl(input);
+            } else if (input instanceof Blob || input instanceof File) {
+                const reader = new FileReader();
+                reader.onload = (e) => processDataUrl(e.target.result);
+                reader.onerror = (err) => reject(err);
+                reader.readAsDataURL(input);
+            } else {
+                reject(new Error('Invalid image input'));
+            }
+        });
     },
     /**
      * Synchronize app icons across the DOM (favicon, apple-touch-icon, and UI logos)
