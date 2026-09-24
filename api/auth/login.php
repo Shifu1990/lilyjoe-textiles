@@ -86,8 +86,17 @@ try {
     // Remove sensitive data
     unset($user['password']);
     
-    // Parse modules JSON
-    $user['modules'] = json_decode($user['modules'], true) ?? ['erp', 'pos', 'inventory'];
+    // Parse modules JSON safely (handles JSONB array or string)
+    if (is_string($user['modules'])) {
+        $user['modules'] = json_decode($user['modules'], true) ?? ['erp', 'pos', 'inventory'];
+    } elseif (!is_array($user['modules'])) {
+        $user['modules'] = ['erp', 'pos', 'inventory'];
+    }
+
+    // Protect client localStorage quota from oversized base64 data URIs
+    if (!empty($user['profile_image']) && strlen($user['profile_image']) > 15000 && strpos($user['profile_image'], 'data:') === 0) {
+        $user['profile_image'] = 'public/company-logo.png';
+    }
     
     // Return success response
     jsonResponse([

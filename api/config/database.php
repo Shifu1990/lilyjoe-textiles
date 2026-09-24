@@ -268,15 +268,63 @@ function jsonResponse($data, $statusCode = 200) {
 }
 
 /**
- * Robust Bearer token extraction across Apache / XAMPP configurations
+ * Robust Bearer token extraction across Apache / FastCGI / Railway / Nginx configurations
  */
 function getBearerToken() {
-    $headers = function_exists('getallheaders') ? getallheaders() : [];
-    $authHeader = $headers['Authorization'] ?? $headers['authorization'] ?? $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? null;
+    $authHeader = null;
+    if (function_exists('getallheaders')) {
+        $headers = getallheaders();
+        if (is_array($headers)) {
+            foreach ($headers as $k => $v) {
+                if (strtolower($k) === 'authorization') {
+                    $authHeader = $v;
+                    break;
+                }
+            }
+        }
+    }
+    if (!$authHeader) {
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? $_SERVER['AUTHORIZATION'] ?? null;
+    }
     if ($authHeader && preg_match('/Bearer\s+(\S+)/i', $authHeader, $matches)) {
         return $matches[1];
     }
     return $_GET['token'] ?? null;
+}
+
+/**
+ * Ensure sessions table exists in Supabase (PostgreSQL) or MySQL
+ */
+function ensureSessionsTable($db) {
+    try {
+        if ($db->getDriver() === 'pgsql') {
+            $db->query("CREATE TABLE IF NOT EXISTS sessions (
+                id SERIAL PRIMARY KEY,
+                user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                session_token VARCHAR(255) NOT NULL UNIQUE,
+                ip_address VARCHAR(45),
+                user_agent TEXT,
+                expires_at TIMESTAMP NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )");
+            $db->query("CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions(session_token)");
+            $db->query("CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)");
+        } else {
+            $db->query("CREATE TABLE IF NOT EXISTS sessions (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NOT NULL,
+                session_token VARCHAR(255) NOT NULL UNIQUE,
+                ip_address VARCHAR(45),
+                user_agent TEXT,
+                expires_at DATETIME NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_sessions_token (session_token),
+                INDEX idx_sessions_user (user_id)
+            )");
+        }
+    } catch (Throwable $e) {
+        error_log('ensureSessionsTable error: ' . $e->getMessage());
+    }
 }
 
 /**
@@ -291,13 +339,24 @@ function requireAuth($db = null) {
     if (!$token) {
         jsonResponse(['success' => false, 'message' => 'Unauthorized: Missing token'], 401);
     }
-    $session = $db->fetchOne(
-        "SELECT s.user_id, u.role, u.status 
-         FROM sessions s 
-         JOIN users u ON s.user_id = u.id 
-         WHERE s.session_token = ? AND s.expires_at > NOW() AND u.status = 'active'",
-        [$token]
-    );
+    try {
+        $session = $db->fetchOne(
+            "SELECT s.user_id, u.role, u.status 
+             FROM sessions s 
+             JOIN users u ON s.user_id = u.id 
+             WHERE s.session_token = ? AND s.expires_at > NOW() AND u.status = 'active'",
+            [$token]
+        );
+    } catch (Throwable $e) {
+        ensureSessionsTable($db);
+        $session = $db->fetchOne(
+            "SELECT s.user_id, u.role, u.status 
+             FROM sessions s 
+             JOIN users u ON s.user_id = u.id 
+             WHERE s.session_token = ? AND s.expires_at > NOW() AND u.status = 'active'",
+            [$token]
+        );
+    }
     if (!$session) {
         jsonResponse(['success' => false, 'message' => 'Unauthorized: Invalid or expired session'], 401);
     }

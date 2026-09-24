@@ -80,12 +80,12 @@ try {
                 $params = [];
                 
                 if (isset($_GET['date_from'])) {
-                    $where .= " AND DATE(s.sale_date) >= ?";
+                    $where .= " AND CAST(s.sale_date AS DATE) >= ?";
                     $params[] = $_GET['date_from'];
                 }
                 
                 if (isset($_GET['date_to'])) {
-                    $where .= " AND DATE(s.sale_date) <= ?";
+                    $where .= " AND CAST(s.sale_date AS DATE) <= ?";
                     $params[] = $_GET['date_to'];
                 }
                 
@@ -102,12 +102,17 @@ try {
                 // Today's sales by default (with device date detection)
                 if (!isset($_GET['date_from']) && !isset($_GET['date_to']) && !isset($_GET['all'])) {
                     $deviceDate = !empty($_GET['device_date']) ? $_GET['device_date'] : (!empty($_SERVER['HTTP_X_DEVICE_TIME']) ? date('Y-m-d', strtotime($_SERVER['HTTP_X_DEVICE_TIME'])) : date('Y-m-d'));
-                    $where .= " AND DATE(s.sale_date) = ?";
+                    $where .= " AND CAST(s.sale_date AS DATE) = ?";
                     $params[] = $deviceDate;
                 }
                 
                 $sales = $db->fetchAll(
-                    "SELECT s.*, u.full_name as cashier_name, c.name as cust_name,
+                    "SELECT s.id, s.order_number, s.parent_sale_id, s.sale_type, s.customer_id, 
+                            s.customer_name, s.customer_mobile, s.user_id, s.subtotal, s.tax, 
+                            s.discount, s.total, s.profit, s.unexpected_profit, s.payment_method, 
+                            s.mpesa_code, s.split_cash, s.split_mobile, s.payment_status, 
+                            s.amount_paid, s.amount_due, s.notes, s.sale_date, s.created_at, 
+                            u.full_name as cashier_name, c.name as cust_name,
                      (SELECT COUNT(*) FROM sale_items WHERE sale_id = s.id) as item_count
                      FROM sales s 
                      LEFT JOIN users u ON s.user_id = u.id 

@@ -4906,7 +4906,14 @@
             return list;
         }
 
-        // Cached Dashboard Renderer (v1.0.5 - prevents blank state on switch/login)
+        function getLocalIsoDate(d = new Date()) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Cached Dashboard Renderer (v1.0.6 - prevents blank state on switch/login)
         function renderCachedDashboard() {
             try {
                 const raw = localStorage.getItem('lilyjoe_cached_dashboard');
@@ -4914,8 +4921,8 @@
                 const cached = JSON.parse(raw);
                 if (!cached) return false;
                 const d = cached.data || cached;
-                // Only render cached if it has valid data (avoid rendering empty/zero states)
-                if (d && (Number(d.total_revenue) > 0 || Number(d.total_orders) > 0 || (d.recent_orders && d.recent_orders.length > 0))) {
+                // Render cached if valid (revenue, orders, product inventory, or success response)
+                if (cached.success && d && (Number(d.total_revenue) > 0 || Number(d.total_orders) > 0 || Number(cached.product_count || d.inventory?.total_products || 0) > 0 || (d.recent_orders && d.recent_orders.length > 0))) {
                     dashboardData = cached;
                     try { updateDashboardCards(cached); } catch(_) {}
                     try { updateDashboardCharts(cached); } catch(_) {}
@@ -4960,7 +4967,7 @@
             const endDateInput = document.getElementById('dashboardEndDate');
             const syncIndicator = document.getElementById('syncIndicator');
             
-            const today = new Date().toISOString().split('T')[0];
+            const today = getLocalIsoDate();
             const startDate = (startDateInput && startDateInput.value) ? startDateInput.value : today;
             const endDate = (endDateInput && endDateInput.value) ? endDateInput.value : today;
 
@@ -4979,6 +4986,15 @@
                 const syncText = syncIndicator.querySelector('span');
                 if (syncText) syncText.textContent = 'Syncing...';
             }
+
+            if (!token) {
+                token = getStored('token');
+                if (!token) {
+                    handleUnauthorized();
+                    return;
+                }
+            }
+
             renderDashboardSkeleton();
 
             try {
@@ -5040,7 +5056,7 @@
                 dashboardData.finance_target = (settingsDailyTarget || 50000) * diffDays;
                 
                 try {
-                    localStorage.setItem('lilyjoe_cached_dashboard', JSON.stringify(dashboardData));
+                    safeStorageSet('lilyjoe_cached_dashboard', JSON.stringify(dashboardData));
                 } catch (cacheErr) {
                     console.warn('Failed to cache dashboard to localStorage:', cacheErr);
                 }
@@ -5627,11 +5643,10 @@
             const end = new Date();
             const start = new Date();
             start.setDate(end.getDate() - (days - 1));
-            const fmt = d => d.toISOString().split('T')[0];
             const s = document.getElementById('dashboardStartDate');
             const e = document.getElementById('dashboardEndDate');
-            if (s) s.value = fmt(start);
-            if (e) e.value = fmt(end);
+            if (s) s.value = getLocalIsoDate(start);
+            if (e) e.value = getLocalIsoDate(end);
             fetchDashboardData();
         }
 
@@ -10289,7 +10304,7 @@
         async function initErpApp() {
             // 1. Immediately initialize date inputs to today so they never show dd/mm/yyyy
             try {
-                const today = new Date().toISOString().split('T')[0];
+                const today = getLocalIsoDate();
                 const dashStartDate = document.getElementById('dashboardStartDate');
                 const dashEndDate = document.getElementById('dashboardEndDate');
                 const reportStartDate = document.getElementById('reportStartDate');

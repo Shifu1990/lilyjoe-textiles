@@ -109,8 +109,8 @@ try {
             COUNT(*) as total_products,
             COALESCE(SUM(current_stock * cost_price), 0) as inventory_value,
             COALESCE(SUM(current_stock * selling_price), 0) as potential_sales_value,
-            SUM(CASE WHEN current_stock <= minimum_stock THEN 1 ELSE 0 END) as low_stock_count,
-            SUM(CASE WHEN current_stock = 0 THEN 1 ELSE 0 END) as out_of_stock_count
+            COALESCE(SUM(CASE WHEN current_stock <= minimum_stock THEN 1 ELSE 0 END), 0) as low_stock_count,
+            COALESCE(SUM(CASE WHEN current_stock = 0 THEN 1 ELSE 0 END), 0) as out_of_stock_count
          FROM products WHERE status = 'active'"
     ) ?: ['total_products' => 0, 'inventory_value' => 0, 'potential_sales_value' => 0, 'low_stock_count' => 0, 'out_of_stock_count' => 0];
     
@@ -148,14 +148,17 @@ try {
          AND s.sale_date >= ? AND s.sale_date <= ?
          WHERE u.role IN ('Cashier', 'Manager', 'Admin', 'Super Admin') AND u.status = 'active'
          GROUP BY u.id, u.full_name
-         ORDER BY sales DESC
+         ORDER BY 2 DESC
          LIMIT 10",
         [$startDateTime, $endDateTime]
     ) ?: [];
     
-    // Recent sales for selected date range
+    // Recent sales for selected date range (lean projection: omit heavy html blobs)
     $recentSales = $db->fetchAll(
-        "SELECT s.*, u.full_name as cashier_name 
+        "SELECT s.id, s.order_number, s.customer_id, s.customer_name, s.user_id, 
+                s.subtotal, s.tax, s.discount, s.total, s.profit, s.unexpected_profit, 
+                s.payment_method, s.payment_status, s.amount_paid, s.amount_due, 
+                s.sale_date, s.created_at, u.full_name as cashier_name 
          FROM sales s 
          LEFT JOIN users u ON s.user_id = u.id 
          WHERE s.sale_date >= ? AND s.sale_date <= ?
@@ -164,9 +167,12 @@ try {
         [$startDateTime, $endDateTime]
     ) ?: [];
     
-    // Recent orders
+    // Recent orders (lean projection: omit heavy html blobs)
     $recentOrders = $db->fetchAll(
-        "SELECT s.*, u.full_name as cashier_name,
+        "SELECT s.id, s.order_number, s.customer_id, s.customer_name, s.user_id, 
+                s.subtotal, s.tax, s.discount, s.total, s.profit, s.unexpected_profit, 
+                s.payment_method, s.payment_status, s.amount_paid, s.amount_due, 
+                s.sale_date, s.created_at, u.full_name as cashier_name,
          CASE 
             WHEN s.payment_status = 'paid' THEN 'Completed'
             WHEN s.payment_status = 'partial' THEN 'Partial Payment'
@@ -181,9 +187,9 @@ try {
         [$startDateTime, $endDateTime]
     ) ?: [];
     
-    // Low stock products
+    // Low stock products (critical: exclude large base64 image data to keep payload fast and light)
     $lowStockProducts = $db->fetchAll(
-        "SELECT p.*, c.name as category_name 
+        "SELECT p.id, p.name, p.sku, p.current_stock, p.minimum_stock, p.selling_price, c.name as category_name 
          FROM products p 
          LEFT JOIN categories c ON p.category_id = c.id 
          WHERE p.current_stock <= p.minimum_stock AND p.status = 'active' 
@@ -199,7 +205,7 @@ try {
          INNER JOIN sales s ON si.sale_id = s.id
          LEFT JOIN products p ON si.product_id = p.id
          WHERE s.sale_date >= ? AND s.sale_date <= ?
-         GROUP BY si.product_id, COALESCE(p.name, si.product_name), COALESCE(p.sku, '')
+         GROUP BY si.product_id, p.name, si.product_name, p.sku
          ORDER BY sold_quantity DESC
          LIMIT 5",
         [$startDateTime, $endDateTime]
@@ -252,9 +258,9 @@ try {
     // Debt status breakdown (Paid / Pending / Overdue) for the selected range - powers the donut chart
     $debtBreakdown = $db->fetchOne(
         "SELECT 
-            SUM(CASE WHEN payment_status = 'paid' THEN 1 ELSE 0 END) as paid_count,
-            SUM(CASE WHEN payment_status IN ('partial', 'pending', 'debt') THEN 1 ELSE 0 END) as pending_count,
-            SUM(CASE WHEN payment_status = 'cancelled' THEN 1 ELSE 0 END) as overdue_count,
+            COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN 1 ELSE 0 END), 0) as paid_count,
+            COALESCE(SUM(CASE WHEN payment_status IN ('partial', 'pending', 'debt') THEN 1 ELSE 0 END), 0) as pending_count,
+            COALESCE(SUM(CASE WHEN payment_status = 'cancelled' THEN 1 ELSE 0 END), 0) as overdue_count,
             COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN total ELSE 0 END), 0) as paid_amount,
             COALESCE(SUM(CASE WHEN payment_status IN ('partial', 'pending', 'debt') THEN (total - COALESCE(amount_paid, 0)) ELSE 0 END), 0) as pending_amount,
             COALESCE(SUM(CASE WHEN payment_status = 'cancelled' THEN (total - COALESCE(amount_paid, 0)) ELSE 0 END), 0) as overdue_amount
@@ -275,15 +281,15 @@ try {
         $revenueGrowth = (($todayStats['revenue'] - $yesterdayStats['revenue']) / $yesterdayStats['revenue']) * 100;
     }
     
-    // Daily sales for chart (for selected date range)
+    // Daily sales for chart (for selected date range) - ANSI SQL compatible with PostgreSQL & MySQL
     $dailySalesRange = $db->fetchAll(
-        "SELECT DATE(sale_date) as date, COUNT(*) as orders, 
+        "SELECT CAST(sale_date AS DATE) as date, COUNT(*) as orders, 
          COALESCE(SUM(total), 0) as revenue,
          COALESCE(SUM(profit), 0) as profit
          FROM sales 
          WHERE sale_date >= ? AND sale_date <= ?
-         GROUP BY DATE(sale_date) 
-         ORDER BY date ASC",
+         GROUP BY CAST(sale_date AS DATE) 
+         ORDER BY 1 ASC",
         [$startDateTime, $endDateTime]
     ) ?: [];
     
@@ -304,9 +310,9 @@ try {
          INNER JOIN products p ON si.product_id = p.id
          LEFT JOIN categories c ON p.category_id = c.id
          WHERE s.sale_date >= ? AND s.sale_date <= ?
-         GROUP BY c.id, c.name
+         GROUP BY COALESCE(c.name, 'Uncategorized')
          HAVING COALESCE(SUM(si.total), 0) > 0
-         ORDER BY value DESC",
+         ORDER BY 2 DESC",
         [$startDateTime, $endDateTime]
     ) ?: [];
     
@@ -327,7 +333,7 @@ try {
          FROM sales 
          WHERE sale_date >= ? AND sale_date <= ?
          GROUP BY EXTRACT(HOUR FROM sale_date)
-         ORDER BY hour ASC",
+         ORDER BY 1 ASC",
         [$startDayStart, $startDayEnd]
     ) ?: [];
     
