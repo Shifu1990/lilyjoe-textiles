@@ -4937,7 +4937,7 @@
         // Dashboard Skeleton Loader
         function renderDashboardSkeleton() {
             // If data is already populated or cached, do not wipe it with skeleton placeholders
-            if (dashboardData) {
+            if (dashboardData || localStorage.getItem('lilyjoe_cached_dashboard')) {
                 return;
             }
             const statIds = ['kpiRevenue', 'kpiProfit', 'kpiOrders', 'kpiTurnover', 'miniSettledOrders', 'miniAvgOrderValue', 'miniOutstandingDebt', 'miniPendingSales'];
@@ -5075,7 +5075,15 @@
                 
             } catch (err) {
                 console.error('Dashboard fetch error:', err);
-                showToast('Failed to load dashboard: ' + err.message, 'error');
+                const recovered = renderCachedDashboard();
+                if (recovered) {
+                    showToast('Displaying cached dashboard (offline or slow network)', 'info');
+                } else {
+                    showToast('Failed to load dashboard: ' + err.message, 'error');
+                    try {
+                        updateDashboardCards({ success: true, total_revenue: 0, total_profit: 0, total_orders: 0 });
+                    } catch (_) {}
+                }
             } finally {
                 if (syncIndicator) {
                     syncIndicator.classList.remove('flex');

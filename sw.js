@@ -3,9 +3,9 @@
  * Enables offline functionality, caching, and background sync
  */
 
-const CACHE_NAME = "lilyjoe-textiles-v1.4.0"
-const STATIC_CACHE = "lilyjoe-static-v1.4.0"
-const DYNAMIC_CACHE = "lilyjoe-dynamic-v1.4.0"
+const CACHE_NAME = "lilyjoe-textiles-v1.0.6"
+const STATIC_CACHE = "lilyjoe-static-v1.0.6"
+const DYNAMIC_CACHE = "lilyjoe-dynamic-v1.0.6"
 
 // Static assets to cache - relative paths support any XAMPP folder name
 const STATIC_ASSETS = [
@@ -77,22 +77,14 @@ self.addEventListener("fetch", (event) => {
     return
   }
 
-  // API requests - network first, no cache
+  // Cross-origin requests (e.g. Railway backend API when frontend is on Vercel)
+  // Let the browser handle cross-origin network requests directly without service worker interference
+  if (url.origin !== self.location.origin) {
+    return
+  }
+
+  // Same-origin API requests - let browser handle directly, do not intercept or fake offline errors
   if (url.pathname.includes("/api/")) {
-    event.respondWith(
-      fetch(request).catch(() => {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            message: "You are offline. Please check your connection.",
-            offline: true,
-          }),
-          {
-            headers: { "Content-Type": "application/json" },
-          },
-        )
-      }),
-    )
     return
   }
 

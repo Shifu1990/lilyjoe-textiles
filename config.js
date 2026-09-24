@@ -8,6 +8,7 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js', { scope: './' })
         .then(reg => {
             console.log('[PWA] Service Worker registered with scope:', reg.scope);
+            if (reg.update) reg.update();
         })
         .catch(err => {
             console.warn('[PWA] Service Worker registration failed:', err);
