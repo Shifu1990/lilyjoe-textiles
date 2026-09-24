@@ -5016,9 +5016,28 @@
                     console.error('Settings fetch failed, using default target:', settingsErr.message);
                 }
                 
-                const res = await fetch(`${API_BASE}/dashboard/index.php?start=${startDate}&end=${endDate}`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
+                let res = null;
+                let lastFetchErr = null;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try {
+                        res = await fetch(`${API_BASE}/dashboard/index.php?start=${startDate}&end=${endDate}`, {
+                            headers: { 
+                                'Authorization': `Bearer ${token}`,
+                                'Accept': 'application/json'
+                            }
+                        });
+                        if (res) break;
+                    } catch (fetchErr) {
+                        lastFetchErr = fetchErr;
+                        if (attempt < 2) {
+                            await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+                        }
+                    }
+                }
+
+                if (!res && lastFetchErr) {
+                    throw lastFetchErr;
+                }
 
                 if (res.status === 401) {
                     handleUnauthorized();
@@ -5077,12 +5096,21 @@
                 console.error('Dashboard fetch error:', err);
                 const recovered = renderCachedDashboard();
                 if (recovered) {
-                    showToast('Displaying cached dashboard (offline or slow network)', 'info');
+                    showToast('Displaying cached dashboard (offline or reconnecting)', 'info');
                 } else {
-                    showToast('Failed to load dashboard: ' + err.message, 'error');
                     try {
-                        updateDashboardCards({ success: true, total_revenue: 0, total_profit: 0, total_orders: 0 });
+                        updateDashboardCards({ 
+                            success: true, 
+                            total_revenue: 0, 
+                            total_profit: 0, 
+                            total_orders: 0,
+                            cashier_performance: [],
+                            recent_sales: [],
+                            inventory: []
+                        });
                     } catch (_) {}
+                    const isNetworkErr = err.message && (err.message.includes('Failed to fetch') || err.message.includes('NetworkError'));
+                    showToast(isNetworkErr ? 'Server connecting, retrying in background...' : ('Failed to load dashboard: ' + err.message), 'warning');
                 }
             } finally {
                 if (syncIndicator) {

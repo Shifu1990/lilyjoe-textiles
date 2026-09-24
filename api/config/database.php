@@ -56,7 +56,7 @@ define('DB_CHARSET', getEnvVar('DB_CHARSET', 'utf8mb4'));
 
 // Application configuration
 define('APP_NAME', 'LilyJoe Textiles');
-define('APP_VERSION', '1.0.3');
+define('APP_VERSION', '1.0.8');
 define('CURRENCY', 'KES');
 define('TIMEZONE', 'Africa/Nairobi');
 
@@ -78,18 +78,7 @@ ini_set('session.cookie_httponly', 1);
 ini_set('session.use_only_cookies', 1);
 
 // Centralized CORS & Preflight handling for all API endpoints
-if (!headers_sent()) {
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Device-Time');
-    header('Access-Control-Max-Age: 86400');
-}
-
-// Intercept preflight OPTIONS requests immediately
-if (isset($_SERVER['REQUEST_METHOD']) && strtoupper($_SERVER['REQUEST_METHOD']) === 'OPTIONS') {
-    http_response_code(200);
-    exit(0);
-}
+require_once __DIR__ . '/cors.php';
 
 /**
  * Database connection class using PDO supporting MySQL & PostgreSQL (Supabase)
@@ -261,8 +250,13 @@ function jsonResponse($data, $statusCode = 200) {
     header('Content-Type: application/json; charset=utf-8');
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, If-None-Match, X-Device-Time');
-    header('Access-Control-Expose-Headers: ETag');
+    $reqHeaders = isset($_SERVER['HTTP_ACCESS_CONTROL_REQUEST_HEADERS']) ? trim($_SERVER['HTTP_ACCESS_CONTROL_REQUEST_HEADERS']) : '';
+    $allowedHeaders = 'Content-Type, Authorization, X-Requested-With, X-Device-Time, Cache-Control, Pragma, Accept, Origin, If-None-Match, If-Modified-Since';
+    if (!empty($reqHeaders)) {
+        $allowedHeaders = $reqHeaders . ', ' . $allowedHeaders;
+    }
+    header("Access-Control-Allow-Headers: {$allowedHeaders}");
+    header('Access-Control-Expose-Headers: ETag, Content-Length, Content-Type');
     echo json_encode($data);
     exit;
 }

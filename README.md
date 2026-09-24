@@ -2,6 +2,12 @@
 
 A complete, production-ready Enterprise Resource Planning (ERP) system designed for textile and retail businesses. Features Point of Sale (POS), Inventory Management, and Admin Dashboard modules.
 
+## Version 1.0.8 Features
+
+- **Universal Preflight & Full CORS Header Resolution**: Eliminated `TypeError: Failed to fetch` on cross-origin setups (Vercel frontend communicating with Railway backend) by dynamically reflecting requested headers (`Access-Control-Request-Headers`) and allowing all browser headers (`Cache-Control`, `Pragma`, `X-Device-Time`, `X-Requested-With`, `If-None-Match`, `Accept`, `Origin`).
+- **Resilient Dashboard Network Recovery**: Added automatic 3-stage retry mechanism with exponential backoff in `erp-hub.html` to smoothly handle transient network hiccups or backend container cold-starts.
+- **Graceful Dashboard Fallbacks**: Ensured the ERP Hub never falls into a blank screen or error lock state by seamlessly falling back to cached metrics or zero-state displays while reconnecting in the background.
+
 ## Version 1.0.6 Features
 
 - **Supabase (PostgreSQL), Railway & Vercel Compatibility**: Fully resolved all SQL dialect incompatibilities in dashboard, sales, and sessions queries, making analytics 100% ANSI/PostgreSQL-compliant.

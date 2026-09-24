@@ -5,14 +5,7 @@
  * Decouples heavy binary media from JSON API responses for instant text loading.
  */
 
-// Enable CORS for image embedding
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, OPTIONS');
-header('Access-Control-Allow-Headers: If-None-Match, Cache-Control');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    exit(0);
-}
+require_once __DIR__ . '/../config/cors.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
