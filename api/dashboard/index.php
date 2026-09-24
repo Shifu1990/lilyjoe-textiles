@@ -27,17 +27,17 @@ try {
     $db = getDB();
     $currentAuthUserId = requireAuth($db);
     
-    $startDate = $_GET['start'] ?? date('Y-m-d');
-    $endDate = $_GET['end'] ?? date('Y-m-d');
-    
-    // Validate dates
-    $start = date('Y-m-d', strtotime($startDate));
-    $end = date('Y-m-d', strtotime($endDate));
+    $todayDate       = date('Y-m-d');
+    $rawStart        = !empty($_GET['start']) ? trim($_GET['start']) : null;
+    $rawEnd          = !empty($_GET['end']) ? trim($_GET['end']) : null;
+
+    // Validate dates with guaranteed fallback to today's date
+    $start = ($rawStart && strtotime($rawStart) !== false) ? date('Y-m-d', strtotime($rawStart)) : $todayDate;
+    $end   = ($rawEnd && strtotime($rawEnd) !== false) ? date('Y-m-d', strtotime($rawEnd)) : $todayDate;
     
     // S-argable datetime bounds (leverages B-Tree indexes on sale_date)
     $startDateTime   = $start . ' 00:00:00';
     $endDateTime     = $end . ' 23:59:59';
-    $todayDate       = date('Y-m-d');
     $todayStart      = $todayDate . ' 00:00:00';
     $todayEnd        = $todayDate . ' 23:59:59';
     $yesterdayDate   = date('Y-m-d', strtotime('-1 day'));

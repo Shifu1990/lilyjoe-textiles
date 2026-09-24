@@ -3575,18 +3575,14 @@
     <script>
         // Global Error Boundary & Frontend Resilience
         window.addEventListener('error', (event) => {
-            console.error('[ERP Hub Error Boundary]', event.error || event.message);
-            if (typeof showToast === 'function') {
-                showToast('An unexpected interface error occurred. Please refresh if needed.', 'error');
-            }
+            if (event.target && event.target !== window) return;
+            const errorMsg = event.message || (event.error && event.error.message) || '';
+            if (errorMsg.includes('ResizeObserver') || errorMsg.includes('Script error') || errorMsg.includes('Loading chunk')) return;
+            console.warn('[ERP Hub Error Caught]', event.error || event.message);
         });
 
         window.addEventListener('unhandledrejection', (event) => {
-            console.error('[ERP Hub Unhandled Rejection]', event.reason);
-            const msg = event.reason?.message || 'Network request failed';
-            if (typeof showToast === 'function') {
-                showToast(msg, 'warning');
-            }
+            console.warn('[ERP Hub Unhandled Rejection]', event.reason);
         });
 
         // Storage helpers with full Lily Joe Textiles & legacy Flowtive compatibility
@@ -3825,19 +3821,29 @@
         }
 
         function checkAuth() {
-            const user = getStored('user');
-            token = getStored('token'); // Assigned to global token
-            if (!user || !token) {
-                window.location.href = 'login.html';
-                return;
+            try {
+                const user = getStored('user');
+                token = getStored('token'); // Assigned to global token
+                if (!user || !token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                try {
+                    currentUser = JSON.parse(user);
+                } catch (e) {
+                    console.warn('Invalid user JSON:', e);
+                    window.location.href = 'login.html';
+                    return;
+                }
+                updateUserDisplay();
+                filterModuleAccess();
+                loadUsers().catch(e => console.warn('loadUsers non-blocking note:', e));
+                startSync();
+                startNotificationChecking();
+                loadNotifications();
+            } catch (err) {
+                console.warn('checkAuth execution note:', err);
             }
-            currentUser = JSON.parse(user);
-            updateUserDisplay();
-            filterModuleAccess();
-            loadUsers(); // Load users immediately on auth check
-            startSync();
-            startNotificationChecking(); // Start notification check
-            loadNotifications(); // Populate notification feed + dropdown badges
         }
 
         function updateUserDisplay() {
@@ -3896,14 +3902,32 @@
         }
 
         function filterModuleAccess() {
-            const userModules = JSON.parse(getStored('user_modules') || '["erp","pos","inventory"]');
-            if (!userModules.includes('pos')) document.getElementById('sidebarPos').style.display = 'none';
-            if (!userModules.includes('inventory')) document.getElementById('sidebarInventory').style.display = 'none';
-            if (!userModules.includes('erp')) { // Hide ERP hub if not included
-                document.querySelector('a[onclick*="switchTab(\'dashboard\'"]').style.display = 'none';
-                document.querySelector('a[onclick*="switchTab(\'reports\'"]').style.display = 'none';
-                document.querySelector('a[onclick*="switchTab(\'users\'"]').style.display = 'none';
-                document.querySelector('a[onclick*="switchTab(\'settings\'"]').style.display = 'none';
+            try {
+                let userModules = ['erp', 'pos', 'inventory'];
+                const storedModules = getStored('user_modules');
+                if (storedModules) {
+                    try {
+                        userModules = JSON.parse(storedModules);
+                    } catch (_) {
+                        userModules = String(storedModules).split(',').map(m => m.trim().toLowerCase());
+                    }
+                }
+                if (!Array.isArray(userModules)) userModules = ['erp', 'pos', 'inventory'];
+
+                const posEl = document.getElementById('sidebarPos');
+                if (posEl) posEl.style.display = userModules.includes('pos') ? '' : 'none';
+
+                const invEl = document.getElementById('sidebarInventory');
+                if (invEl) invEl.style.display = userModules.includes('inventory') ? '' : 'none';
+
+                if (!userModules.includes('erp')) {
+                    ['dashboard', 'reports', 'users', 'settings'].forEach(tab => {
+                        const el = document.querySelector(`.fx-item[onclick*="${tab}"]`);
+                        if (el) el.style.display = 'none';
+                    });
+                }
+            } catch (err) {
+                console.warn('filterModuleAccess note:', err);
             }
         }
 
@@ -4882,13 +4906,16 @@
             return list;
         }
 
-        // Cached Dashboard Renderer (v1.0.4 - prevents blank state on switch/login)
+        // Cached Dashboard Renderer (v1.0.5 - prevents blank state on switch/login)
         function renderCachedDashboard() {
             try {
                 const raw = localStorage.getItem('lilyjoe_cached_dashboard');
                 if (!raw) return false;
                 const cached = JSON.parse(raw);
-                if (cached && (cached.success || cached.total_revenue !== undefined)) {
+                if (!cached) return false;
+                const d = cached.data || cached;
+                // Only render cached if it has valid data (avoid rendering empty/zero states)
+                if (d && (Number(d.total_revenue) > 0 || Number(d.total_orders) > 0 || (d.recent_orders && d.recent_orders.length > 0))) {
                     dashboardData = cached;
                     try { updateDashboardCards(cached); } catch(_) {}
                     try { updateDashboardCharts(cached); } catch(_) {}
@@ -4903,7 +4930,7 @@
         // Dashboard Skeleton Loader
         function renderDashboardSkeleton() {
             // If data is already populated or cached, do not wipe it with skeleton placeholders
-            if (dashboardData || localStorage.getItem('lilyjoe_cached_dashboard')) {
+            if (dashboardData) {
                 return;
             }
             const statIds = ['kpiRevenue', 'kpiProfit', 'kpiOrders', 'kpiTurnover', 'miniSettledOrders', 'miniAvgOrderValue', 'miniOutstandingDebt', 'miniPendingSales'];
@@ -4934,15 +4961,16 @@
             const syncIndicator = document.getElementById('syncIndicator');
             
             const today = new Date().toISOString().split('T')[0];
-            if (!startDateInput.value) {
-                startDateInput.value = today;
+            const startDate = (startDateInput && startDateInput.value) ? startDateInput.value : today;
+            const endDate = (endDateInput && endDateInput.value) ? endDateInput.value : today;
+
+            if (startDateInput && !startDateInput.value) {
+                startDateInput.value = startDate;
             }
-            if (!endDateInput.value) {
-                endDateInput.value = today;
+            if (endDateInput && !endDateInput.value) {
+                endDateInput.value = endDate;
             }
             
-            const startDate = startDateInput.value;
-            const endDate = endDateInput.value;
             currentPeriod = `${startDate} to ${endDate}`;
 
             if (syncIndicator) {
@@ -5055,23 +5083,30 @@
 
         function updateDashboardCards(data) {
             try {
-                const d = data.data || {};
+                const d = (data && data.data) ? data.data : (data || {});
                 const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
                 const setH = (id, v) => { const el = document.getElementById(id); if (el) el.innerHTML = v; };
 
+                // Resolve values whether top-level or under data property
+                const totalRev = Number(d.total_revenue ?? data.total_revenue ?? 0);
+                const profit = Number(d.total_profit ?? data.total_profit ?? 0);
+                const totalOrders = Number(d.total_orders ?? data.total_orders ?? 0);
+                const turnover = Number(d.inventory_turnover ?? data.inventory_turnover ?? 0);
+                const outstandingDebts = Number(d.outstanding_debts ?? data.outstanding_debts ?? d.debts?.total ?? 0);
+                const inStock = d.in_stock_rate ?? data.in_stock_rate ?? (d.inventory ? 100 : null);
+
                 // ---- KPI values ----
-                set('kpiRevenue', fmtCur(data.total_revenue));
-                const profit = Number(data.total_profit || 0);
+                set('kpiRevenue', fmtCur(totalRev));
                 set('kpiProfit', fmtCur(profit));
-                set('kpiOrders', Number(data.total_orders || 0).toLocaleString());
-                const turnoverPct = (Number(data.inventory_turnover || 0) * 100);
+                set('kpiOrders', totalOrders.toLocaleString());
+                const turnoverPct = turnover * (turnover > 1 ? 1 : 100);
                 set('kpiTurnover', `${turnoverPct.toFixed(2)}%`);
 
                 // ---- Deltas ----
                 const revGrowth = d.today && d.today.growth !== undefined ? Number(d.today.growth) : null;
                 setH('kpiRevenueDelta', deltaHTML(revGrowth));
-                const margin = data.margin !== undefined ? Number(data.margin) : (data.total_revenue > 0 ? (profit / data.total_revenue * 100) : null);
-                const cogs = Math.max(0, Number(data.total_revenue || 0) - profit);
+                const margin = (d.margin !== undefined && d.margin !== null) ? Number(d.margin) : (totalRev > 0 ? (profit / totalRev * 100) : null);
+                const cogs = Math.max(0, totalRev - profit);
                 const marginBadge = document.getElementById('kpiGrossMarginBadge');
                 if (marginBadge) {
                     if (margin !== null) {
@@ -5102,7 +5137,7 @@
                 renderSparkline('turnoverSparkline', revSeries, '#3b82f6');
 
                 // ---- Debts ----
-                set('debtsAmount', fmtCur(data.outstanding_debts || 0));
+                set('debtsAmount', fmtCur(outstandingDebts));
                 const db = d.debt_breakdown || {};
                 set('debtPaidCount', db.paid_count || 0);
                 set('debtPendingCount', db.pending_count || 0);
@@ -5110,9 +5145,8 @@
                 setH('debtsDelta', deltaHTML(revGrowth, true));
 
                 // ---- Mini cards ----
-                const totOrders = Number(data.total_orders || 0);
-                const debtCount = Number(db.pending_count || d.debt_orders_count || 0);
-                const settledOrders = Math.max(0, totOrders - debtCount);
+                const debtCount = Number(db.pending_count || d.debt_orders_count || (d.debts?.count) || 0);
+                const settledOrders = Math.max(0, totalOrders - debtCount);
                 set('miniSettledOrders', `${settledOrders.toLocaleString()} orders`);
                 set('miniDebtOrders', `${debtCount} debt orders`);
                 const sDebtBadge = document.getElementById('sidebarDebtBadge');
@@ -5124,15 +5158,15 @@
                         sDebtBadge.style.display = 'none';
                     }
                 }
-                const avgVal = totOrders > 0 ? (Number(data.total_revenue || 0) / totOrders) : 0;
+                const avgVal = totalOrders > 0 ? (totalRev / totalOrders) : 0;
                 set('miniAvgOrderVal', fmtCur(avgVal));
-                const inStockRate = data.in_stock_rate !== undefined ? `${Number(data.in_stock_rate).toFixed(1)}% In-Stock` : '0.0% In-Stock';
+                const inStockRate = inStock !== null && inStock !== undefined ? `${Number(inStock).toFixed(1)}% In-Stock` : '0.0% In-Stock';
                 set('miniInStockRate', inStockRate);
 
                 // ---- Personalize Welcome message ----
                 try {
                     const userObj = JSON.parse(getStored('user') || '{}');
-                    const firstName = (userObj.full_name || userObj.username || 'Caleb').trim().split(/\s+/)[0];
+                    const firstName = (userObj.full_name || userObj.username || 'User').trim().split(/\s+/)[0];
                     set('welcomeMsg', `Welcome back, ${firstName}. Here's what's happening with your business today.`);
                 } catch(e) {}
 
@@ -5898,8 +5932,9 @@
         function renderOverviewChart(data) {
             const el = document.getElementById('overviewChart');
             if (!el) return;
+            const d = (data && data.data) ? data.data : (data || {});
             const t = chartTheme();
-            const daily = data.data?.daily_sales || [];
+            const daily = d.daily_sales || [];
             const labels = daily.map(x => new Date(x.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
             const metric = currentOverviewMetric;
             const series = daily.map(x => Number((metric === 'orders' ? x.orders : metric === 'profit' ? x.profit : x.revenue) || 0));
@@ -5942,8 +5977,9 @@
         function renderDebtsChart(data) {
             const el = document.getElementById('debtsChart');
             if (!el) return;
+            const d = (data && data.data) ? data.data : (data || {});
             const t = chartTheme();
-            const b = data.data?.debt_breakdown || {};
+            const b = d.debt_breakdown || {};
             const slices = [
                 { name: 'Paid', value: Number(b.paid_count || 0), itemStyle: { color: '#10b981' } },
                 { name: 'Pending', value: Number(b.pending_count || 0), itemStyle: { color: '#f59e0b' } },
@@ -5966,8 +6002,9 @@
         function renderCategoryChart(data) {
             const el = document.getElementById('categoryChart');
             if (!el) return;
+            const d = (data && data.data) ? data.data : (data || {});
             const t = chartTheme();
-            const cats = (data.data?.category_distribution || []).map(c => ({ name: c.name, value: Number(c.value || 0) }));
+            const cats = (d.category_distribution || []).map(c => ({ name: c.name, value: Number(c.value || 0) }));
             const palette = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ec4899', '#06b6d4', '#ef4444', '#84cc16'];
             cats.forEach((c, i) => c.itemStyle = { color: palette[i % palette.length] });
             if (!charts.categoryChart) charts.categoryChart = echarts.init(el);
@@ -10249,47 +10286,74 @@
             }
         });
 
-        document.addEventListener('DOMContentLoaded', async function() {
-            initTheme();
-            checkAuth();
-            initClock();
-            initNetworkStatus();
-            initPasswordToggles();
-            initSidebar(); // Initialize sidebar state
-
-            // v1.0.4: Instantly paint cached dashboard to eliminate blank screen when switching or logging in!
-            const hasCached = renderCachedDashboard();
-            if (!hasCached) {
-                renderDashboardSkeleton();
+        async function initErpApp() {
+            // 1. Immediately initialize date inputs to today so they never show dd/mm/yyyy
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const dashStartDate = document.getElementById('dashboardStartDate');
+                const dashEndDate = document.getElementById('dashboardEndDate');
+                const reportStartDate = document.getElementById('reportStartDate');
+                const reportEndDate = document.getElementById('reportEndDate');
+                
+                if (dashStartDate && !dashStartDate.value) dashStartDate.value = today;
+                if (dashEndDate && !dashEndDate.value) dashEndDate.value = today;
+                if (reportStartDate && !reportStartDate.value) reportStartDate.value = today;
+                if (reportEndDate && !reportEndDate.value) reportEndDate.value = today;
+                
+                if (dashStartDate && !dashStartDate._boundChange) {
+                    dashStartDate._boundChange = true;
+                    dashStartDate.addEventListener('change', () => fetchDashboardData());
+                }
+                if (dashEndDate && !dashEndDate._boundChange) {
+                    dashEndDate._boundChange = true;
+                    dashEndDate.addEventListener('change', () => fetchDashboardData());
+                }
+            } catch (e) {
+                console.warn('Date init error:', e);
             }
 
-            // Initialize tabs (respects location.hash for direct navigation e.g. #orders, #reports)
-            initTabs();
-            initChartResponsiveness(); // Keep charts fitted to their containers
+            // 2. Core UI components & clock
+            try { initTheme(); } catch (e) { console.warn('initTheme error:', e); }
+            try { initClock(); } catch (e) { console.warn('initClock error:', e); }
+            try { initNetworkStatus(); } catch (e) { console.warn('initNetworkStatus error:', e); }
+            try { initPasswordToggles(); } catch (e) { console.warn('initPasswordToggles error:', e); }
+            try { initSidebar(); } catch (e) { console.warn('initSidebar error:', e); }
 
-            // Load settings and preferences in background
-            loadSettings().catch(e => console.warn('loadSettings error:', e));
-            loadPreferences().catch(e => console.warn('loadPreferences error:', e));
-            initDropzones();
-            
-            const today = new Date().toISOString().split('T')[0];
-            const dashStartDate = document.getElementById('dashboardStartDate');
-            const dashEndDate = document.getElementById('dashboardEndDate');
-            const reportStartDate = document.getElementById('reportStartDate');
-            const reportEndDate = document.getElementById('reportEndDate');
-            
-            if (dashStartDate) dashStartDate.value = today;
-            if (dashEndDate) dashEndDate.value = today;
-            if (reportStartDate) reportStartDate.value = today;
-            if (reportEndDate) reportEndDate.value = today;
-            
-            // Add event listeners for date changes to auto-refresh
-            if (dashStartDate) dashStartDate.addEventListener('change', () => fetchDashboardData());
-            if (dashEndDate) dashEndDate.addEventListener('change', () => fetchDashboardData());
+            // 3. User session & permissions
+            try { checkAuth(); } catch (e) { console.warn('checkAuth error:', e); }
 
-            // Fresh background sync
-            await fetchDashboardData().catch(err => console.error('Initial dashboard fetch error:', err));
-        });
+            // 4. Render cached dashboard if valid, otherwise skeleton
+            try {
+                const hasCached = renderCachedDashboard();
+                if (!hasCached) {
+                    renderDashboardSkeleton();
+                }
+            } catch (e) {
+                console.warn('renderCachedDashboard error:', e);
+            }
+
+            // 5. Tabs and chart sizing
+            try { initTabs(); } catch (e) { console.warn('initTabs error:', e); }
+            try { initChartResponsiveness(); } catch (e) { console.warn('initChartResponsiveness error:', e); }
+
+            // 6. Background settings & preferences
+            try { loadSettings().catch(e => console.warn('loadSettings error:', e)); } catch (_) {}
+            try { loadPreferences().catch(e => console.warn('loadPreferences error:', e)); } catch (_) {}
+            try { initDropzones(); } catch (_) {}
+
+            // 7. Initial fresh dashboard fetch
+            try {
+                await fetchDashboardData().catch(err => console.error('Initial dashboard fetch error:', err));
+            } catch (err) {
+                console.error('fetchDashboardData top-level error:', err);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initErpApp);
+        } else {
+            initErpApp();
+        }
 
         // Mobile Speed Dial FAB (Switch Modules to POS or Inventory on Mobile Devices)
         function toggleErpMobileFab(forceState) {

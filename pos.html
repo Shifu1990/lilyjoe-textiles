@@ -982,6 +982,7 @@
                     </div>
                     <input type="number" id="cashReceived" class="w-full px-4 py-3 border border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 rounded-xl text-lg mb-2" placeholder="0" oninput="calculateChange()">
                     <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" onclick="setZeroCashDebt()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900 text-amber-700 dark:text-amber-300 transition active:scale-95" title="Record zero payment as debt order"><i class="fas fa-hand-holding-dollar mr-1"></i>0 (Debt)</button>
                         <button type="button" onclick="addCashDenomination(100)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">+100</button>
                         <button type="button" onclick="addCashDenomination(200)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">+200</button>
                         <button type="button" onclick="addCashDenomination(500)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-300 transition active:scale-95">+500</button>
@@ -1536,19 +1537,11 @@
             if (errorMsg.includes('ResizeObserver') || errorMsg.includes('Script error') || errorMsg.includes('Loading chunk')) {
                 return;
             }
-            console.error('[POS Error Boundary]', event.error || event.message);
-            // Only trigger toast for genuine unhandled script errors with an error object
-            if (event.error && typeof showToast === 'function') {
-                showToast('An unexpected interface error occurred. Please refresh if buttons do not respond.', 'error');
-            }
+            console.warn('[POS Error Caught]', event.error || event.message);
         });
 
         window.addEventListener('unhandledrejection', (event) => {
-            console.error('[POS Unhandled Rejection]', event.reason);
-            const msg = event.reason?.message;
-            if (msg && !msg.includes('ResizeObserver') && typeof showToast === 'function') {
-                showToast(msg, 'warning');
-            }
+            console.warn('[POS Unhandled Rejection]', event.reason);
         });
 
         // Storage helpers with full Lily Joe Textiles & legacy Flowtive compatibility
@@ -2884,8 +2877,6 @@
                 document.getElementById('payBtn').disabled = true;
                 document.getElementById('mpesaBtn').disabled = true;
                 document.getElementById('splitBtn').disabled = true;
-                const debtBtn = document.getElementById('debtBtn');
-                if (debtBtn) debtBtn.disabled = true;
                 updateTotals();
                 return;
             }
@@ -2932,8 +2923,6 @@
             document.getElementById('payBtn').disabled = false;
             document.getElementById('mpesaBtn').disabled = false;
             document.getElementById('splitBtn').disabled = false;
-            const debtBtn = document.getElementById('debtBtn');
-            if (debtBtn) debtBtn.disabled = false;
             updateTotals();
         }
 
@@ -3038,6 +3027,14 @@
             const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
             document.getElementById('cashReceived').value = total;
             calculateChange();
+        }
+
+        function setZeroCashDebt() {
+            const el = document.getElementById('cashReceived');
+            if (el) el.value = 0;
+            calculateChange();
+            const nameEl = document.getElementById('debtCustomerName');
+            if (nameEl) nameEl.focus();
         }
 
         function addCashDenomination(amt) {
@@ -5207,27 +5204,34 @@
         }
 
         // Initialize on load
-        document.addEventListener('DOMContentLoaded', async () => {
-            initTheme(); // Initialize theme first
-            checkAuth();
-            await loadCompanySettings();
-            await initializeUser();
-            await loadProducts();
-            await loadHistory();
-            loadPosCustomize();
-            updateNetworkStatus();
-            startSync();
-            updateClock();
-            setInterval(updateClock, 1000);
-            updateModuleDropdown();
-            updateNotificationVisibility();
-            loadPosNotifications();
+        async function initPosApp() {
+            try { initTheme(); } catch (e) { console.warn('initTheme error:', e); }
+            try { checkAuth(); } catch (e) { console.warn('checkAuth error:', e); }
+            try { await loadCompanySettings(); } catch (e) { console.warn('loadCompanySettings error:', e); }
+            try { await initializeUser(); } catch (e) { console.warn('initializeUser error:', e); }
+            try { await loadProducts(); } catch (e) { console.warn('loadProducts error:', e); }
+            try { await loadHistory(); } catch (e) { console.warn('loadHistory error:', e); }
+            try { loadPosCustomize(); } catch (e) { console.warn('loadPosCustomize error:', e); }
+            try { updateNetworkStatus(); } catch (e) { console.warn('updateNetworkStatus error:', e); }
+            try { startSync(); } catch (e) { console.warn('startSync error:', e); }
+            try { updateClock(); setInterval(updateClock, 1000); } catch (e) { console.warn('updateClock error:', e); }
+            try { updateModuleDropdown(); } catch (e) { console.warn('updateModuleDropdown error:', e); }
+            try { updateNotificationVisibility(); } catch (e) { console.warn('updateNotificationVisibility error:', e); }
+            try { loadPosNotifications(); } catch (e) { console.warn('loadPosNotifications error:', e); }
 
             // Set initial view mode & history view
-            const defaultView = getStored('pos_default_view') || viewMode || 'grid';
-            setViewMode(defaultView);
-            setHistoryView(getStored('pos_history_view') || 'table');
-        });
+            try {
+                const defaultView = getStored('pos_default_view') || viewMode || 'grid';
+                setViewMode(defaultView);
+                setHistoryView(getStored('pos_history_view') || 'table');
+            } catch (e) {}
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initPosApp);
+        } else {
+            initPosApp();
+        }
         </script>
 </body>
 </html>
