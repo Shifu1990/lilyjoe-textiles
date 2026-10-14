@@ -56,7 +56,7 @@ define('DB_CHARSET', getEnvVar('DB_CHARSET', 'utf8mb4'));
 
 // Application configuration
 define('APP_NAME', 'LilyJoe Textiles');
-define('APP_VERSION', '1.0.8');
+define('APP_VERSION', '1.2.0');
 define('CURRENCY', 'KES');
 define('TIMEZONE', 'Africa/Nairobi');
 
@@ -98,6 +98,7 @@ class Database {
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES => true,
+                    PDO::ATTR_TIMEOUT => 5,
                 ];
             } else {
                 $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;

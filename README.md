@@ -2,6 +2,11 @@
 
 A complete, production-ready Enterprise Resource Planning (ERP) system designed for textile and retail businesses. Features Point of Sale (POS), Inventory Management, and Admin Dashboard modules.
 
+## Version 1.2.0 Features
+
+- **Supabase High-Availability & Pooler Resilience**: Added fast-fail connection timeout guards (`PDO::ATTR_TIMEOUT`) in `api/config/database.php` preventing PHP worker saturation during Supabase auto-pausing or database maintenance restarts.
+- **Connection Diagnostics & Realtime Decoupling**: Hardened against Supabase 57P01 administrator connection terminations and Supavisor tenant queue timeouts.
+
 ## Version 1.0.8 Features
 
 - **Universal Preflight & Full CORS Header Resolution**: Eliminated `TypeError: Failed to fetch` on cross-origin setups (Vercel frontend communicating with Railway backend) by dynamically reflecting requested headers (`Access-Control-Request-Headers`) and allowing all browser headers (`Cache-Control`, `Pragma`, `X-Device-Time`, `X-Requested-With`, `If-None-Match`, `Accept`, `Origin`).
