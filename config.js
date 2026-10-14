@@ -17,7 +17,7 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 
 window.LILYJOE_CONFIG = {
     // Current application version
-    VERSION: '1.2.0',
+    VERSION: '1.2.1',
 
     // Live production Railway backend API
     PRODUCTION_API: 'https://lilyjoe-textiles-production.up.railway.app/api',

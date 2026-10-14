@@ -56,7 +56,7 @@ define('DB_CHARSET', getEnvVar('DB_CHARSET', 'utf8mb4'));
 
 // Application configuration
 define('APP_NAME', 'LilyJoe Textiles');
-define('APP_VERSION', '1.2.0');
+define('APP_VERSION', '1.2.1');
 define('CURRENCY', 'KES');
 define('TIMEZONE', 'Africa/Nairobi');
 
@@ -89,8 +89,15 @@ class Database {
     private $driver;
     
     private function __construct() {
+        $this->driver = DB_DRIVER;
+        $this->connect();
+    }
+    
+    /**
+     * Establishes or re-establishes PDO connection
+     */
+    public function connect() {
         try {
-            $this->driver = DB_DRIVER;
             if ($this->driver === 'pgsql') {
                 $sslmode = getEnvVar('DB_SSLMODE', 'require');
                 $dsn = "pgsql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";sslmode=" . $sslmode;
@@ -137,7 +144,7 @@ class Database {
     }
     
     /**
-     * Execute a query with parameters
+     * Execute a query with parameters with self-healing reconnect on 57P01 (Admin Shutdown)
      */
     public function query($sql, $params = []) {
         try {
@@ -145,7 +152,20 @@ class Database {
             $stmt->execute($params);
             return $stmt;
         } catch (PDOException $e) {
-            throw new Exception('Query failed: ' . $e->getMessage());
+            $code = (string)$e->getCode();
+            $msg = $e->getMessage();
+            // Check for connection termination (57P01 admin shutdown, 08006 connection failure, pooler drop)
+            if ($code === '57P01' || $code === '08006' || $code === '08001' || stripos($msg, '57P01') !== false || stripos($msg, 'terminating connection') !== false || stripos($msg, 'server closed') !== false || stripos($msg, 'gone away') !== false) {
+                try {
+                    $this->connect();
+                    $stmt = $this->connection->prepare($sql);
+                    $stmt->execute($params);
+                    return $stmt;
+                } catch (Throwable $retryEx) {
+                    throw new Exception('Query failed after reconnection attempt: ' . $retryEx->getMessage());
+                }
+            }
+            throw new Exception('Query failed: ' . $msg);
         }
     }
     

@@ -2,6 +2,10 @@
 
 A complete, production-ready Enterprise Resource Planning (ERP) system designed for textile and retail businesses. Features Point of Sale (POS), Inventory Management, and Admin Dashboard modules.
 
+## Version 1.2.1 Features
+
+- **Self-Healing Transparent Database Reconnection**: Added automated query-level detection and reconnect handling in `api/config/database.php` for PostgreSQL `57P01` (Admin Shutdown) and pooler disconnects (`08006`, `08001`), ensuring transient Supabase/Supavisor socket recycles never crash frontend requests.
+
 ## Version 1.2.0 Features
 
 - **Supabase High-Availability & Pooler Resilience**: Added fast-fail connection timeout guards (`PDO::ATTR_TIMEOUT`) in `api/config/database.php` preventing PHP worker saturation during Supabase auto-pausing or database maintenance restarts.
