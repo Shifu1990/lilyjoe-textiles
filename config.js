@@ -22,8 +22,8 @@ window.LILYJOE_CONFIG = {
     // Same-origin FastAPI backend (Vercel Serverless Python & local uvicorn)
     PRODUCTION_API: '/api',
 
-    // Streamlit Admin ERP Hub URL (override via localStorage 'lilyjoe_streamlit_url' or update in Step 10)
-    STREAMLIT_ERP_URL: 'http://localhost:8501',
+    // Streamlit Admin ERP Hub URL (override via localStorage 'lilyjoe_streamlit_url')
+    STREAMLIT_ERP_URL: 'https://lilyjoe-textiles-devmevngidyks5z3sjzsrg.streamlit.app',
 
     /**
      * Resolves the active API base URL.
