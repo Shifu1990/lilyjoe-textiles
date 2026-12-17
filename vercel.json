@@ -5,6 +5,11 @@
   "buildCommand": "",
   "outputDirectory": ".",
   "cleanUrls": false,
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 10
+    }
+  },
   "headers": [
     {
       "source": "/sw.js",
@@ -29,6 +34,15 @@
       ]
     },
     {
+      "source": "/offline-queue.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/manifest.json",
       "headers": [
         {
@@ -39,13 +53,13 @@
     }
   ],
   "rewrites": [
-  {
-    "source": "/api/:path*",
-    "destination": "https://lilyjoe-textiles-production.up.railway.app/api/:path*"
-  },
-  { 
-    "source": "/",
-    "destination": "/login.html"
-  }
-]
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.py"
+    },
+    {
+      "source": "/",
+      "destination": "/login.html"
+    }
+  ]
 }

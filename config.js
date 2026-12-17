@@ -17,44 +17,53 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 
 window.LILYJOE_CONFIG = {
     // Current application version
-    VERSION: '1.2.1',
+    VERSION: '2.0.0',
 
-    // Live production Railway backend API
-    PRODUCTION_API: 'https://lilyjoe-textiles-production.up.railway.app/api',
+    // Same-origin FastAPI backend (Vercel Serverless Python & local uvicorn)
+    PRODUCTION_API: '/api',
+
+    // Streamlit Admin ERP Hub URL (override via localStorage 'lilyjoe_streamlit_url' or update in Step 10)
+    STREAMLIT_ERP_URL: 'http://localhost:8501',
 
     /**
      * Resolves the active API base URL.
-     * 1. If an override is set in localStorage ('lilyjoe_api_url' or 'flowtive_api_url'), use it.
-     * 2. If running locally or on a local LAN network (localhost, 127.0.0.1, 192.168.*, 10.*, .local), use relative 'api'.
-     * 3. In cloud production (e.g. Vercel), directly use the live Railway backend API.
+     * 1. If a custom override is set in localStorage ('lilyjoe_api_url'), use it.
+     * 2. Otherwise use same-origin '/api' (works identically on local uvicorn and Vercel Serverless FastAPI).
      */
     getApiBase: function() {
-        const customUrl = localStorage.getItem('lilyjoe_api_url') || localStorage.getItem('flowtive_api_url');
-        if (customUrl && customUrl !== 'api' && customUrl !== '/api') {
-            return customUrl.replace(/\/+$/, '');
+        const customUrl = localStorage.getItem('lilyjoe_api_url');
+        if (customUrl && customUrl.trim() !== '') {
+            // Auto-clear deprecated Railway URL if lingering in browser storage
+            if (customUrl.includes('up.railway.app')) {
+                localStorage.removeItem('lilyjoe_api_url');
+                localStorage.removeItem('flowtive_api_url');
+            } else {
+                return customUrl.trim().replace(/\/+$/, '');
+            }
         }
+        return '/api';
+    },
 
-        // Detect local / LAN environments (localhost, 127.0.0.1, 192.168.*, 10.*, 172.16-31.*, *.local)
-        const hostname = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : '';
-        const isLocalOrLan = hostname === 'localhost' || 
-                             hostname === '127.0.0.1' || 
-                             hostname === '' ||
-                             hostname.endsWith('.local') ||
-                             /^192\.168\.\d+\.\d+$/.test(hostname) ||
-                             /^10\.\d+\.\d+\.\d+$/.test(hostname) ||
-                             /^172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+$/.test(hostname);
+    /**
+     * Resolves the Streamlit Admin ERP & Inventory URL.
+     */
+    getStreamlitUrl: function(page) {
+        const custom = localStorage.getItem('lilyjoe_streamlit_url');
+        const base = (custom && custom.trim() ? custom.trim() : this.STREAMLIT_ERP_URL).replace(/\/+$/, '');
+        return page ? `${base}/?page=${encodeURIComponent(page)}` : base;
+    },
 
-        if (isLocalOrLan) {
-            return 'api';
+    setStreamlitUrl: function(url) {
+        if (!url || !url.trim()) {
+            localStorage.removeItem('lilyjoe_streamlit_url');
+        } else {
+            localStorage.setItem('lilyjoe_streamlit_url', url.trim().replace(/\/+$/, ''));
         }
-
-        // Production environment (Vercel) directly calls Railway backend
-        return this.PRODUCTION_API;
     },
 
     /**
      * Helper to configure the backend API URL at runtime from the browser console or settings.
-     * Example: LILYJOE_CONFIG.setApiBase('https://lilyjoe-api.up.railway.app/api')
+     * Example: LILYJOE_CONFIG.setApiBase('https://lilyjoe-textiles.vercel.app/api')
      */
     setApiBase: function(url) {
         if (!url || url.trim() === '') {
@@ -92,10 +101,10 @@ window.LILYJOE_CONFIG = {
         }
         const base = this.getApiBase().replace(/\/+$/, '');
         if (clean.startsWith('api/')) {
-            if (base === 'api') return clean;
+            if (base === 'api' || base === '/api') return '/' + clean;
             return `${base}/${clean.substring(4)}`;
         }
-        if (clean.startsWith('products/image.php')) {
+        if (clean.startsWith('products/image')) {
             return `${base}/${clean}`;
         }
         return clean;
@@ -422,7 +431,7 @@ if (typeof window !== 'undefined' && window.fetch) {
         const response = await _originalFetch.apply(this, args);
         if (response && response.status === 401) {
             const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url ? args[0].url : '');
-            if (!url.includes('auth/login.php')) {
+            if (!url.includes('auth/login')) {
                 console.warn('[Auth] 401 Unauthorized received for', url, '- redirecting to login');
                 localStorage.removeItem('lilyjoe_token');
                 localStorage.removeItem('lilyjoe_user');
@@ -432,7 +441,8 @@ if (typeof window !== 'undefined' && window.fetch) {
                 localStorage.removeItem('flowtive_user');
                 localStorage.removeItem('flowtive_user_modules');
                 localStorage.removeItem('flowtive_current_module');
-                if (!window.location.pathname.endsWith('login.html')) {
+                const path = (window.location && window.location.pathname) ? window.location.pathname : '';
+                if (path !== '/' && !path.endsWith('login.html')) {
                     window.location.href = 'login.html?expired=1';
                 }
             }

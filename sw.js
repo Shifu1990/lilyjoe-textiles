@@ -3,18 +3,17 @@
  * Enables offline functionality, caching, and background sync
  */
 
-const CACHE_NAME = "lilyjoe-textiles-v1.0.6"
-const STATIC_CACHE = "lilyjoe-static-v1.0.6"
-const DYNAMIC_CACHE = "lilyjoe-dynamic-v1.0.6"
+const CACHE_NAME = "lilyjoe-textiles-v2.0.0"
+const STATIC_CACHE = "lilyjoe-static-v2.0.0"
+const DYNAMIC_CACHE = "lilyjoe-dynamic-v2.0.0"
 
-// Static assets to cache - relative paths support any XAMPP folder name
+// Static assets to cache for offline-first POS PWA
 const STATIC_ASSETS = [
   "./",
   "./login.html",
-  "./erp-hub.html",
   "./pos.html",
-  "./inventory.html",
   "./config.js",
+  "./offline-queue.js",
   "./manifest.json",
   "./offline.html",
   "./public/company-logo.png",
@@ -25,9 +24,6 @@ const STATIC_ASSETS = [
   "./public/apple-icon.png",
   "./public/pos-shortcut.png",
   "./public/inventory-shortcut.png",
-  "https://cdn.tailwindcss.com",
-  "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
-  "https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js",
 ]
 
 // Install event - cache static assets safely
@@ -144,7 +140,7 @@ async function syncPendingSales() {
       if (sale.token) {
         headers["Authorization"] = `Bearer ${sale.token}`
       }
-      const response = await fetch("api/sales/index.php", {
+      const response = await fetch("/api/sales", {
         method: "POST",
         headers,
         body: JSON.stringify(sale.data),
@@ -174,7 +170,7 @@ async function syncPendingInventory() {
       if (update.token) {
         headers["Authorization"] = `Bearer ${update.token}`
       }
-      const response = await fetch("api/products/index.php", {
+      const response = await fetch("/api/products", {
         method: "PUT",
         headers,
         body: JSON.stringify(update.data),
@@ -192,7 +188,7 @@ async function syncPendingInventory() {
 // IndexedDB helpers
 function openIndexedDB() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open("lilyjoe_offline", 1)
+    const request = indexedDB.open("lilyjoe_offline", 2)
     request.onerror = () => reject(request.error)
     request.onsuccess = () => resolve(request.result)
     request.onupgradeneeded = (event) => {
@@ -202,6 +198,9 @@ function openIndexedDB() {
       }
       if (!db.objectStoreNames.contains("pending_inventory")) {
         db.createObjectStore("pending_inventory", { keyPath: "id", autoIncrement: true })
+      }
+      if (!db.objectStoreNames.contains("catalog_cache")) {
+        db.createObjectStore("catalog_cache", { keyPath: "key" })
       }
     }
   })

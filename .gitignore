@@ -3,6 +3,16 @@
 .env*.local
 .env.production
 .env.staging
+streamlit_app/.streamlit/secrets.toml
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
 
 # Dependencies & build outputs
 node_modules/

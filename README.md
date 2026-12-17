@@ -2,6 +2,23 @@
 
 A complete, production-ready Enterprise Resource Planning (ERP) system designed for textile and retail businesses. Features Point of Sale (POS), Inventory Management, and Admin Dashboard modules.
 
+## Version 2.0.0 — Zero-Cost Hybrid Python Architecture
+
+- **100% Python Backend (FastAPI on Vercel Serverless Free)**: Replaced all legacy PHP endpoints and eliminated Railway hosting completely. POS frontend and `/api/*` run on the same origin for zero CORS preflight overhead.
+- **Offline-First POS PWA (`pos.html` + `offline-queue.js`)**: `IndexedDB` local catalog caching and offline sales queue with `client_order_id` idempotency keys, local stock updates, instant thermal receipt printing offline, and automatic reconnection sync.
+- **Streamlit Admin ERP & Inventory Hub (`streamlit_app/`)**: Dedicated Python management portal hosted on Streamlit Community Cloud Free featuring Executive Dashboard (Plotly), Inventory & Multi-Unit CRUD, Code128 SVG Printable Barcodes, Sales & Debt Settlement, Multi-Sheet Excel/CSV Reports, Staff Roles, Audit Logs, and Company Settings.
+- **Supabase Free-Tier Keep-Alive**: Automated GitHub Actions cron (`.github/workflows/supabase-keepalive.yml`) pings `/api/health` every 3 days to prevent 7-day inactivity auto-pausing, paired with SQLAlchemy + `psycopg` tuned for Supavisor Transaction Pooler (port `6543`).
+
+### Local Development
+
+```bash
+# 1. Start POS PWA + FastAPI Backend (http://localhost:8000)
+.venv/Scripts/uvicorn backend.main:app --reload --port 8000
+
+# 2. Start Streamlit Admin ERP Hub (http://localhost:8501)
+.venv/Scripts/streamlit run streamlit_app/app.py
+```
+
 ## Version 1.2.1 Features
 
 - **Self-Healing Transparent Database Reconnection**: Added automated query-level detection and reconnect handling in `api/config/database.php` for PostgreSQL `57P01` (Admin Shutdown) and pooler disconnects (`08006`, `08001`), ensuring transient Supabase/Supavisor socket recycles never crash frontend requests.

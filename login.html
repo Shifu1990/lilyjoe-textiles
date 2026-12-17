@@ -243,7 +243,7 @@
                 <i class="fas fa-layer-group text-2xl"></i>
             </div>
             <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Lily Joe Textiles ERP Suite</h1>
-            <p class="text-slate-500 dark:text-slate-400 mt-1 text-xs">Intelligent Textile &amp; Retail Management Terminal &bull; <span class="text-emerald-600 dark:text-emerald-400 font-semibold">v1.2.1</span></p>
+            <p class="text-slate-500 dark:text-slate-400 mt-1 text-xs">Intelligent Textile &amp; Retail Management Terminal &bull; <span class="text-emerald-600 dark:text-emerald-400 font-semibold">v2.0.0</span></p>
         </div>
 
         <!-- Login Form Card -->
@@ -423,10 +423,14 @@
             closeLoginPwaPopup();
         });
 
+        const _streamlitUrl = (page) => (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getStreamlitUrl)
+            ? window.LILYJOE_CONFIG.getStreamlitUrl(page)
+            : 'http://localhost:8501';
+
         const moduleConfig = {
-            erp: { name: 'ERP Hub', icon: 'fas fa-chart-line', desc: 'Dashboard & Reports', page: 'erp-hub.html' },
-            pos: { name: 'Point of Sale', icon: 'fas fa-cash-register', desc: 'Sales & Transactions', page: 'pos.html' },
-            inventory: { name: 'Inventory', icon: 'fas fa-boxes', desc: 'Stock Management', page: 'inventory.html' }
+            erp: { name: 'ERP Hub (Streamlit)', icon: 'fas fa-chart-line', desc: 'Dashboard, Debts & Reports', page: _streamlitUrl('dashboard') },
+            pos: { name: 'Point of Sale', icon: 'fas fa-cash-register', desc: 'Offline-First Retail Terminal', page: 'pos.html' },
+            inventory: { name: 'Inventory (Streamlit)', icon: 'fas fa-boxes', desc: 'Stock, Products & Barcodes', page: _streamlitUrl('inventory') }
         };
 
         // Storage helpers with full Lily Joe Textiles & legacy Flowtive compatibility
@@ -640,7 +644,7 @@
 
             try {
                 const api = (window.LILYJOE_CONFIG && window.LILYJOE_CONFIG.getApiBase) ? window.LILYJOE_CONFIG.getApiBase() : API_BASE;
-                const res = await fetch(`${api}/auth/login.php`, {
+                const res = await fetch(`${api}/auth/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({

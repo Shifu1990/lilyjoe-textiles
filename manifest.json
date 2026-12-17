@@ -55,15 +55,8 @@
       "name": "Point of Sale",
       "short_name": "POS",
       "url": "./pos.html",
-      "description": "Open Point of Sale checkout",
+      "description": "Open Offline-First Point of Sale checkout",
       "icons": [{ "src": "public/pos-shortcut.png", "sizes": "96x96", "type": "image/png" }]
-    },
-    {
-      "name": "Inventory",
-      "short_name": "Inventory",
-      "url": "./inventory.html",
-      "description": "Open Inventory Management",
-      "icons": [{ "src": "public/inventory-shortcut.png", "sizes": "96x96", "type": "image/png" }]
     }
   ]
 }
